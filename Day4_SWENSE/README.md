@@ -89,14 +89,26 @@ Amplitudes over the last 5 periods (13.04-23 s), `Results/mooredBox_fs_SWENSE_vs
 With the box region fixed, both solvers give nearly the same motions and tensions with
 40 cells per wave length as with 160, at 2/3 (plain) and 3/5 (SWENSE) of the run time.
 
-The two solvers do not agree with each other, on every mesh: SWENSE against plain on
-`fs160` is surge +0.6 %, heave +4.5 %, pitch -29 %, tension line 1 +12 %, line 3 -8 %.
-SWENSE also gives larger waves at the gauges next to the box (H up to 1.24 of theory at
-x = 1 m, against 1.04 for plain), and they get smaller as the free surface away from the
-box gets coarser. Part of the wave radiated by the box in SWENSE is not absorbed
-before it reaches the gauges; this is the open point of the moored SWENSE case. Plain
-waveIsoFoam on `fs160` (= `medium`) was validated against Wu et al. (2019) on Day 3,
-where pitch was also the weak quantity (about 80 deg late in phase).
+Reference: plain waveIsoFoam on `MESH=fine` (15040 cells, every cell halved, box region
+included; 44 min). Amplitude against this reference (`Results/mooredBox_fine_reference.txt`):
+
+| Amplitude | plain `fs160` | plain `fs40` | SWENSE `fs160` | SWENSE `fs40` |
+|-----------|------:|------:|------:|------:|
+| surge | -0.2 % | -0.3 % | +0.3 % | +0.2 % |
+| heave | -2.1 % | -5.5 % | +2.3 % | +2.2 % |
+| pitch | +1.3 % | +8.1 % | **-28 %** | **-35 %** |
+| tension line 1 | -0.6 % | -1.2 % | **+11 %** | **+11 %** |
+| tension line 3 | -0.6 % | -0.8 % | **-8 %** | **-9 %** |
+
+Plain waveIsoFoam is mesh-converged: `fs160` (= `medium`, validated against Wu et al. (2019)
+on Day 3) is within 2 % of the fine mesh, `fs40` within 8 %. SWENSE agrees in surge and heave
+but converges to a different pitch (about 30 % lower) and different line tensions, on every
+mesh: an error of the moored SWENSE case, not of the mesh. SWENSE also gives larger waves at
+the gauges next to the box (H up to 1.24 of theory at x = 1 m, against 1.04 for plain), which
+get smaller as the free surface away from the box gets coarser: the waves the box radiates
+are probably not absorbed correctly in the SWENSE case. SWENSE on `MESH=fine` diverged at
+t = 5.9 s (max|Uc| 207 m/s). The moored SWENSE case is therefore a demonstration of the
+method, not yet a validated result; use plain waveIsoFoam for the moored box numbers.
 
 `Results/mooredBox_section_t20.png` is the x-z cut at t = 20 s for the six runs, with a
 zoom on the box: the moving mesh, the box, the water, and in SWENSE the incident wave
@@ -119,7 +131,8 @@ Results in `Results/waveOnly_table.txt`, `Results/waveOnly_SWENSE_vs_plain.png`,
 - Moored box, change from medium to coarse: pitch -40 % for plain, -1.5 % for SWENSE;
   surge -2.8 / +0.5 %, heave -5.3 / -0.8 %. Plain needs the resolution around the box
   (the `fs` study shows that the free surface away from it hardly matters); SWENSE gives
-  nearly the same answer with 4 cells along the box as with 8.
+  nearly the same answer with 4 cells along the box as with 8, but not the converged one
+  (pitch about 30 % below plain waveIsoFoam on the fine mesh, see Result 2).
 
 ## Settings
 
