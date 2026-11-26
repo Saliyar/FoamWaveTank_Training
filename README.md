@@ -66,6 +66,9 @@ Post-processing scripts shared by all days live in `Tools/`.
 - `Tools/compareSWENSE.py` compares SWENSE with plain waveIsoFoam (Day 4): wave height at every
   gauge against Stokes II theory (`waves`), or motions and tensions of the moored box (`moored`):
   `python3 Tools/compareSWENSE.py waves <plain case> <SWENSE case> --plot waves.png`
+- `Tools/plotSection.py` draws the x-z cut of 2D cases: the mesh, the water, the free surface,
+  the body and the SWENSE `bodyZone`, with cells per wave length and per wave height in the title:
+  `python3 Tools/plotSection.py <case1> <case2> --time 20 --zoom -0.75 0.75 -0.25 0.25 --out section.png`
 
 ## Status (Nov 2026)
 
