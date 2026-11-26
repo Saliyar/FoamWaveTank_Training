@@ -123,17 +123,19 @@ class Section:
         ymin = pts[:, 1].min()
         tol = 1e-6 * (pts[:, 1].max() - ymin)
         side = pts[:, 1] < ymin + tol
-        self.poly, self.cell = [], []
+        self.poly, self.cell, sface = [], [], []
         bnd = read_boundary(case)
         first_bnd = min(s for _, s, _ in bnd.values())
         for f in range(first_bnd, len(faces)):
             if all(side[faces[f]]):
                 self.poly.append(pts[faces[f]][:, [0, 2]])
                 self.cell.append(owner[f])
+                sface.append(f)
         self.cell = np.array(self.cell)
         order = np.argsort(self.cell)
         self.poly = [self.poly[i] for i in order]
         self.cell = self.cell[order]
+        sface = [sface[i] for i in order]
         if len(self.cell) != self.ncells:
             raise SystemExit("%s: %d cells, %d faces on the y-min side: is the case 2D (one cell in y)?"
                              % (case, self.ncells, len(self.cell)))
@@ -148,12 +150,16 @@ class Section:
                 if len(e) == 2:
                     self.walls.append(pts[e][:, [0, 2]])
         self.zones = read_zones(case)
-        # cell size at the still water level (z = 0)
-        lo = np.array([p[:, 1].min() for p in self.poly])
-        hi = np.array([p[:, 1].max() for p in self.poly])
+        # cell size at the still water level (z = 0), on the mesh as built (constant/polyMesh),
+        # not on the moved mesh
+        p0 = read_points(case, "constant")
+        poly0 = [p0[faces[f]][:, [0, 2]] for f in sface]
+        lo = np.array([p[:, 1].min() for p in poly0])
+        hi = np.array([p[:, 1].max() for p in poly0])
         wl = (lo <= 0) & (hi > 0)
-        dx = np.array([np.ptp(p[:, 0]) for p in self.poly])
-        self.dx, self.dz = np.median(dx[wl]), np.median((hi - lo)[wl])
+        dx = np.array([np.ptp(p[:, 0]) for p in poly0])
+        self.dx = (dx[wl].min(), dx[wl].max())     # graded meshes: finest and coarsest
+        self.dz = np.median((hi - lo)[wl])
 
     def outline(self, cells):
         """Edges of the union of the given cells (edges used by one cell only)."""
@@ -172,9 +178,9 @@ def contour(ax, sec, val, **kw):
     tri = mtri.Triangulation(sec.cent[:, 0], sec.cent[:, 1])
     x, z = sec.cent[tri.triangles, 0], sec.cent[tri.triangles, 1]
     edge = np.max(np.hypot(x - np.roll(x, 1, 1), z - np.roll(z, 1, 1)), axis=1)
-    near = np.abs(sec.cent[:, 1]) < 0.25
+    # drop triangles that bridge a hole (the body): longer than the cells they join
     size = np.array([np.hypot(np.ptp(p[:, 0]), np.ptp(p[:, 1])) for p in sec.poly])
-    tri.set_mask(edge > 1.6 * size[near].max())
+    tri.set_mask(edge > 1.6 * size[tri.triangles].max(axis=1))
     return ax.tricontour(tri, val, levels=[0.5], **kw)
 
 
@@ -241,8 +247,14 @@ def main():
         lw = 0.3 if sec.ncells < 5000 else 0.12
         draw(axs[r, 0], sec, alpha, alphaI, full, fz, (L, crest, trough), lw)
         lab = a.labels[r] if a.labels and r < len(a.labels) else os.path.relpath(sec.case)
-        info = "%d cells;  at z = 0: dx = %.4f m, dz = %.4f m;  %.0f cells per L (%.2f m), %.1f cells per H" % (
-            sec.ncells, sec.dx, sec.dz, L / sec.dx, L, H / sec.dz)
+        d0, d1 = sec.dx
+        if d1 > 1.05 * d0:
+            dxs = "dx = %.4f - %.4f m" % (d0, d1)
+            nl = "%.0f - %.0f cells per L" % (L / d1, L / d0)
+        else:
+            dxs, nl = "dx = %.4f m" % d1, "%.0f cells per L" % (L / d1)
+        info = "%d cells;  at z = 0: %s, dz = %.4f m;  %s (%.2f m), %.1f cells per H" % (
+            sec.ncells, dxs, sec.dz, nl, L, H / sec.dz)
         tl = "%s   (t = %s s)" % (lab, a.time) if alpha is not None else lab
         axs[r, 0].set_title(tl + "\n" + info, fontsize=8, loc="left")
         axs[r, 0].set_ylabel("z [m]", fontsize=8)

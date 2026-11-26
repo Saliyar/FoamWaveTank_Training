@@ -2,14 +2,14 @@
 
 SWENSE splits the solution into a known incident wave (Stokes II, or HOS-NWT for the
 focused wave) and a complementary field (`Uc`, `pc`) caused by the body. The solver
-computes only the complementary field, in `bodyZone` (the cells around the box,
-|x| < 0.5 m). Everywhere else the wave is the incident wave, so it does not lose
-height or reflect on the way to the body.
+computes the complementary field in `bodyZone` (the cells around the box, |x| < 0.5 m).
+In an empty tank the wave outside `bodyZone` is the incident wave, so it does not lose
+height or reflect on the way through the tank. With the box, the waves scattered and
+radiated by the box also travel out of `bodyZone` to the gauges.
 
 All cases use the Day 3 tank (5 m long, 0.5 m deep), the Day 3 wave (Stokes II,
-H = 0.1195 m, T = 1.993 s), the same gauges (x = -2 ... 2 m) and the same meshes
-(`MESH=coarse | medium | fine ./Allrun`). The solver is `waveIsoFoamSWENSE` from
-`./Allwmake` of FoamWaveTank (set `SOLVER=...` for another build).
+H = 0.1195 m, T = 1.993 s, L = 4.04 m) and the same gauges (x = -2 ... 2 m). The solver is
+`waveIsoFoamSWENSE` from `./Allwmake` of FoamWaveTank (set `SOLVER=...` for another build).
 
 | Case | What | Solver |
 |------|------|--------|
@@ -18,88 +18,108 @@ H = 0.1195 m, T = 1.993 s), the same gauges (x = -2 ... 2 m) and the same meshes
 | `WaveIsoFoamSWENSE/mooredBox` | Day 3 moored box, sixDoFRigidBodyMotion + MoorDyn | `waveIsoFoamSWENSE` |
 | `WaveIsoFoamSWENSE/mooredBoxFocusedWave` | the same box in a focused wave from HOS-NWT | `waveIsoFoamSWENSE` |
 
-Compare SWENSE with plain waveIsoFoam (plots and tables of our runs are in `Results/`):
+The plain moored box is the Day 3 case `Day3_MooredBox/HandsonExercise/waveIsoFoam/mooredBox`.
+Run each case on the three meshes of the study, e.g. `MESH=fs40 ./Allrun` (copy the case
+folder once per mesh), then compare (plots and tables of our runs are in `Results/`):
 
     # wave only, from Day4_SWENSE/HandsonExercise/WaveOnly
-    python3 ../../../Tools/compareSWENSE.py waves waveIsoFoam waveIsoFoamSWENSE --plot waves.png
-    # moored box, from Day4_SWENSE/HandsonExercise
-    python3 ../../Tools/compareSWENSE.py moored ../../Day3_MooredBox/HandsonExercise/waveIsoFoam/mooredBox \
-                                                WaveIsoFoamSWENSE/mooredBox --plot moored.png
+    python3 ../../../Tools/compareSWENSE.py waves plain_fs40 plain_fs80 plain_fs160 \
+                                                  SWENSE_fs40 SWENSE_fs80 SWENSE_fs160 --plot waves.png
+    # moored box, two cases or more
+    python3 ../../Tools/compareSWENSE.py moored <plain case> <SWENSE case> --plot moored.png
+    # x-z cut of the mesh and the water at t = 20 s, with a zoom on the box
+    python3 ../../../../Tools/plotSection.py <case1> <case2> --time 20 --zoom -1 1 -0.25 0.25 --out section.png
 
-To look at the mesh and the water in an x-z cut (as in `Results/*section*.png`):
+## The meshes: fs40, fs80, fs160
 
-    # from a case folder, after the run: the water at t = 20 s, with a zoom on the box
-    python3 ../../../../Tools/plotSection.py . --time 20 --zoom -0.75 0.75 -0.25 0.25 --out section.png
+The study keeps the mesh around the box fixed and changes only the free surface away
+from it (`system/meshSize.fs40|fs80|fs160`, `Results/mesh_sections.png`):
 
-## The meshes: what coarse, medium and fine mean
+- |x| < 0.5 m (the box, the mesh motion and the SWENSE `bodyZone`): the same 720 cells
+  in all three meshes, dx = 0.025 m, 8 cells along and 5 across the box, the same
+  520-cell `bodyZone`.
+- Away from the box: 40, 80 or 160 cells per wave length (dx = 0.102, 0.050, 0.025 m),
+  reached by a smooth growth of 1.19 per cell from the box region (blockMesh multi-grading).
+- z is the same everywhere: dz = 0.026 m at the free surface, 4.5 cells per wave height.
+  The rows of a block mesh run the whole tank, so the free surface away from the box has
+  the dz of the box region; coarsening it as well needs refinement with hanging nodes.
 
-The same block mesh as Day 3, uniform in x, with 5 bands in z (`system/meshSize.<MESH>`).
-The wave is L = 4.04 m long and H = 0.1195 m high (crest +0.073 m, trough -0.047 m),
-so the free surface moves in the band around the box (z = -0.079 ... 0.053 m) and, at
-the crest, in the band above it. `Results/mesh_sections.png` shows the three meshes.
+| Mesh | Cells (box / wave only) | dx away from the box | Cells per L | Cells per H |
+|------|------:|------:|------:|------:|
+| `fs40` | 1594 / 1634 | 0.102 m | 40 | 4.5 |
+| `fs80` | 2278 / 2318 | 0.050 m | 81 | 4.5 |
+| `fs160` (= `medium`) | 3760 / 3800 | 0.025 m | 162 | 4.5 |
 
-| Mesh | Cells (box / wave only) | dx | dz at the free surface | Cells per L | Cells per H | Cells along / across the box |
-|------|------:|------:|------:|------:|------:|------:|
-| coarse | 1088 / 1100 | 0.050 m | 0.044 m (0.049 m at the crest) | 81 | 2.7 | 4 / 3 |
-| medium | 3760 / 3800 | 0.025 m | 0.026 m (0.029 m at the crest) | 162 | 4.5 | 8 / 5 |
-| fine | 15040 / 15200 | 0.0125 m | 0.013 m (0.015 m at the crest) | 323 | 9.1 | 16 / 10 |
-
-The cells are nearly square, so a wave 34 times longer than high is resolved well
-along x and poorly in height: the number that matters is cells per H. A common
-rule of thumb for VOF wave propagation is about 10 cells per H, which even the fine
-mesh just misses. Far from the free surface the cells are tall (0.3 / 0.15 / 0.075 m
-in the bottom and top 0.3 m of the tank). The orange outline in the plots is `bodyZone`,
-where SWENSE solves `Uc` and `pc`; outside it the wave is the incident Stokes II wave.
+`MESH=coarse | medium | fine` (Day 3) scale the whole mesh, box region included
+(see "Whole mesh scaled" below).
 
 ## Result 1: wave only
 
 Wave height at the 10 gauges against Stokes II theory, t = 13.04-23 s
-(`Results/waveOnly_SWENSE_vs_plain.png`, `Results/waveOnly_table.txt`):
+(`Results/waveOnly_fs_SWENSE_vs_plain.png`, `Results/waveOnly_fs_table.txt`):
 
-| Mesh | Cells | plain waveIsoFoam: RMS error of H | SWENSE: RMS error of H | Run time plain / SWENSE |
-|------|------:|------:|------:|------:|
-| coarse | 1100 | 6.4 % | **2.0 %** | 17 s / 36 s |
-| medium | 3800 | 6.0 % | **1.9 %** | 41 s / 104 s |
-| fine | 15200 | 7.3 % | **2.2 %** | 3 min / 19 min |
+| Mesh | plain waveIsoFoam: RMS error of H | SWENSE: RMS error of H | Run time plain / SWENSE |
+|------|------:|------:|------:|
+| `fs40` | 4.7 % | **2.1 %** | 13 s / 36 s |
+| `fs80` | 5.5 % | **2.2 %** | 19 s / 55 s |
+| `fs160` | 6.0 % | **1.9 %** | 32 s / 90 s |
 
-The plain solver shows a standing-wave pattern along the tank (H between 0.88 and 1.13
-of theory): part of the wave is reflected at the outlet, and a finer mesh does not
-remove it. SWENSE keeps H within about 3 % at every gauge on every mesh: SWENSE on
-1100 cells is closer to theory than plain waveIsoFoam on 15200 cells.
+SWENSE keeps the wave within 2 % of theory with 40 cells per wave length. The plain
+solver shows a standing-wave pattern along the tank (H between 0.90 and 1.09 of theory):
+part of the wave is reflected at the outlet. Its error even drops a little on the
+coarser meshes, because the coarse cells damp the reflected wave.
 
-`Results/waveOnly_section_t20.png` is the x-z cut at t = 20 s for all six runs: the
+`Results/waveOnly_section_t20.png` is the x-z cut at t = 20 s for the six runs: the
 water (blue), its free surface (black) and, in the SWENSE runs, the incident wave
-(red dashes). In SWENSE the two lines lie on top of each other along the whole tank,
-already on the coarse mesh.
+(red dashes). In SWENSE the two lines lie on top of each other along the tank.
 
 ## Result 2: moored box in regular waves
 
-Amplitudes over the last 5 periods (13.04-23 s), `Results/mooredBox_SWENSE_vs_plain.png`,
-`Results/mooredBox_table.txt`. How much the result changes from the medium (3760 cells)
-to the coarse mesh (1088 cells):
+Amplitudes over the last 5 periods (13.04-23 s), `Results/mooredBox_fs_SWENSE_vs_plain.png`,
+`Results/mooredBox_fs_table.txt`. Change from `fs160` to `fs40`, each solver against itself:
 
 | Amplitude | plain waveIsoFoam | SWENSE |
 |-----------|------:|------:|
-| surge | -2.8 % | **+0.5 %** |
-| heave | -5.3 % | **-0.8 %** |
-| pitch | **-40 %** | **-1.5 %** |
-| tension line 1 | +5.6 % | +4.2 % |
-| tension line 3 | -5.8 % | +1.3 % |
+| surge | -0.1 % | -0.2 % |
+| heave | -3.5 % | -0.2 % |
+| pitch | +6.8 % | -8.5 % |
+| tension line 1 | -0.6 % | -0.4 % |
+| tension line 3 | -0.2 % | -0.6 % |
 
-On the medium mesh SWENSE and plain agree within 1 % in surge and 5 % in heave; pitch
-is 24 % lower with SWENSE, line 1 tension 11 % higher. Plain waveIsoFoam on the
-medium mesh was validated against Wu et al. (2019) on Day 3; pitch was the weak
-quantity there too (about 80 deg late in phase). SWENSE gets nearly the same answer
-on the coarse mesh as on the medium mesh, the plain solver does not.
+With the box region fixed, both solvers give nearly the same motions and tensions with
+40 cells per wave length as with 160, at 2/3 (plain) and 3/5 (SWENSE) of the run time.
 
-`Results/mooredBox_section_t20.png` is the x-z cut at t = 20 s (coarse and medium,
-plain and SWENSE), with a zoom on the box: the moving mesh, the box, the water, and in
-SWENSE the incident wave (red) next to the total wave (black). Inside `bodyZone` the
-two differ: that difference is the wave scattered and radiated by the box.
+The two solvers do not agree with each other, on every mesh: SWENSE against plain on
+`fs160` is surge +0.6 %, heave +4.5 %, pitch -29 %, tension line 1 +12 %, line 3 -8 %.
+SWENSE also gives larger waves at the gauges next to the box (H up to 1.24 of theory at
+x = 1 m, against 1.04 for plain), and they get smaller as the free surface away from the
+box gets coarser. Part of the wave radiated by the box in SWENSE is not absorbed
+before it reaches the gauges; this is the open point of the moored SWENSE case. Plain
+waveIsoFoam on `fs160` (= `medium`) was validated against Wu et al. (2019) on Day 3,
+where pitch was also the weak quantity (about 80 deg late in phase).
 
-Run times (serial, one core of a DTU HPC node): plain 4 min (coarse) and 9 min (medium),
-SWENSE 6 min and 17 min. The focused wave case (HOS-NWT + SWENSE, medium) takes 10 min;
+`Results/mooredBox_section_t20.png` is the x-z cut at t = 20 s for the six runs, with a
+zoom on the box: the moving mesh, the box, the water, and in SWENSE the incident wave
+(red) next to the total wave (black).
+
+Run times (serial, one core of a DTU HPC node): plain 6 / 7 / 8 min, SWENSE 10 / 12 / 16 min
+(`fs40` / `fs80` / `fs160`). The focused wave case (HOS-NWT + SWENSE, `medium`) takes 10 min;
 the group focuses at the box at about 10 s (crest about 0.07 m) and the box pitches up to 10 deg.
+
+## Whole mesh scaled: coarse, medium, fine
+
+`MESH=coarse | medium | fine` halve or double every cell, the box region included
+(coarse: 4 cells along the box and 2.7 cells per wave height; fine: 16 and 9.1).
+Results in `Results/waveOnly_table.txt`, `Results/waveOnly_SWENSE_vs_plain.png`,
+`Results/mooredBox_table.txt`, `Results/mooredBox_SWENSE_vs_plain.png`.
+
+- Wave only, RMS error of H: plain 6.4 / 6.0 / 7.3 %, SWENSE 2.0 / 1.9 / 2.2 %
+  (coarse / medium / fine; 1100 / 3800 / 15200 cells). SWENSE on 1100 cells is closer
+  to theory than plain on 15200 cells.
+- Moored box, change from medium to coarse: pitch -40 % for plain, -1.5 % for SWENSE;
+  surge -2.8 / +0.5 %, heave -5.3 / -0.8 %. Plain needs the resolution around the box
+  (the `fs` study shows that the free surface away from it hardly matters); SWENSE gives
+  nearly the same answer with 4 cells along the box as with 8.
 
 ## Settings
 

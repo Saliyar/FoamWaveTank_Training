@@ -12,3 +12,5 @@ nxBox       8;
 nz_L1A5     2;
 nz_L2A4     5;
 nz_Box      5;
+gradeL      1;      // uniform in x
+gradeR      1;

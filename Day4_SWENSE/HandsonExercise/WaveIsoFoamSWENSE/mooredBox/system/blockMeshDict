@@ -82,20 +82,20 @@ vertices
 
 blocks
 (
-    hex (0 1 5 4 8 9 13 12) ($nxCells 1 $nz_L1A5) simpleGrading (1 1 1)
+    hex (0 1 5 4 8 9 13 12) ($nxCells 1 $nz_L1A5) simpleGrading ($gradeL 1 1)
     hex (1 2 6 5 9 10 14 13) ($nxBox 1 $nz_L1A5) simpleGrading (1 1 1)
-    hex (2 3 7 6 10 11 15 14) ($nxCells 1 $nz_L1A5) simpleGrading (1 1 1)
-    hex (8 9 13 12 16 17 21 20) ($nxCells 1 $nz_L2A4) simpleGrading (1 1 1)
+    hex (2 3 7 6 10 11 15 14) ($nxCells 1 $nz_L1A5) simpleGrading ($gradeR 1 1)
+    hex (8 9 13 12 16 17 21 20) ($nxCells 1 $nz_L2A4) simpleGrading ($gradeL 1 1)
     hex (9 10 14 13 17 18 22 21) ($nxBox 1 $nz_L2A4) simpleGrading (1 1 1)
-    hex (10 11 15 14 18 19 23 22) ($nxCells 1 $nz_L2A4) simpleGrading (1 1 1)
-    hex (16 17 21 20 24 25 29 28) ($nxCells 1 $nz_Box) simpleGrading (1 1 1)
-    hex (18 19 23 22 26 27 31 30) ($nxCells 1 $nz_Box) simpleGrading (1 1 1)
-    hex (24 25 29 28 32 33 37 36) ($nxCells 1 $nz_L2A4) simpleGrading (1 1 1)
+    hex (10 11 15 14 18 19 23 22) ($nxCells 1 $nz_L2A4) simpleGrading ($gradeR 1 1)
+    hex (16 17 21 20 24 25 29 28) ($nxCells 1 $nz_Box) simpleGrading ($gradeL 1 1)
+    hex (18 19 23 22 26 27 31 30) ($nxCells 1 $nz_Box) simpleGrading ($gradeR 1 1)
+    hex (24 25 29 28 32 33 37 36) ($nxCells 1 $nz_L2A4) simpleGrading ($gradeL 1 1)
     hex (25 26 30 29 33 34 38 37) ($nxBox 1 $nz_L2A4) simpleGrading (1 1 1)
-    hex (26 27 31 30 34 35 39 38) ($nxCells 1 $nz_L2A4) simpleGrading (1 1 1)
-    hex (32 33 37 36 40 41 45 44) ($nxCells 1 $nz_L1A5) simpleGrading (1 1 1)
+    hex (26 27 31 30 34 35 39 38) ($nxCells 1 $nz_L2A4) simpleGrading ($gradeR 1 1)
+    hex (32 33 37 36 40 41 45 44) ($nxCells 1 $nz_L1A5) simpleGrading ($gradeL 1 1)
     hex (33 34 38 37 41 42 46 45) ($nxBox 1 $nz_L1A5) simpleGrading (1 1 1)
-    hex (34 35 39 38 42 43 47 46) ($nxCells 1 $nz_L1A5) simpleGrading (1 1 1)
+    hex (34 35 39 38 42 43 47 46) ($nxCells 1 $nz_L1A5) simpleGrading ($gradeR 1 1)
 );
 
 edges

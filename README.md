@@ -79,9 +79,10 @@ Post-processing scripts shared by all days live in `Tools/`.
 - Day 3 runs in serial in 12 (`waveIsoFoam`) and 20 minutes (`FloatStepper`), or 6 and 8
   minutes with `MESH=coarse`.
 - Day 2 and Day 3 `HOS_FloatStepper` run in serial in 12 to 26 minutes including HOS-NWT.
-- Day 4 runs in serial in 17 minutes (`WaveIsoFoamSWENSE/mooredBox`), 6 with `MESH=coarse`,
-  10 minutes for the focused wave (needs HOS-NWT) and 1-2 minutes for the `WaveOnly` cases
-  (medium mesh). All Day 4 cases run with `waveIsoFoamSWENSE` from FoamWaveTank master;
+- Day 4 runs in serial in 17 minutes (`WaveIsoFoamSWENSE/mooredBox`), 10 with `MESH=fs40`
+  (the same mesh around the box, 40 cells per wave length away from it), 10 minutes for the
+  focused wave (needs HOS-NWT) and 1-2 minutes for the `WaveOnly` cases (medium mesh).
+  All Day 4 cases run with `waveIsoFoamSWENSE` from FoamWaveTank master;
   results against plain waveIsoFoam are in `Day4_SWENSE/README.md` and `Day4_SWENSE/Results/`.
 - Projects: 23 s of a default setup take about 35-75 minutes on 8 cores.
 

@@ -16,9 +16,11 @@ touch case.foam
 restore0Dir
 
 # 1. Mesh
-# Mesh size: MESH=coarse | medium (default) | fine, e.g.  MESH=coarse ./Allrun
+# Mesh size: MESH=coarse | medium (default) | fine (the whole mesh scales), e.g.  MESH=coarse ./Allrun
+#   or MESH=fs40 | fs80 | fs160: the medium mesh around the box (|x| < 0.5 m) and 40, 80 or
+#   160 cells per wave length in the free surface away from it (fs160 = medium)
 MESH=${MESH:-medium}
-[ -f system/meshSize.$MESH ] || { echo "MESH must be coarse, medium or fine"; exit 1; }
+[ -f system/meshSize.$MESH ] || { echo "MESH must be coarse, medium, fine, fs40, fs80 or fs160"; exit 1; }
 cp system/meshSize.$MESH system/meshSize
 
 runApplication blockMesh

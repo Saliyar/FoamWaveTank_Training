@@ -1,0 +1,22 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Free-surface mesh study (Day 4): fs40 | fs80 | fs160.
+  The same cells around the box in all three: |x| < 0.5 m (box, mesh motion,
+  SWENSE bodyZone) has dx = 0.025 m, and z is as the medium mesh everywhere
+  (dz = 0.026 m at the free surface, 4.5 cells per wave height).
+  Only the free surface away from the box changes: dx = 0.025 m everywhere = 162 cells per wave length
+  (L = 4.04 m): the same mesh as MESH=medium.
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      meshSize;
+}
+nxCells     96;
+nxBox       8;
+nz_L1A5     2;
+nz_L2A4     5;
+nz_Box      5;
+gradeL      1;      // uniform in x
+gradeR      1;
