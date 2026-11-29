@@ -29,6 +29,7 @@ __pycache__/
 /**/HandsonExercise/**/VTKGrid2Grid/
 /**/HandsonExercise/**/VTK\\Grid2Gridsurf2volMesh.vtk
 /**/HandsonExercise/**/compareHOS_CFD.png
+/**/HandsonExercise/**/gauges_vs_theory.png
 /**/HandsonExercise/**/system/meshSize
 
 # Slide decks: edit the .pptx locally, commit only the exported PDF

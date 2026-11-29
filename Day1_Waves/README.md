@@ -25,6 +25,18 @@ Steps in `Allrun`: `blockMesh` -> `setWaveParameters` (reads
 
 Surface elevation: `postProcessing/surfaceElevation/0/surfaceElevation.dat`.
 
+Regular waves against theory: in `01_regularWaves` (either folder), after `./Allrun`,
+
+```
+python3 ../../../../Tools/plotGauges.py --middle    # x = 8 m, the middle of the free tank
+python3 ../../../../Tools/plotGauges.py             # all gauges between the relaxation zones
+```
+
+plots the gauges against the Stokes II wave of the inlet (`gauges_vs_theory.png`) and prints
+H/H_theory and the phase lag in the window of steady waves. With
+`python3 ../../../../Tools/plotGauges.py . ../../ExtraExercisesToPlay/waveFoam/01_regularWaves`
+(from `waveIsoFoam/01_regularWaves`) waveIsoFoam and waveFoam are on the same panels.
+
 Compare the solvers, from the repository root, with `python3 Tools/waveStats.py <waveFoam case> <waveIsoFoam case> --start 12`:
 how much wave height does each lose along the tank?
 

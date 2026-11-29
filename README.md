@@ -89,6 +89,12 @@ Post-processing scripts shared by all days live in `Tools/`.
   wave gauge of one or more cases (OpenFOAM `interfaceHeight`, waves2Foam gauges or
   HOS-NWT probes), e.g. to check that Day 1 to Day 4 have the same incident wave:
   `python3 Tools/waveStats.py <case1> <case2> --start 10`
+- `Tools/plotGauges.py` plots the wave gauges of a regular-wave case against the Stokes I/II theory
+  of its inlet wave (read from `constant/waveProperties`), one panel per gauge, and prints H/H_theory
+  and the phase lag in the window of steady waves. Default: the gauges between the relaxation zones;
+  `--middle` the gauge in the middle of the free tank, `--all`, or `--gauges 4 8`. Several cases are
+  overlaid. From a case folder (e.g. Day 1 `waveIsoFoam/01_regularWaves`):
+  `python3 ../../../../Tools/plotGauges.py --middle` -> `gauges_vs_theory.png`
 - `Tools/compareSWENSE.py` compares SWENSE with plain waveIsoFoam (Day 4): wave height at every
   gauge against Stokes II theory (`waves`), or motions and tensions of the moored box (`moored`):
   `python3 Tools/compareSWENSE.py waves <plain case> <SWENSE case> --plot waves.png`
