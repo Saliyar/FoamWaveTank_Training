@@ -47,7 +47,7 @@ build on the DTU cluster; elsewhere use `SOLVER=/path/to/waveIsoFoam ./Allrun`
 The same box, mesh and numerics as `FloatStepper/02_freeBoxFocusedWave` (`floatStepperWaveIsoFoam`),
 with the Day 1 HOS waves in both relaxation zones and in the initial field.
 
-| Case | Wave (as Day 1 `potentialFlowWaves/HOS`) | CFD t = 0 is HOS | `endTime` | HOS + CFD, serial |
+| Case | Wave (as Day 1 `potentialFlowDrivenWaves/HOS`) | CFD t = 0 is HOS | `endTime` | HOS + CFD, serial |
 |------|------|-----:|-----:|-----:|
 | `01_freeBoxRegularWaves` | `FloatingBoxRegularWaves` | 5 s | 14 s | 26 min |
 | `02_freeBoxFocusedWave` | `FloatingBoxFocusedWave`, focus at the box at t = 10 s | 15 s | 12 s | 17 min |
@@ -56,7 +56,7 @@ with the Day 1 HOS waves in both relaxation zones and in the initial field.
 and FFTW at run time (on the DTU cluster: `module load lapack/3.11.0 fftw/3.3.10`);
 `HOSNWT=/path/to/HOS-NWT ./Allrun` to use another build. `./Allclean` also deletes the HOS result.
 
-The coupling is the one of Day 1 `potentialFlowWaves`, with two differences for a floating body:
+The coupling is the one of Day 1 `potentialFlowDrivenWaves`, with two differences for a floating body:
 
 - `referenceTime` is chosen so that the waves are upstream and the water at the box is almost
   calm (< 0.6 mm) at CFD t = 0. Day 1 starts inside the developed wave, which would give the

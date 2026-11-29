@@ -58,14 +58,14 @@ python3 ../../../Tools/waveStats.py . --start 8        # in a case folder
 `04` also has the measured gauge record of the experiment
 (`Ren2015data/H010WaveGauge`, as in Day 2).
 
-## Potential-flow waves: HOS-NWT and CFD (`HandsonExercise/potentialFlowWaves`)
+## Potential-flow waves: HOS-NWT and CFD (`HandsonExercise/potentialFlowDrivenWaves`)
 
 The same kinds of waves computed first with the potential-flow wave tank
 HOS-NWT (`HOS/`) and then in a shorter CFD domain coupled to it with Grid2Grid
 (`CFD/`): `RegularWaves`, `IrregularWaves`, `FocusingWaves` and
 `WavemakerMotion/{Piston,Flap}`, and the Day 2 - 4 waves
 `FloatingBoxRegularWaves`, `FloatingBoxFocusedWave` and `MooredBoxRegularWaves`.
-See `potentialFlowWaves/README.md`. HOS-NWT must be installed
+See `potentialFlowDrivenWaves/README.md`. HOS-NWT must be installed
 (https://gitlab.com/lheea/HOS-NWT).
 
 ## Slides

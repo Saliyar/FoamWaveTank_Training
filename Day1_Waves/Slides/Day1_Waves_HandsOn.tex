@@ -144,7 +144,7 @@
   \end{tikzpicture}
 
   \vspace{3mm}
-  {\small Cases: \file{Day1\_Waves/HandsonExercise/\{waveFoam, waveIsoFoam, potentialFlowWaves\}}}
+  {\small Cases: \file{Day1\_Waves/HandsonExercise/\{waveIsoFoam, potentialFlowDrivenWaves\}}, \file{ExtraExercisesToPlay/waveFoam}}
 \end{frame}
 
 % ======================================================================
@@ -853,7 +853,7 @@ python3 Tools/makeFocusedWaveHOS.py \
   \begin{columns}[T]
     \column{0.5\textwidth}
 \begin{lstlisting}[style=sh]
-cd potentialFlowWaves/HOS/RegularWaves
+cd potentialFlowDrivenWaves/HOS/RegularWaves
 ./Allrun        # HOS-NWT on the PATH, or:
 HOSNWT=/path/to/HOS-NWT ./Allrun
 
@@ -1133,7 +1133,7 @@ outletCoeffs    // same, OUTLET, x = 7.5 .. 10
     \end{enumerate}
     \vspace{1mm}
 \begin{lstlisting}[style=sh]
-cd potentialFlowWaves/CFD/RegularWaves
+cd potentialFlowDrivenWaves/CFD/RegularWaves
 ./Allrun      # steps 2 and 7-12
               # (runs HOS if Results are missing)
 \end{lstlisting}
@@ -1146,7 +1146,7 @@ cd potentialFlowWaves/CFD/RegularWaves
     \column{0.52\textwidth}
 \begin{lstlisting}[style=sh]
 # in the CFD case
-cd potentialFlowWaves/CFD/RegularWaves
+cd potentialFlowDrivenWaves/CFD/RegularWaves
 python3 ../../../../../Tools/compareHOS_CFD.py
 
 # or with explicit folders

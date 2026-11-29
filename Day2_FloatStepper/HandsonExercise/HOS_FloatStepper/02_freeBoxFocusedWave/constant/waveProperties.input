@@ -16,7 +16,7 @@ FoamFile
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 // Wave: JONSWAP group, Tp = 1.2 s, A = 0.06 m, depth 0.4 m, focus at the box at t = 10 s
-// computed by HOS-NWT in HOS/ (the wave of Day 1 potentialFlowWaves/HOS/FloatingBoxFocusedWave),
+// computed by HOS-NWT in HOS/ (the wave of Day 1 potentialFlowDrivenWaves/HOS/FloatingBoxFocusedWave),
 // read through Grid2Grid.
 
 seaLevel            0.4;

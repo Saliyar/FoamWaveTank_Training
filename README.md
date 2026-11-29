@@ -6,7 +6,7 @@ serial run) and an `Allclean` (resets the case to the state in git).
 
 | Day | Topic | Exercises (`DayN_*/HandsonExercise/`) | Solver |
 |-----|-------|----------------------------------------|--------|
-| 1 | Waves | `waveIsoFoam/` with `01_regularWaves`, `02_irregularWaves`, `03_focusedWave`; `potentialFlowWaves/`. Also `Day1_Waves/ExtraExercisesToPlay/waveFoam/` (the same three cases) and `Day1_Waves/WavesForDay2Day3/` (cases `04`-`06`) | `waveFoam`, `waveIsoFoam`, HOS-NWT + Grid2Grid |
+| 1 | Waves | `waveIsoFoam/` with `01_regularWaves`, `02_irregularWaves`, `03_focusedWave`; `potentialFlowDrivenWaves/`. Also `Day1_Waves/ExtraExercisesToPlay/waveFoam/` (the same three cases) and `Day1_Waves/WavesForDay2Day3/` (cases `04`-`06`) | `waveFoam`, `waveIsoFoam`, HOS-NWT + Grid2Grid |
 | 2 | Free floating box | `waveIsoFoam/` and `FloatStepper/`, each with `01_freeBoxRegularWaves`, `02_freeBoxFocusedWave`; the same two in `HOS_FloatStepper/` | `waveIsoFoam` + sixDoF; `floatStepper`, `floatStepperWaveIsoFoam`; HOS-NWT + Grid2Grid |
 | 3 | Moored floating box | `waveIsoFoam/mooredBox`, `FloatStepper/mooredBox`; `HOS_FloatStepper/mooredBox` and `mooredBoxFocusedWave` | `waveIsoFoam` + sixDoF + MoorDyn; `floatStepper` + MoorDyn; HOS-NWT + `floatStepperWaveIsoFoam` |
 | 4 | SWENSE: waves only and the moored box | `WaveOnly/waveIsoFoam` and `WaveOnly/waveIsoFoamSWENSE`; `WaveIsoFoamSWENSE/mooredBox` and `mooredBoxFocusedWave` | `waveIsoFoam`, `waveIsoFoamSWENSE` |
@@ -25,7 +25,7 @@ problem description (PDF) and each part one tested setup; see [Projects/README.m
 - FoamWaveTank (waves2Foam, waveIsoFoam, waveIsoFoamSWENSE, MoorDyn
   restraints, FloatStepper), compiled with `./Allwmake`
 - HOS-NWT (https://gitlab.com/lheea/HOS-NWT) on the `PATH` or in `HOSNWT` for Day 1
-  `potentialFlowWaves`, Day 2 and 3 `HOS_FloatStepper` and the Day 4 focused wave (needs LAPACK
+  `potentialFlowDrivenWaves`, Day 2 and 3 `HOS_FloatStepper` and the Day 4 focused wave (needs LAPACK
   and FFTW at run time). The coupled cases also need a `setWaveField` that updates Grid2Grid
   to the start time (`externalWave->step()`).
 - Python 3 with numpy (matplotlib for the plots) for the `Tools/` scripts
@@ -52,10 +52,10 @@ motions go to `postProcessing/`.
 Post-processing scripts shared by all days live in `Tools/`.
 
 - `Tools/compareHOS_CFD.py` plots the CFD wave gauges against the HOS-NWT probes
-  of the coupled cases (Day 1 `potentialFlowWaves/CFD`, Day 2 and 3 `HOS_FloatStepper`). From a CFD case folder:
+  of the coupled cases (Day 1 `potentialFlowDrivenWaves/CFD`, Day 2 and 3 `HOS_FloatStepper`). From a CFD case folder:
   `python3 <repo>/Tools/compareHOS_CFD.py`
 - `Tools/makeFocusedWaveHOS.py` writes the HOS-NWT wavemaker files (`.cfg`/`.dat`) for a
-  focused wave group (Day 1 `potentialFlowWaves/HOS/FocusingWaves`).
+  focused wave group (Day 1 `potentialFlowDrivenWaves/HOS/FocusingWaves`).
 - `Tools/mooringToParaview.py` turns the MoorDyn line output (`Mooring/*_Line<N>.out`)
   into a ParaView time series `Mooring/Mooring.pvd` with segment tensions (Day 3, Day 4).
   From a case folder: `python3 ../../../../Tools/mooringToParaview.py` (one frame per saved time folder)
