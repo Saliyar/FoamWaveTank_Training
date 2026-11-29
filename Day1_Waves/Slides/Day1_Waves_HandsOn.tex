@@ -282,26 +282,27 @@ inletCoeffs
     phi         0.0;       // phase [rad]
     debug       off;
     Tsoft       3;         // ramp-up [s]
-
     relaxationZone { ... } // x = 0 .. 3 m
 };
 \end{lstlisting}
-    \column{0.47\textwidth}\small
-    \textbf{This wave}
-    \begin{itemize}
-      \item $L = 2.83$ m, $kh = 1.11$ (intermediate depth)
-      \item steepness $H/L \approx 0.028$
-      \item Ursell number $HL^2/h^3 \approx 5$: Stokes theory is fine
-    \end{itemize}
-    \textbf{Other regular \key{waveType}s}
-    \begin{itemize}
-      \item \key{stokesFirst}: linear (Airy)
-      \item \key{stokesFifth}: steeper waves, deeper water
-      \item \key{cnoidal}, \key{streamFunction}: shallow / very nonlinear
-    \end{itemize}
-    \textbf{\key{Tsoft}} ramps the wave up smoothly over the first seconds, so the
-    start-up does not create a shock.
+\begin{lstlisting}[style=sh]
+python3 ../../../../Tools/plotGauges.py --middle
+\end{lstlisting}
+    \column{0.47\textwidth}\footnotesize
+    \textbf{This wave}: $L = 2.83$ m, $kh = 1.11$, $H/L \approx 0.028$, Ursell number
+    $HL^2/h^3 \approx 5$: Stokes theory is fine. \key{Tsoft} ramps it up smoothly
+    (no start-up shock).
+
+    \vspace{1mm}
+    \textbf{Other regular \key{waveType}s}: \key{stokesFirst} (linear),
+    \key{stokesFifth} (steeper), \key{cnoidal}, \key{streamFunction} (shallow).
+
+    \vspace{1mm}
+    \textbf{After the run}: \texttt{plotGauges.py} compares the gauge in the middle of the
+    free tank ($x$ = 8 m) with Stokes II: $H/H_{th}$, phase lag. Without
+    \texttt{-{}-middle}: $x$ = 4 to 10 m.
   \end{columns}
+  \centering\includegraphics[width=0.84\textwidth,trim=0 0 0 0.36in,clip]{gauges_vs_theory_middle.png}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -697,29 +698,6 @@ python3 ../../Tools/waveStats.py \
   \end{columns}
 \end{frame}
 
-% ----------------------------------------------------------------------
-\begin{frame}[fragile]{Regular waves against Stokes II theory: \texttt{plotGauges.py}}
-  \begin{columns}[T]
-    \column{0.5\textwidth}
-\begin{lstlisting}[style=sh]
-cd Day1_Waves/HandsonExercise
-cd waveIsoFoam/01_regularWaves && ./Allrun
-python3 ../../../../Tools/plotGauges.py --middle
-python3 ../../../../Tools/plotGauges.py
-\end{lstlisting}
-    \column{0.47\textwidth}\footnotesize
-    CFD $\eta(t)$ against the Stokes II wave of \file{constant/waveProperties} at each
-    gauge, saved as \file{gauges\_vs\_theory.png}. Printed: $H/H_{th}$ and the phase lag
-    in the shaded window of steady waves.
-
-    \vspace{1mm}
-    \texttt{-{}-middle}: $x$ = 8 m, the middle of the free tank.
-    Default: all gauges between the relaxation zones. More case folders after the
-    command are overlaid, e.g.\ the waveFoam case.
-  \end{columns}
-  \vspace{1mm}
-  \centering\includegraphics[width=0.84\textwidth]{gauges_vs_theory_middle.png}
-\end{frame}
 
 % ======================================================================
 \sectionframe{Part 2}{HOS-NWT: potential-flow waves}
