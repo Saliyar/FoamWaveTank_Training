@@ -25,20 +25,26 @@ Steps in `Allrun`: `blockMesh` -> `setWaveParameters` (reads
 
 Surface elevation: `postProcessing/surfaceElevation/0/surfaceElevation.dat`.
 
-Regular waves against theory: in `01_regularWaves` (either folder), after `./Allrun`,
+Gauges against the input wave: in any of the three cases (either folder), after `./Allrun`,
 
 ```
 python3 ../../../../Tools/plotGauges.py --middle    # x = 8 m, the middle of the free tank
 python3 ../../../../Tools/plotGauges.py             # all gauges between the relaxation zones
 ```
 
-plots the gauges against the Stokes II wave of the inlet (`gauges_vs_theory.png`) and prints
-H/H_theory and the phase lag in the window of steady waves. With
+plots the gauges against the wave the inlet generates (`gauges_vs_theory.png`). For
+`01_regularWaves` that is Stokes II theory, and it prints H/H_theory and the phase lag in the
+window of steady waves. For `02_irregularWaves` and `03_focusedWave` there is no theory of the
+nonlinear wave: the reference is the linear input wave (the sum of the N components), and it
+prints Hm0, the largest crest and its time (for `03`, the focused crest at x = 8 m) and the
+correlation r. With
 `python3 ../../../../Tools/plotGauges.py . ../../ExtraExercisesToPlay/waveFoam/01_regularWaves`
 (from `waveIsoFoam/01_regularWaves`) waveIsoFoam and waveFoam are on the same panels.
 
 Compare the solvers, from the repository root, with `python3 Tools/waveStats.py <waveFoam case> <waveIsoFoam case> --start 12`:
-how much wave height does each lose along the tank?
+how much wave height does each lose along the tank? `python3 Tools/plotGauges.py --profile <waveFoam case> <waveIsoFoam case>`
+plots H/H_theory at every gauge, one line per solver (`gauges_profile.png`). On the course mesh
+(20 s runs) waveFoam loses about 7 % and waveIsoFoam about 10 % of the height from x = 4 to 12 m.
 
 Things to try: change H or T, the length of the relaxation zones, the
 number of spectral components or the focus point and time.

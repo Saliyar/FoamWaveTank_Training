@@ -318,42 +318,33 @@ inletCoeffs
     Tp          1.5;       // peak period
     gamma       3.3;       // peak enhancement
     depth       0.5;
-    direction   (1 0 0);
     N           100;       // components
     Tsoft       3;
-
     phaseMethod         randomPhase;
     seedForRandomPhase  1; // same seed = same sea
-
-    frequencyAxis
-    {
-        discretisation equidistantFrequencyAxis;
-        lowerFrequencyCutoff 0.3;   // [Hz]
-        upperFrequencyCutoff 1.6;   // [Hz]
-        writeSpectrum        false;
-    }
+    frequencyAxis { ... }  // 0.3 - 1.6 Hz
     relaxationZone { ... }
 };
 \end{lstlisting}
-    \column{0.47\textwidth}\small
+\begin{lstlisting}[style=sh]
+python3 ../../../../Tools/plotGauges.py --middle
+\end{lstlisting}
+    \column{0.47\textwidth}\footnotesize
     \textbf{Linear superposition of $N$ components}
     \[
       \eta(x,t)=\sum_{i=1}^{N} a_i\cos(\omega_i t - k_i x + \phi_i)
     \]
-    \[
-      a_i=\sqrt{2\,S(f_i)\,\Delta f}
-    \]
-    \begin{itemize}
-      \item $S(f)$: JONSWAP spectrum from $H_s$, $T_p$, $\gamma$
-      \item $f_i$ equidistant between the two cut-offs
-      \item $\phi_i$ random; fix \key{seedForRandomPhase} to repeat a realisation
-    \end{itemize}
-    \textbf{Note}
-    \begin{itemize}
-      \item The signal repeats after $1/\Delta f$, so more components give a longer record
-      \item Statistics need many waves: run long, skip the start (\texttt{-{}-start})
-    \end{itemize}
+    $a_i=\sqrt{2\,S(f_i)\,\Delta f}$, $S(f)$: JONSWAP from $H_s$, $T_p$, $\gamma$; $f_i$
+    equidistant between the cut-offs;
+    $\phi_i$ random, fix \key{seedForRandomPhase} to repeat a sea. The signal repeats after
+    $1/\Delta f$; statistics need many waves (\texttt{-{}-start}).
+
+    \vspace{1mm}
+    \textbf{After the run}: \texttt{plotGauges.py} compares the gauge at $x$ = 8 m with
+    this linear input wave (no theory for the nonlinear sea): $H_{m0}$, largest crest,
+    correlation $r$.
   \end{columns}
+  \centering\includegraphics[width=0.82\textwidth,trim=0 0 0 0.36in,clip]{gauges_irregular_middle.png}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -369,37 +360,33 @@ inletCoeffs
     Tp          1.5;
     gamma       3.3;
     depth       0.5;
-    direction   (1 0 0);
     N           50;
     Tsoft       1;
-
     phaseMethod focusingPhase;
     focusTime   15.0;          // t_f [s]
     focusPoint  (8.0 0 0);     // x_f: gauge 4
-
     frequencyAxis { ... }      // 0.3 - 1.6 Hz
     relaxationZone { ... }
 };
 \end{lstlisting}
-    \column{0.47\textwidth}\small
+\begin{lstlisting}[style=sh]
+python3 ../../../../Tools/plotGauges.py --middle
+\end{lstlisting}
+    \column{0.47\textwidth}\footnotesize
     \textbf{NewWave}: the most probable shape of a large crest in a sea state.
     \[
       a_i = \eta_{\max}\,\frac{S(f_i)\,\Delta f}{\sum_j S(f_j)\,\Delta f},
       \qquad \phi_i = k_i x_f - \omega_i t_f
     \]
-    \begin{itemize}
-      \item All components are in phase at $(x_f, t_f)$, giving one big crest
-      \item Before and after: a dispersed, small wave group
-      \item \key{etaMax} is the \emph{linear} crest. The measured crest differs (nonlinearity, numerical damping)
-    \end{itemize}
-    \begin{tikzpicture}
-      \begin{axis}[width=6.6cm, height=2.9cm, axis lines=left, xlabel={\scriptsize $t$ [s]},
-        ylabel={\scriptsize $\eta$}, ticklabel style={font=\tiny}, ytick=\empty,
-        xmin=8, xmax=22, ymin=-0.7, ymax=1.1, samples=400, domain=8:22]
-        \addplot[sea, thick] {exp(-((x-15)^2)/3.2)*cos(deg(2*pi*(x-15)/1.5))};
-      \end{axis}
-    \end{tikzpicture}
+    All components are in phase at $(x_f, t_f)$: one big crest, with a dispersed small
+    group before and after. \key{etaMax} is the \emph{linear} crest; the CFD crest differs
+    (nonlinearity, numerical damping).
+
+    \vspace{1mm}
+    \textbf{After the run}: \texttt{plotGauges.py} compares the focus gauge, $x$ = 8 m, with
+    the linear input wave: crest height and time, $H_{m0}$, correlation $r$.
   \end{columns}
+  \centering\includegraphics[width=0.78\textwidth,trim=0 0 0 0.36in,clip]{gauges_focused_middle.png}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -670,7 +657,7 @@ functions
 % ----------------------------------------------------------------------
 \begin{frame}[fragile]{waveFoam vs.\ waveIsoFoam: measure the damping}
   \begin{columns}[T]
-    \column{0.5\textwidth}\small
+    \column{0.42\textwidth}\footnotesize
     The same three cases in \file{waveIsoFoam/} and in \file{ExtraExercisesToPlay/waveFoam/}.
     Only \key{application} differs:
     \begin{itemize}
@@ -679,23 +666,29 @@ functions
     \end{itemize}
     Both use the same waves2Foam relaxation zones.
 
-    \vspace{2mm}
+    \vspace{1mm}
     \textbf{Question}: how much wave height does each lose between $x=4$ and $x=12$ m?
-    \column{0.47\textwidth}
+    \column{0.56\textwidth}
 \begin{lstlisting}[style=sh]
 cd Day1_Waves/HandsonExercise
 (cd waveIsoFoam/01_regularWaves && ./Allrun)
-(cd ExtraExercisesToPlay/waveFoam/01_regularWaves && ./Allrun)
-
-# from Day1_Waves/HandsonExercise
-python3 ../../Tools/waveStats.py \
+(cd ExtraExercisesToPlay/waveFoam/01_regularWaves \
+    && ./Allrun)
+python3 ../../Tools/waveStats.py --start 12 \
     ExtraExercisesToPlay/waveFoam/01_regularWaves \
-    waveIsoFoam/01_regularWaves \
-    --start 12
+    waveIsoFoam/01_regularWaves
+python3 ../../Tools/plotGauges.py --profile \
+    ExtraExercisesToPlay/waveFoam/01_regularWaves \
+    waveIsoFoam/01_regularWaves
 \end{lstlisting}
-    \small \texttt{waveStats.py}: mean wave height, crest, trough and period at every gauge, for CFD
-    or HOS-NWT cases. Options \texttt{-{}-start}, \texttt{-{}-end}.
+    \footnotesize \texttt{waveStats.py}: wave height, crest, trough, period at every gauge.
+    \texttt{plotGauges.py -{}-profile}: $H/H_{th}$ along the tank, one line per solver.
   \end{columns}
+  \vspace{1mm}
+  {\footnotesize\textbf{Answer} (20 s runs, steady waves 12.4--20 s): waveFoam loses 7\,\%,
+  waveIsoFoam 10\,\% of the wave height from $x$ = 4 to 12 m on this mesh.}
+
+  \centering\includegraphics[width=0.84\textwidth,trim=0 0 0 0.34in,clip]{gauges_profile_solvers.png}
 \end{frame}
 
 
@@ -1204,7 +1197,7 @@ python3 Tools/waveStats.py <CFD-case> <HOS-case>
       \item Irregular: $N$ = 50 vs.\ 200, another seed
       \item Focused: move \key{focusPoint} / \key{focusTime}. Is the crest where you asked?
       \item waveFoam vs.\ waveIsoFoam: \texttt{waveStats.py -{}-start 12}
-      \item Regular wave vs.\ Stokes II: \texttt{plotGauges.py -{}-middle}
+      \item 01--03 against the input wave: \texttt{plotGauges.py -{}-middle}
     \end{itemize}
     \column{0.48\textwidth}\color{foam}
     {\color{sand}\bfseries HOS and coupling}
