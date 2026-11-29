@@ -1,0 +1,69 @@
+% DTU look for the FoamWaveTank student project briefs (article, A4).
+% The same palette and elements as the slide theme Tools/dtu_beamer/dtutheme.tex:
+% thin blue line on top, DTU logo top left, "DTU Wind" top right, blue footer band,
+% and a navy title band with the DTU waves on the first page.
+%
+% Use, after the packages (needs tikz, xcolor, graphicx, eso-pic):
+%   \def\dturunning{FoamWaveTank training · Student projects · P01 -- Waves Severity}
+%   \input{../dtuarticle.tex}
+% First page:  \dtubanner{P01}{Waves Severity}{Group project | ...}
+
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\graphicspath{{../fig/}{../../../Tools/dtu_beamer/}}
+
+% ---------------------------------------------------------------- DTU colours
+\definecolor{dtublue}{HTML}{2F3EEA}
+\definecolor{dtunavy}{HTML}{030F4F}
+\definecolor{dtured}{HTML}{990000}
+\definecolor{deep}{HTML}{171748}
+\definecolor{foam}{HTML}{EEF0FD}
+\definecolor{codebg}{HTML}{F2F2F2}
+\colorlet{dtu}{dtublue}          % titles, section headings and boxes of the briefs
+
+\providecommand{\dturunning}{FoamWaveTank training \,$\cdot$\, Student projects}
+
+% ---------------------------------------------------------------- every page
+\pagestyle{empty}
+\AddToShipoutPictureBG{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \ifnum\value{page}>1
+      \fill[dtublue] (current page.north west) rectangle ([yshift=-1mm]current page.north east);
+      \node[anchor=north west, inner sep=0pt] at ([xshift=12mm, yshift=-7mm]current page.north west)
+        {\includegraphics[height=13mm]{dtu_logo_blue.png}};
+      \node[anchor=north east, inner sep=0pt, text=dtublue, font=\footnotesize\bfseries]
+        at ([xshift=-20mm, yshift=-9mm]current page.north east) {DTU Wind};
+    \fi
+    \fill[dtublue] (current page.south west) rectangle ([yshift=9mm]current page.south east);
+    \node[anchor=west, text=white, font=\scriptsize\bfseries]
+      at ([xshift=12mm, yshift=4.5mm]current page.south west) {DTU Wind};
+    \node[text=white, font=\scriptsize\bfseries]
+      at ([yshift=4.5mm]current page.south) {\dturunning};
+    \node[anchor=east, text=white, font=\scriptsize\bfseries]
+      at ([xshift=-20mm, yshift=4.5mm]current page.south east) {\thepage};
+  \end{tikzpicture}}
+
+% ---------------------------------------------------------------- first page: navy band with the DTU waves
+% #1 short name (P01), #2 title, #3 one line under the title
+\newcommand{\dtubanner}[3]{%
+  \AddToShipoutPictureBG*{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \coordinate (bnw) at (current page.north west);
+      \coordinate (bse) at ([yshift=-62mm]current page.north east);
+      \fill[deep] (bnw) rectangle (bse);
+      \begin{scope}
+        \clip (bnw) rectangle (bse);
+        \node[anchor=south east, inner sep=0pt, opacity=0.9] at (bse)
+          {\includegraphics[width=\paperwidth]{dtu_waves.png}};
+      \end{scope}
+      \node[anchor=north west, inner sep=0pt] at ([xshift=12mm, yshift=-7mm]current page.north west)
+        {\includegraphics[height=13mm]{dtu_logo_white.png}};
+      \node[anchor=north east, inner sep=0pt, text=white, font=\footnotesize\bfseries]
+        at ([xshift=-20mm, yshift=-9mm]current page.north east) {DTU Wind};
+      \node[anchor=north west, inner sep=0pt, text width=150mm, text=white, align=left]
+        at ([xshift=20mm, yshift=-25mm]current page.north west)
+        {{\small PhD Winter School \,$\cdot$\, FoamWaveTank training \,$\cdot$\, Student projects}\par\vspace{2.5mm}
+         {\fontsize{24}{28}\selectfont\bfseries #1 -- #2}\par\vspace{2.5mm}
+         {\small #3}};
+    \end{tikzpicture}}%
+  \vspace*{33mm}\par}

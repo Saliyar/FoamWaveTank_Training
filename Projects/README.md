@@ -69,3 +69,5 @@ motions, tensions, wave gauges and forces. For the mooring lines in ParaView run
 - P06 part A solves k, omega and epsilon with `smoothSolver`.
 - P05 part A and P06 part D use waves2Foam relaxation zones (`constant/waveProperties.input`)
   instead of the inlet and outlet boundary conditions.
+
+The PDFs are built from `doc/` (`python3 doc/build.py`, see `doc/README.md`).
