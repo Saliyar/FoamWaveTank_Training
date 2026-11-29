@@ -16,41 +16,10 @@
 \pgfplotsset{compat=1.17}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathmorphing}
 
-% ---------------------------------------------------------------- colours
-\definecolor{deep}{HTML}{0B3C49}
-\definecolor{sea}{HTML}{1A7F8E}
-\definecolor{foam}{HTML}{EAF4F4}
-\definecolor{sand}{HTML}{F2A541}
-\definecolor{coral}{HTML}{C8414F}
-\definecolor{ink}{HTML}{1F2A30}
-\definecolor{mute}{HTML}{5C6B73}
-\definecolor{codebg}{HTML}{F3F6F7}
-
-% ---------------------------------------------------------------- beamer look
-\usetheme{default}
-\setbeamertemplate{navigation symbols}{}
-\setbeamercolor{normal text}{fg=ink}
-\setbeamercolor{frametitle}{fg=deep}
-\setbeamercolor{structure}{fg=sea}
-\setbeamercolor{alerted text}{fg=coral}
-\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
-\setbeamertemplate{itemize items}{\color{sea}\raisebox{0.15ex}{\tiny$\blacksquare$}}
-\setbeamertemplate{itemize subitem}{\color{mute}--}
-\setbeamertemplate{enumerate items}[default]
-\setbeamertemplate{frametitle}{\vspace*{0.3em}\insertframetitle\par\vspace*{-0.2em}}
-\setbeamertemplate{footline}{%
-  \hbox{\hspace*{1em}\color{mute}\tiny FoamWaveTank training \,$\cdot$\, Day 3: Moored box
-  \hfill\insertframenumber\hspace*{1em}}\vspace*{0.6em}}
-
-\newcommand{\sectionframe}[2]{%
-  {\setbeamercolor{background canvas}{bg=deep}
-   \setbeamertemplate{footline}{}
-   \begin{frame}[plain]
-     \vfill
-     {\color{sand}\large\bfseries #1}\par\vspace{0.4em}
-     {\color{white}\huge\bfseries #2}
-     \vfill
-   \end{frame}}}
+% ---------------------------------------------------------------- DTU look
+\def\dtufooter{FoamWaveTank training \,$\cdot$\, Day 3: Moored box}
+\def\dtudate{2 December 2026}
+\input{../../Tools/dtu_beamer/dtutheme.tex}
 
 \newcommand{\file}[1]{{\leavevmode\ttfamily\color{deep}#1}}
 \newcommand{\key}[1]{{\leavevmode\ttfamily\color{sea}#1}}
@@ -105,24 +74,7 @@
 \begin{document}
 
 % ======================================================================
-{\setbeamercolor{background canvas}{bg=deep}
- \setbeamertemplate{footline}{}
-\begin{frame}[plain]
-  \vfill
-  {\color{sand}\large\bfseries FoamWaveTank training}\par\vspace{0.5em}
-  {\color{white}\fontsize{30}{34}\selectfont\bfseries Day 3: Moored floating box}\par\vspace{0.8em}
-  {\color{foam}\normalsize Hands-on background: mooring dynamics with MoorDyn, coupling to the
-   body solver,\\ mesh, waves, set-up, output, mooring in ParaView and HOS waves}
-  \vfill
-  \begin{tikzpicture}
-    \draw[sand, very thick, domain=0:14, samples=200] plot (\x, {0.2*sin(deg(2*pi*\x/4))});
-    \fill[foam] (6.6,-0.25) rectangle (7.4,0.4);
-    \draw[foam, thick] (6.6,-0.25) .. controls (5.6,-1.2) and (4.8,-1.3) .. (4.0,-1.35);
-    \draw[foam, thick] (7.4,-0.25) .. controls (8.4,-1.2) and (9.2,-1.3) .. (10.0,-1.35);
-    \fill[foam] (4.0,-1.35) circle (2pt); \fill[foam] (10.0,-1.35) circle (2pt);
-  \end{tikzpicture}
-  \vfill
-\end{frame}}
+\dtutitleframe{PhD Winter School \,$\cdot$\, Day 3 hands-on}{Day 3: Moored floating box}{Hands-on background: mooring dynamics with MoorDyn, coupling to the body solver,\\ mesh, waves, set-up, output, mooring in ParaView and HOS waves}
 
 % ======================================================================
 \begin{frame}{The day: a box on four mooring lines}
@@ -747,7 +699,7 @@ python3 ../../../../Tools/compareHOS_CFD.py
 \end{frame}
 
 % ======================================================================
-{\setbeamercolor{background canvas}{bg=deep}
+{\dtunavybg
  \setbeamertemplate{footline}{}
  \setbeamercolor{normal text}{fg=foam}
  \setbeamercolor{itemize/enumerate body}{fg=foam}

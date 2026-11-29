@@ -16,41 +16,10 @@
 \pgfplotsset{compat=1.17}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathmorphing}
 
-% ---------------------------------------------------------------- colours
-\definecolor{deep}{HTML}{0B3C49}
-\definecolor{sea}{HTML}{1A7F8E}
-\definecolor{foam}{HTML}{EAF4F4}
-\definecolor{sand}{HTML}{F2A541}
-\definecolor{coral}{HTML}{C8414F}
-\definecolor{ink}{HTML}{1F2A30}
-\definecolor{mute}{HTML}{5C6B73}
-\definecolor{codebg}{HTML}{F3F6F7}
-
-% ---------------------------------------------------------------- beamer look
-\usetheme{default}
-\setbeamertemplate{navigation symbols}{}
-\setbeamercolor{normal text}{fg=ink}
-\setbeamercolor{frametitle}{fg=deep}
-\setbeamercolor{structure}{fg=sea}
-\setbeamercolor{alerted text}{fg=coral}
-\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
-\setbeamertemplate{itemize items}{\color{sea}\raisebox{0.15ex}{\tiny$\blacksquare$}}
-\setbeamertemplate{itemize subitem}{\color{mute}--}
-\setbeamertemplate{enumerate items}[default]
-\setbeamertemplate{frametitle}{\vspace*{0.3em}\insertframetitle\par\vspace*{-0.2em}}
-\setbeamertemplate{footline}{%
-  \hbox{\hspace*{1em}\color{mute}\tiny FoamWaveTank training \,$\cdot$\, Day 1: Waves
-  \hfill\insertframenumber\hspace*{1em}}\vspace*{0.6em}}
-
-\newcommand{\sectionframe}[2]{%
-  {\setbeamercolor{background canvas}{bg=deep}
-   \setbeamertemplate{footline}{}
-   \begin{frame}[plain]
-     \vfill
-     {\color{sand}\large\bfseries #1}\par\vspace{0.4em}
-     {\color{white}\huge\bfseries #2}
-     \vfill
-   \end{frame}}}
+% ---------------------------------------------------------------- DTU look
+\def\dtufooter{FoamWaveTank training \,$\cdot$\, Day 1: Waves}
+\def\dtudate{30 November 2026}
+\input{../../Tools/dtu_beamer/dtutheme.tex}
 
 \newcommand{\file}[1]{{\leavevmode\ttfamily\color{deep}#1}}
 \newcommand{\key}[1]{{\leavevmode\ttfamily\color{sea}#1}}
@@ -98,21 +67,7 @@
 \begin{document}
 
 % ======================================================================
-{\setbeamercolor{background canvas}{bg=deep}
- \setbeamertemplate{footline}{}
-\begin{frame}[plain]
-  \vfill
-  {\color{sand}\large\bfseries FoamWaveTank training}\par\vspace{0.5em}
-  {\color{white}\fontsize{30}{34}\selectfont\bfseries Day 1: Waves}\par\vspace{0.8em}
-  {\color{foam}\normalsize Hands-on background: wave input, mesh, gauges, solver set-up,\\
-   HOS-NWT and the Grid2Grid coupling}
-  \vfill
-  \begin{tikzpicture}
-    \draw[sand, very thick, domain=0:14, samples=200]
-      plot (\x, {0.25*sin(deg(2*pi*\x/2.8)) + 0.04*sin(deg(4*pi*\x/2.8))});
-  \end{tikzpicture}
-  \vfill
-\end{frame}}
+\dtutitleframe{PhD Winter School \,$\cdot$\, Day 1 hands-on}{Day 1: Waves}{Hands-on background: wave input, mesh, gauges, solver set-up,\\ HOS-NWT and the Grid2Grid coupling}
 
 % ======================================================================
 \begin{frame}{The day in three parts}
@@ -1181,7 +1136,7 @@ python3 Tools/waveStats.py <CFD-case> <HOS-case>
 \end{frame}
 
 % ======================================================================
-{\setbeamercolor{background canvas}{bg=deep}
+{\dtunavybg
  \setbeamertemplate{footline}{}
  \setbeamercolor{normal text}{fg=foam}
  \setbeamercolor{itemize/enumerate body}{fg=foam}
