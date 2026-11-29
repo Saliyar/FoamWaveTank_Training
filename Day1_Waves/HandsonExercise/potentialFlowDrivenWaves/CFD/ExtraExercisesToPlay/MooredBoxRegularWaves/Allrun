@@ -1,8 +1,8 @@
 #!/bin/sh
 #------------------------------------------------------------------------------
 # Day 1 - CFD with the HOS-NWT wave field (Grid2Grid coupling), waveIsoFoam
-#   Wave:    Day 2 focused wave, NewWave Tp = 1.2 s, A = 0.06 m, depth 0.4 m, at HOS x = 9 m, t = 25 s (CFD x = 5 m, t = 10 s)
-#   HOS:     ../../HOS/FloatingBoxFocusedWave  (run first if its Results are missing)
+#   Wave:    Day 3/4 regular wave H = 0.1195 m, T = 1.993 s, depth 0.5 m (piston)
+#   HOS:     ../../../HOS/ExtraExercisesToPlay/MooredBoxRegularWaves  (run first if its Results are missing)
 #   Mapping: constant/waveProperties.input (referencePosition, referenceTime)
 #   Gauges:  constant/probeDefinitions (x = 3 .. 7 m)
 #
@@ -11,7 +11,7 @@
 cd "${0%/*}" || exit 1
 . ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
 
-HOS=../../HOS/FloatingBoxFocusedWave
+HOS=../../../HOS/ExtraExercisesToPlay/MooredBoxRegularWaves
 
 # 0. HOS-NWT wave field (runs HOS-NWT if there is no complete result yet)
 "$HOS/Allrun" || { echo "No complete HOS-NWT result in $HOS: stop"; exit 1; }

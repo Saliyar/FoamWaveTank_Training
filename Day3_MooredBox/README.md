@@ -39,7 +39,7 @@ and the HOS wave in 1 m relaxation zones at both ends and in the initial field.
 
 | Case | Wave | CFD t = 0 is HOS | `endTime` | HOS + CFD, medium | `MESH=coarse` |
 |------|------|-----:|-----:|-----:|-----:|
-| `mooredBox` | Day 1 `potentialFlowDrivenWaves/HOS/MooredBoxRegularWaves` | 4 s | 23 s | 24 min | 12 min |
+| `mooredBox` | Day 1 `potentialFlowDrivenWaves/HOS/ExtraExercisesToPlay/MooredBoxRegularWaves` | 4 s | 23 s | 24 min | 12 min |
 | `mooredBoxFocusedWave` | as Day 4 `mooredBoxFocusedWave/HOS`, focus at the box at t = 10 s | 15 s | 15 s | 12 min | 7 min |
 
 `./Allrun` runs HOS-NWT first (3-4 min, skipped if `HOS/Results` is complete). It needs LAPACK

@@ -22,12 +22,12 @@ HOSNWT
 {
     type                NWT;
     fileType            ASCII;
-    filePath            ../../HOS/FloatingBoxRegularWaves/Results/modes_HOS_SWENSE.dat;
+    filePath            ../../../HOS/ExtraExercisesToPlay/MooredBoxRegularWaves/Results/modes_HOS_SWENSE.dat;
     interpolationOrder  3;          // cubic in time and space
 
     // Vertical grid on which Grid2Grid rebuilds the HOS velocity
     zMeshType           meshRatio;
-    zMin                -0.4;       // bottom (depth 0.4 m)
+    zMin                -0.5;       // bottom
     zMax                 0.3;       // top of the CFD domain
     nZMin               50;
     nZMax               30;

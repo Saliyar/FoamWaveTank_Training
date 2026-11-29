@@ -16,7 +16,7 @@ FoamFile
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 // Wave: H = 0.1195 m, T = 1.993 s, depth 0.5 m
-// computed by HOS-NWT in HOS/ (the wave of Day 1 potentialFlowDrivenWaves/HOS/MooredBoxRegularWaves),
+// computed by HOS-NWT in HOS/ (the wave of Day 1 potentialFlowDrivenWaves/HOS/ExtraExercisesToPlay/MooredBoxRegularWaves),
 // read through Grid2Grid.
 
 seaLevel            0;

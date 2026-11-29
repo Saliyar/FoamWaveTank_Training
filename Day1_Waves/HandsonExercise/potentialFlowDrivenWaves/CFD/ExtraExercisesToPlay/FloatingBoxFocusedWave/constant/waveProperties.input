@@ -15,8 +15,8 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Wave: focused group A = 0.06 m at HOS x = 9 m, t = 25 s (CFD x = 5 m, t = 10 s)
-// computed by HOS-NWT in ../../HOS/FocusingWaves, read through Grid2Grid.
+// Wave: Day 2 focused wave, NewWave Tp = 1.2 s, A = 0.06 m, depth 0.4 m, at HOS x = 9 m, t = 25 s (CFD x = 5 m, t = 10 s)
+// computed by HOS-NWT in ../../../HOS/ExtraExercisesToPlay/FloatingBoxFocusedWave, read through Grid2Grid.
 
 seaLevel            0.0;
 

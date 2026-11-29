@@ -55,7 +55,7 @@ Post-processing scripts shared by all days live in `Tools/`.
   of the coupled cases (Day 1 `potentialFlowDrivenWaves/CFD`, Day 2 and 3 `HOS_FloatStepper`). From a CFD case folder:
   `python3 <repo>/Tools/compareHOS_CFD.py`
 - `Tools/makeFocusedWaveHOS.py` writes the HOS-NWT wavemaker files (`.cfg`/`.dat`) for a
-  focused wave group (Day 1 `potentialFlowDrivenWaves/HOS/FocusingWaves`).
+  focused wave group (Day 1 `potentialFlowDrivenWaves/HOS/ExtraExercisesToPlay/FocusingWaves`).
 - `Tools/mooringToParaview.py` turns the MoorDyn line output (`Mooring/*_Line<N>.out`)
   into a ParaView time series `Mooring/Mooring.pvd` with segment tensions (Day 3, Day 4).
   From a case folder: `python3 ../../../../Tools/mooringToParaview.py` (one frame per saved time folder)

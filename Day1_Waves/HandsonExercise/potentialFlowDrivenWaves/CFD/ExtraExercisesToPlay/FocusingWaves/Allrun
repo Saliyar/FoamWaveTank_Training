@@ -2,7 +2,7 @@
 #------------------------------------------------------------------------------
 # Day 1 - CFD with the HOS-NWT wave field (Grid2Grid coupling), waveIsoFoam
 #   Wave:    focused group A = 0.06 m at HOS x = 9 m, t = 25 s (CFD x = 5 m, t = 10 s)
-#   HOS:     ../../HOS/FocusingWaves  (run first if its Results are missing)
+#   HOS:     ../../../HOS/ExtraExercisesToPlay/FocusingWaves  (run first if its Results are missing)
 #   Mapping: constant/waveProperties.input (referencePosition, referenceTime)
 #   Gauges:  constant/probeDefinitions (x = 3 .. 7 m)
 #
@@ -11,7 +11,7 @@
 cd "${0%/*}" || exit 1
 . ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
 
-HOS=../../HOS/FocusingWaves
+HOS=../../../HOS/ExtraExercisesToPlay/FocusingWaves
 
 # 0. HOS-NWT wave field (runs HOS-NWT if there is no complete result yet)
 "$HOS/Allrun" || { echo "No complete HOS-NWT result in $HOS: stop"; exit 1; }

@@ -62,9 +62,11 @@ python3 ../../../Tools/waveStats.py . --start 8        # in a case folder
 
 The same kinds of waves computed first with the potential-flow wave tank
 HOS-NWT (`HOS/`) and then in a shorter CFD domain coupled to it with Grid2Grid
-(`CFD/`): `RegularWaves`, `IrregularWaves`, `FocusingWaves` and
-`WavemakerMotion/{Piston,Flap}`, and the Day 2 - 4 waves
-`FloatingBoxRegularWaves`, `FloatingBoxFocusedWave` and `MooredBoxRegularWaves`.
+(`CFD/`). Hands-on: `RegularWaves`, `IrregularWaves` and
+`WavemakerMotion/{Piston,Flap}`. To try on your own, in
+`HOS/ExtraExercisesToPlay/` and `CFD/ExtraExercisesToPlay/`: `FocusingWaves` and
+the Day 2 - 4 waves `FloatingBoxRegularWaves`, `FloatingBoxFocusedWave` and
+`MooredBoxRegularWaves`.
 See `potentialFlowDrivenWaves/README.md`. HOS-NWT must be installed
 (https://gitlab.com/lheea/HOS-NWT).
 

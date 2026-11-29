@@ -12,18 +12,22 @@ HOS-NWT  x = 0 (wavemaker) ------------------------------------------ 15 ---- 20
 CFD      x =            0 |inlet 2.5|  gauges 3..7  |7.5 outlet| 10 m
 ```
 
+The hands-on cases (in `HOS/` and `CFD/`):
+
 | Folder | Wave | HOS | CFD time window |
 |--------|------|-----|-----------------|
 | `RegularWaves` | regular, H = 0.08 m, T = 1.5 s, piston | `type: regular` | HOS t = 10 to 30 s |
 | `IrregularWaves` | JONSWAP, Hs = 0.06 m, Tp = 1.5 s, gamma 3.3 | `type: analytical spectrum` | HOS t = 10 to 40 s |
-| `FocusingWaves` | focused group, A = 0.06 m at x = 9 m, t = 25 s | `type: file` (`focusedWave.cfg/.dat`) | HOS t = 15 to 30 s |
 | `WavemakerMotion/Piston` | regular, H = 0.08 m, T = 2 s, piston wavemaker | `type: regular`, `piston` | HOS t = 10 to 30 s |
 | `WavemakerMotion/Flap` | the same wave from a flap (hinged 0.1 m above the bottom) | `type: regular`, `hinged` | HOS t = 10 to 30 s |
 
-The waves of the floating-box days (the same waves as Day 1 cases `04` - `06`):
+Extra cases to try on your own (in `HOS/ExtraExercisesToPlay/` and
+`CFD/ExtraExercisesToPlay/`): a focused wave group and the waves of the
+floating-box days (the same waves as `Day1_Waves/WavesForDay2Day3`, cases `04` - `06`):
 
 | Folder | Wave | HOS | CFD time window |
 |--------|------|-----|-----------------|
+| `FocusingWaves` | focused group, A = 0.06 m at x = 9 m, t = 25 s | `type: file` (`focusedWave.cfg/.dat`) | HOS t = 15 to 30 s |
 | `FloatingBoxRegularWaves` | Day 2a: H = 0.1 m, T = 1.2 s, depth 0.4 m | `type: regular` | HOS t = 15 to 35 s |
 | `FloatingBoxFocusedWave` | Day 2b: NewWave JONSWAP, Tp = 1.2 s, A = 0.06 m (0.4 - 2 Hz), depth 0.4 m, focused at HOS x = 9 m, t = 25 s (CFD x = 5 m, t = 10 s) | `type: file` | HOS t = 15 to 30 s |
 | `MooredBoxRegularWaves` | Day 3 and 4: H = 0.1195 m, T = 1.993 s, depth 0.5 m | `type: regular` | HOS t = 10 to 30 s |
@@ -36,12 +40,14 @@ number 16) the piston also makes a free second harmonic, so H varies between
 0.110 and 0.132 m along the tank; HOS-NWT has no second-order wavemaker
 correction for this.
 
-`CFD/FloatingBoxRegularWaves` uses dx = 0.0125 m (nx 800) and maxCo 0.25:
+`CFD/ExtraExercisesToPlay/FloatingBoxRegularWaves` uses dx = 0.0125 m (nx 800) and maxCo 0.25:
 this short, steep wave (ka = 0.16) lost 15 % of its height over 4 m with the
 standard settings (dx = 0.025 m, maxCo 0.5) and still loses about 8 % (RMS
 difference to HOS 4 - 9 % of H). It runs in about 25 minutes.
 
-Each case has the same name under `HOS/` and `CFD/`.
+Each case has the same name under `HOS/` and `CFD/` (and under the two
+`ExtraExercisesToPlay/` folders). For an extra case, add one `../` to the
+`Tools/` paths below.
 
 ## Running
 
@@ -75,7 +81,7 @@ python3 ../../../../../Tools/compareHOS_CFD.py   # CFD gauges against the HOS pr
 - `WavemakerMotion`: compare `Results/wmk_motion.dat` (stroke at the free surface) of
   the piston and the flap for the same wave, and the waves at the probes.
 - `FocusingWaves`: move the focus with `Tools/makeFocusedWaveHOS.py --xf --tf --A`
-  (run in `HOS/FocusingWaves`). In the CFD, `referenceTime` sets when the CFD
+  (run in `HOS/ExtraExercisesToPlay/FocusingWaves`). In the CFD, `referenceTime` sets when the CFD
   starts relative to the focus.
 - Change `referencePosition` / `referenceTime` and see what the CFD receives.
 - Steeper waves: the HOS run may stop ("minimum time step reached"). The
