@@ -144,7 +144,7 @@
   \end{tikzpicture}
 
   \vspace{3mm}
-  {\small Cases: \file{Day1\_Waves/HandsonExercise/\{waveIsoFoam, potentialFlowDrivenWaves\}}, \file{ExtraExercisesToPlay/waveFoam}}
+  {\small Cases: \file{Day1\_Waves/HandsonExercise/\{waveIsoFoam, potentialFlowDrivenWaves, ExtraExercisesToPlay/waveFoam, WavesForDay2Day3\}}}
 \end{frame}
 
 % ======================================================================
@@ -683,14 +683,14 @@ functions
     \textbf{Question}: how much wave height does each lose between $x=4$ and $x=12$ m?
     \column{0.47\textwidth}
 \begin{lstlisting}[style=sh]
-cd Day1_Waves
-(cd HandsonExercise/waveIsoFoam/01_regularWaves && ./Allrun)
+cd Day1_Waves/HandsonExercise
+(cd waveIsoFoam/01_regularWaves && ./Allrun)
 (cd ExtraExercisesToPlay/waveFoam/01_regularWaves && ./Allrun)
 
-# from Day1_Waves
-python3 ../Tools/waveStats.py \
+# from Day1_Waves/HandsonExercise
+python3 ../../Tools/waveStats.py \
     ExtraExercisesToPlay/waveFoam/01_regularWaves \
-    HandsonExercise/waveIsoFoam/01_regularWaves \
+    waveIsoFoam/01_regularWaves \
     --start 12
 \end{lstlisting}
     \small \texttt{waveStats.py}: mean wave height, crest, trough and period at every gauge, for CFD

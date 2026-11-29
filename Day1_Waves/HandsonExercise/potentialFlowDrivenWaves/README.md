@@ -23,7 +23,7 @@ The hands-on cases (in `HOS/` and `CFD/`):
 
 Extra cases to try on your own (in `HOS/ExtraExercisesToPlay/` and
 `CFD/ExtraExercisesToPlay/`): a focused wave group and the waves of the
-floating-box days (the same waves as `Day1_Waves/WavesForDay2Day3`, cases `04` - `06`):
+floating-box days (the same waves as `Day1_Waves/HandsonExercise/WavesForDay2Day3`, cases `04` - `06`):
 
 | Folder | Wave | HOS | CFD time window |
 |--------|------|-----|-----------------|

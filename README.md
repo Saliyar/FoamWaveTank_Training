@@ -6,7 +6,7 @@ serial run) and an `Allclean` (resets the case to the state in git).
 
 | Day | Topic | Exercises (`DayN_*/HandsonExercise/`) | Solver |
 |-----|-------|----------------------------------------|--------|
-| 1 | Waves | `waveIsoFoam/` with `01_regularWaves`, `02_irregularWaves`, `03_focusedWave`; `potentialFlowDrivenWaves/`. Also `Day1_Waves/ExtraExercisesToPlay/waveFoam/` (the same three cases) and `Day1_Waves/WavesForDay2Day3/` (cases `04`-`06`) | `waveFoam`, `waveIsoFoam`, HOS-NWT + Grid2Grid |
+| 1 | Waves | `waveIsoFoam/` with `01_regularWaves`, `02_irregularWaves`, `03_focusedWave`; `potentialFlowDrivenWaves/`. Also `ExtraExercisesToPlay/waveFoam/` (the same three cases) and `WavesForDay2Day3/` (cases `04`-`06`) | `waveFoam`, `waveIsoFoam`, HOS-NWT + Grid2Grid |
 | 2 | Free floating box | `waveIsoFoam/` and `FloatStepper/`, each with `01_freeBoxRegularWaves`, `02_freeBoxFocusedWave`; the same two in `HOS_FloatStepper/` | `waveIsoFoam` + sixDoF; `floatStepper`, `floatStepperWaveIsoFoam`; HOS-NWT + Grid2Grid |
 | 3 | Moored floating box | `waveIsoFoam/mooredBox`, `FloatStepper/mooredBox`; `HOS_FloatStepper/mooredBox` and `mooredBoxFocusedWave` | `waveIsoFoam` + sixDoF + MoorDyn; `floatStepper` + MoorDyn; HOS-NWT + `floatStepperWaveIsoFoam` |
 | 4 | SWENSE: waves only and the moored box | `WaveOnly/waveIsoFoam` and `WaveOnly/waveIsoFoamSWENSE`; `WaveIsoFoamSWENSE/mooredBox` and `mooredBoxFocusedWave` | `waveIsoFoam`, `waveIsoFoamSWENSE` |

@@ -4,7 +4,7 @@
 waves2Foam relaxation zones. The same three cases are given for two solvers:
 
 - `HandsonExercise/waveIsoFoam/`: `waveIsoFoam` (isoAdvector interface)
-- `ExtraExercisesToPlay/waveFoam/`: `waveFoam` (MULES interface), to play with
+- `HandsonExercise/ExtraExercisesToPlay/waveFoam/`: `waveFoam` (MULES interface), to play with
 
 ```
 x = 0 ---- 3 ----------------------------- 12 --------------- 18 m
@@ -31,7 +31,7 @@ how much wave height does each lose along the tank?
 Things to try: change H or T, the length of the relaxation zones, the
 number of spectral components or the focus point and time.
 
-## The waves of Day 2, 3 and 4 in the empty tank (`WavesForDay2Day3/`, cases 04 - 06)
+## The waves of Day 2, 3 and 4 in the empty tank (`HandsonExercise/WavesForDay2Day3/`, cases 04 - 06)
 
 The same tank, mesh, wave generation and gauges as the floating-body cases
 of the later days, without the body. Run them on Day 1 to see the incident
@@ -52,7 +52,7 @@ at the box the focused crest of `05` is 0.042 m, against 0.048 m on a 2x finer m
 Wave statistics at every gauge (mean wave height, crest, trough, period):
 
 ```
-python3 ../../../Tools/waveStats.py . --start 8        # in a case folder
+python3 ../../../../Tools/waveStats.py . --start 8        # in a case folder
 ```
 
 `04` also has the measured gauge record of the experiment
