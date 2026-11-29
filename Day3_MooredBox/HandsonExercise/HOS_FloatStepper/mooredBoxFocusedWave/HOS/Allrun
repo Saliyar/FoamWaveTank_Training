@@ -40,8 +40,20 @@ if [ -z "$HOSNWT" ] || [ ! -x "$HOSNWT" ]; then
 fi
 
 echo "Running $HOSNWT input_HOS-NWT.yml > log.HOS-NWT"
-"$HOSNWT" input_HOS-NWT.yml > log.HOS-NWT 2>&1
-status=$?
+if [ -t 1 ]; then
+    # In a terminal: also show log.HOS-NWT live while HOS-NWT writes it
+    # (unbuffered gfortran output). Ctrl+C stops the run.
+    GFORTRAN_UNBUFFERED_PRECONNECTED=y "$HOSNWT" input_HOS-NWT.yml > log.HOS-NWT 2>&1 &
+    pid=$!
+    trap 'trap "" TERM; kill 0; exit 130' INT
+    tail -n +1 -F --pid=$pid log.HOS-NWT 2>/dev/null
+    wait $pid
+    status=$?
+    trap - INT
+else
+    "$HOSNWT" input_HOS-NWT.yml > log.HOS-NWT 2>&1
+    status=$?
+fi
 if [ $status -ne 0 ] || ! complete; then
     echo "HOS-NWT failed: reached t = ${tLast:-0} s of $tEnd s (exit $status), see log.HOS-NWT"
     tail -3 log.HOS-NWT
