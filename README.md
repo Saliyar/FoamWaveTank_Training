@@ -6,7 +6,7 @@ serial run) and an `Allclean` (resets the case to the state in git).
 
 | Day | Topic | Exercises (`DayN_*/HandsonExercise/`) | Solver |
 |-----|-------|----------------------------------------|--------|
-| 1 | Waves | `waveFoam/` and `waveIsoFoam/`, each with `01_regularWaves`, `02_irregularWaves`, `03_focusedWave`; `potentialFlowWaves/` | `waveFoam`, `waveIsoFoam`, HOS-NWT + Grid2Grid |
+| 1 | Waves | `waveIsoFoam/` with `01_regularWaves`, `02_irregularWaves`, `03_focusedWave`; `potentialFlowWaves/`. Also `Day1_Waves/ExtraExercisesToPlay/waveFoam/` (the same three cases) and `Day1_Waves/WavesForDay2Day3/` (cases `04`-`06`) | `waveFoam`, `waveIsoFoam`, HOS-NWT + Grid2Grid |
 | 2 | Free floating box | `waveIsoFoam/` and `FloatStepper/`, each with `01_freeBoxRegularWaves`, `02_freeBoxFocusedWave`; the same two in `HOS_FloatStepper/` | `waveIsoFoam` + sixDoF; `floatStepper`, `floatStepperWaveIsoFoam`; HOS-NWT + Grid2Grid |
 | 3 | Moored floating box | `waveIsoFoam/mooredBox`, `FloatStepper/mooredBox`; `HOS_FloatStepper/mooredBox` and `mooredBoxFocusedWave` | `waveIsoFoam` + sixDoF + MoorDyn; `floatStepper` + MoorDyn; HOS-NWT + `floatStepperWaveIsoFoam` |
 | 4 | SWENSE: waves only and the moored box | `WaveOnly/waveIsoFoam` and `WaveOnly/waveIsoFoamSWENSE`; `WaveIsoFoamSWENSE/mooredBox` and `mooredBoxFocusedWave` | `waveIsoFoam`, `waveIsoFoamSWENSE` |
@@ -38,7 +38,7 @@ problem description (PDF) and each part one tested setup; see [Projects/README.m
 
 ```sh
 source <OpenFOAM-v2506>/etc/bashrc
-cd Day1_Waves/HandsonExercise/waveFoam/01_regularWaves
+cd Day1_Waves/HandsonExercise/waveIsoFoam/01_regularWaves
 ./Allrun          # serial
 paraview case.foam
 ./Allclean        # back to the clean case
@@ -72,9 +72,9 @@ Post-processing scripts shared by all days live in `Tools/`.
 
 ## Status (Nov 2026)
 
-- Day 1 `waveFoam/` and `waveIsoFoam/` run in serial in 7 to 16 minutes (regular 7-8,
+- Day 1 `waveIsoFoam/` and `ExtraExercisesToPlay/waveFoam/` run in serial in 7 to 16 minutes (regular 7-8,
   irregular 15, focused 8-9 min on one core of a shared DTU HPC node).
-- Day 1 empty-tank cases `04` and `05` take about 1 minute each, `06` about 10 minutes.
+- Day 1 empty-tank cases `WavesForDay2Day3/04` and `05` take about 1 minute each, `06` about 10 minutes.
 - Day 2 runs in serial in 10 to 15 minutes per case (`BestSetup` takes hours on many cores).
 - Day 3 runs in serial in 12 (`waveIsoFoam`) and 20 minutes (`FloatStepper`), or 6 and 8
   minutes with `MESH=coarse`.

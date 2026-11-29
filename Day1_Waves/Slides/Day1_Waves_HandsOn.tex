@@ -683,14 +683,14 @@ functions
     \textbf{Question}: how much wave height does each lose between $x=4$ and $x=12$ m?
     \column{0.47\textwidth}
 \begin{lstlisting}[style=sh]
-cd Day1_Waves/HandsonExercise
-(cd waveIsoFoam/01_regularWaves && ./Allrun)
-(cd waveFoam/01_regularWaves    && ./Allrun)
+cd Day1_Waves
+(cd HandsonExercise/waveIsoFoam/01_regularWaves && ./Allrun)
+(cd ExtraExercisesToPlay/waveFoam/01_regularWaves && ./Allrun)
 
-# from Day1_Waves/HandsonExercise
-python3 ../../Tools/waveStats.py \
-    waveFoam/01_regularWaves \
-    waveIsoFoam/01_regularWaves \
+# from Day1_Waves
+python3 ../Tools/waveStats.py \
+    ExtraExercisesToPlay/waveFoam/01_regularWaves \
+    HandsonExercise/waveIsoFoam/01_regularWaves \
     --start 12
 \end{lstlisting}
     \small \texttt{waveStats.py}: mean wave height, crest, trough and period at every gauge, for CFD
@@ -1207,7 +1207,7 @@ python3 Tools/waveStats.py <CFD-case> <HOS-case>
       \item \texttt{WavemakerMotion}: piston vs.\ flap stroke and waves
       \item \texttt{makeFocusedWaveHOS.py --xf --tf --A}: new focus
       \item Steeper waves: when does HOS stop? Try \texttt{filtering x: 0.8}
-      \item Cases 04--06: the waves of Days 2--4 in the empty tank
+      \item \texttt{WavesForDay2Day3}, cases 04--06: the waves of Days 2--4 in the empty tank
     \end{itemize}
   \end{columns}
 \end{frame}}

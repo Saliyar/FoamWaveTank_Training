@@ -3,8 +3,8 @@
 2D numerical wave flume (18 m long, 0.5 m deep, about 33 000 cells) with
 waves2Foam relaxation zones. The same three cases are given for two solvers:
 
-- `waveFoam/`: `waveFoam` (MULES interface)
-- `waveIsoFoam/`: `waveIsoFoam` (isoAdvector interface)
+- `HandsonExercise/waveIsoFoam/`: `waveIsoFoam` (isoAdvector interface)
+- `ExtraExercisesToPlay/waveFoam/`: `waveFoam` (MULES interface), to play with
 
 ```
 x = 0 ---- 3 ----------------------------- 12 --------------- 18 m
@@ -31,7 +31,7 @@ how much wave height does each lose along the tank?
 Things to try: change H or T, the length of the relaxation zones, the
 number of spectral components or the focus point and time.
 
-## The waves of Day 2, 3 and 4 in the empty tank (cases 04 - 06)
+## The waves of Day 2, 3 and 4 in the empty tank (`WavesForDay2Day3/`, cases 04 - 06)
 
 The same tank, mesh, wave generation and gauges as the floating-body cases
 of the later days, without the body. Run them on Day 1 to see the incident
