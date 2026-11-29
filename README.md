@@ -44,6 +44,11 @@ paraview case.foam
 ./Allclean        # back to the clean case
 ```
 
+To clean every case of a day in one go, run `./Allclean` in the day folder
+(`Day1_Waves/`, `Day2_FloatStepper/`, `Day3_MooredBox/`, `Day4_SWENSE/`). It
+runs the `Allclean` of each case in `HandsonExercise/`, so HOS-NWT `Results/`
+are removed too.
+
 Logs are written to `log.<application>`; wave gauges, forces and body
 motions go to `postProcessing/`.
 

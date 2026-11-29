@@ -1,0 +1,32 @@
+#!/bin/sh
+#------------------------------------------------------------------------------
+# Day 1: clean every case in HandsonExercise/ in one go
+#   Runs the Allclean of each case (also the HOS-NWT ones: their Results/ go too).
+#
+# Usage:  ./Allclean      (OpenFOAM sourced, the case scripts use CleanFunctions)
+#------------------------------------------------------------------------------
+cd "${0%/*}" || exit 1
+
+if [ -z "$WM_PROJECT_DIR" ]; then
+    echo "Source OpenFOAM first (e.g. . <OpenFOAM-v2506>/etc/bashrc), then run ./Allclean"
+    exit 1
+fi
+
+n=0
+failed=0
+for script in $(find HandsonExercise -name Allclean -type f | sort); do
+    dir=${script%/Allclean}
+    if out=$(sh "$script" 2>&1); then
+        echo "cleaned  $dir"
+    else
+        echo "FAILED   $dir"
+        echo "$out" | tail -3 | sed 's/^/         /'
+        failed=$((failed + 1))
+    fi
+    n=$((n + 1))
+done
+
+echo "$n cases, $failed failed"
+[ $failed -eq 0 ]
+
+#------------------------------------------------------------------------------
