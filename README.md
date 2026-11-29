@@ -24,15 +24,36 @@ problem description (PDF) and each part one tested setup; see [Projects/README.m
 - OpenFOAM v2506 (openfoam.com)
 - FoamWaveTank (waves2Foam, waveIsoFoam, waveIsoFoamSWENSE, MoorDyn
   restraints, FloatStepper), compiled with `./Allwmake`
-- HOS-NWT (https://gitlab.com/lheea/HOS-NWT) on the `PATH` or in `HOSNWT` for Day 1
-  `potentialFlowDrivenWaves`, Day 2 and 3 `HOS_FloatStepper` and the Day 4 focused wave (needs LAPACK
-  and FFTW at run time). The coupled cases also need a `setWaveField` that updates Grid2Grid
-  to the start time (`externalWave->step()`).
+- HOS-NWT (https://gitlab.com/lheea/HOS-NWT) for Day 1 `potentialFlowDrivenWaves`, Day 2 and 3
+  `HOS_FloatStepper`, the Day 4 focused wave and projects P05 A and P06 D: see
+  [Installing HOS-NWT](#installing-hos-nwt). The coupled cases also need a `setWaveField` that
+  updates Grid2Grid to the start time (`externalWave->step()`).
 - Python 3 with numpy (matplotlib for the plots) for the `Tools/` scripts
 
 - Day 2 and Day 3 `waveIsoFoam` cases and the projects use `waveIsoFoam` of
   FoamWaveTank (with moving-mesh support); set `SOLVER=/path/to/waveIsoFoam`
   for another build.
+
+## Installing HOS-NWT
+
+Only the HOS cases need it. On Ubuntu or WSL, about 5 minutes:
+
+```sh
+sudo apt install -y gfortran cmake git libfftw3-dev liblapack-dev
+git clone https://gitlab.com/lheea/HOS-NWT.git ~/HOS/HOS-NWT
+cd ~/HOS/HOS-NWT
+cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release     # downloads a YAML parser: needs internet
+cmake --build build -j 4
+cmake --install build --prefix ~/.local          # -> ~/.local/bin/HOS-NWT
+```
+
+Nothing else to set: the `Allrun` in each `HOS/` folder looks for HOS-NWT in this order:
+`HOSNWT=/path/to/HOS-NWT ./Allrun`, `HOS-NWT` on the `PATH`, `~/.local/bin/HOS-NWT`,
+`~/HOS/HOS-NWT/install/bin/HOS-NWT`. To type `HOS-NWT` yourself, open a new terminal
+(Ubuntu adds `~/.local/bin` to the `PATH` when it exists at login).
+
+The CFD cases coupled to HOS run the `HOS/` case first when its `Results/` are missing.
+In a terminal, the HOS-NWT output is shown live and written to `log.HOS-NWT`.
 
 ## Running an exercise
 

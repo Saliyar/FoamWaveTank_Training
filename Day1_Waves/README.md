@@ -67,8 +67,8 @@ HOS-NWT (`HOS/`) and then in a shorter CFD domain coupled to it with Grid2Grid
 `HOS/ExtraExercisesToPlay/` and `CFD/ExtraExercisesToPlay/`: `FocusingWaves` and
 the Day 2 - 4 waves `FloatingBoxRegularWaves`, `FloatingBoxFocusedWave` and
 `MooredBoxRegularWaves`.
-See `potentialFlowDrivenWaves/README.md`. HOS-NWT must be installed
-(https://gitlab.com/lheea/HOS-NWT).
+See `potentialFlowDrivenWaves/README.md`. HOS-NWT must be installed: see
+[Installing HOS-NWT](../README.md#installing-hos-nwt).
 
 ## Slides
 

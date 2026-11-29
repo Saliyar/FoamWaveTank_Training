@@ -31,10 +31,15 @@ if [ -d Results ]; then
     exit 1
 fi
 
+# HOS-NWT: $HOSNWT, else on the PATH, else where README.md installs it
 HOSNWT=${HOSNWT:-$(command -v HOS-NWT)}
+for h in "$HOME/.local/bin/HOS-NWT" "$HOME/HOS/HOS-NWT/install/bin/HOS-NWT"; do
+    [ -z "$HOSNWT" ] && [ -x "$h" ] && HOSNWT=$h
+done
 if [ -z "$HOSNWT" ] || [ ! -x "$HOSNWT" ]; then
     echo "HOS-NWT not found. Put it on the PATH or run:  HOSNWT=/path/to/HOS-NWT ./Allrun"
-    echo "(https://gitlab.com/lheea/HOS-NWT)"
+    echo "Install it as in README.md of FoamWaveTank_Training (section HOS-NWT):"
+    echo "  cmake --install build --prefix ~/.local    (https://gitlab.com/lheea/HOS-NWT)"
     exit 1
 fi
 

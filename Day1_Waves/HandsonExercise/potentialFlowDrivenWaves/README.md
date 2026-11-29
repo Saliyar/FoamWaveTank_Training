@@ -57,7 +57,8 @@ cd ../../CFD/RegularWaves && ./Allrun    # runs the HOS case first if its Result
 python3 ../../../../../Tools/compareHOS_CFD.py   # CFD gauges against the HOS probes
 ```
 
-- HOS-NWT must be on the `PATH`, or set `HOSNWT=/path/to/HOS-NWT`.
+- HOS-NWT: install it as in [Installing HOS-NWT](../../../README.md#installing-hos-nwt);
+  `Allrun` then finds it by itself (or set `HOSNWT=/path/to/HOS-NWT`).
   Source and binaries are at https://gitlab.com/lheea/HOS-NWT.
 - `Allrun` in `HOS/` checks that HOS-NWT reached the end time. HOS-NWT stops
   with exit code 0 when its time step collapses, so a short `Results/` would
