@@ -5,6 +5,10 @@ HOS-NWT probes it was coupled to (Grid2Grid).
 
     cd <CFD case>;  python3 <path>/Tools/compareHOS_CFD.py
     python3 <path>/Tools/compareHOS_CFD.py <CFD-case> [--hos <HOS-case>] [--no-plot]
+                     [--middle | --gauges X ...] [--panel-height IN] [--out file.png]
+
+--middle plots only the CFD gauge nearest the middle of the free tank (between
+the relaxation zones), --gauges 3 7 the gauges nearest x_CFD = 3 and 7 m.
 
 It reads
   CFD: postProcessing/surfaceElevation/<t>/surfaceElevation.dat (gauge x on line "-1")
@@ -73,6 +77,11 @@ def main():
     ap.add_argument("case", nargs="?", default=".", help="CFD case folder (default: current folder)")
     ap.add_argument("--hos", help="HOS case folder (default: from constant/Grid2Grid.dict)")
     ap.add_argument("--no-plot", action="store_true", help="only print the numbers")
+    ap.add_argument("--middle", action="store_true", help="plot only the gauge in the middle of the free tank")
+    ap.add_argument("--gauges", type=float, nargs="+", metavar="X", help="plot the gauges nearest these x_CFD [m]")
+    ap.add_argument("--panel-height", type=float, default=1.9, metavar="IN", help="panel height in inches")
+    ap.add_argument("--out", help="figure file (default: <CFD case>/compareHOS_CFD.png)")
+    ap.add_argument("--title", help="text in front of each panel title, e.g. the case name")
     a = ap.parse_args()
     case = os.path.abspath(a.case)
 
@@ -106,7 +115,7 @@ def main():
         H = np.nanmax(hos_on_cfd) - np.nanmin(hos_on_cfd)
         rms = np.sqrt(np.mean((ec[ok, i] - hos_on_cfd[ok]) ** 2))
         print("%8.3f %8.3f %10.4f %10.4f %10.3f" % (x, xh[j], H, rms, rms / H if H > 0 else np.nan))
-        pairs.append((x, i, j))
+        pairs.append((x, i, j, rms / H if H > 0 else np.nan))
 
     if a.no_plot or not pairs:
         return
@@ -117,19 +126,53 @@ def main():
     except ImportError:
         print("(matplotlib not available: no plot)")
         return
-    fig, axs = plt.subplots(len(pairs), 1, figsize=(9, 1.9 * len(pairs)), sharex=True, squeeze=False)
-    for ax, (x, i, j) in zip(axs[:, 0], pairs):
-        ax.plot(th - t0, eh[:, j], "k-", lw=1.2, label="HOS-NWT")
-        ax.plot(tc, ec[:, i], "r--", lw=1.0, label="CFD")
+
+    # which gauges: all, --gauges, or --middle (between the relaxation zones of the CFD case)
+    middle = None
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from plotGauges import read_waves
+        _, zones, _ = read_waves(case)
+        x_in = max([z[2] for z in zones if z[0] == "INLET"], default=min(p[0] for p in pairs))
+        x_out = min([z[1] for z in zones if z[0] == "OUTLET"], default=max(p[0] for p in pairs))
+        middle = min(pairs, key=lambda p: abs(p[0] - 0.5 * (x_in + x_out)))[0]
+    except (ImportError, SystemExit, ValueError):
+        pass
+    if a.gauges:
+        keep = {min(pairs, key=lambda p: abs(p[0] - g))[0] for g in a.gauges}
+        pairs = [p for p in pairs if p[0] in keep]
+    elif a.middle and middle is not None:
+        pairs = [p for p in pairs if p[0] == middle]
+
+    hos_c, cfd_c, ink2, grid = "#191919", "#257de0", "#666666", "#e6e6e6"
+    n = len(pairs)
+    fig_h = a.panel_height * n + 1.1
+    fig, axs = plt.subplots(n, 1, figsize=(10, fig_h), sharex=True, squeeze=False)
+    lim = 1.15 * max(max(np.nanmax(abs(ec[:, i])), np.nanmax(abs(eh[:, j]))) for _, i, j, _ in pairs)
+    for ax, (x, i, j, rel) in zip(axs[:, 0], pairs):
+        ax.plot(th - t0, eh[:, j], color=hos_c, lw=1.4, ls=(0, (4, 2)), label="HOS-NWT", zorder=3)
+        ax.plot(tc, ec[:, i], color=cfd_c, lw=1.8, label="CFD (Grid2Grid)", zorder=2)
         ax.set_xlim(tc[0], tc[-1])
-        ax.set_ylabel("eta [m]")
-        ax.set_title("x_CFD = %g m (x_HOS = %g m)" % (x, x - x0), fontsize=9, loc="left")
-        ax.grid(alpha=0.3)
-    axs[0, 0].legend(loc="upper right", fontsize=8)
-    axs[-1, 0].set_xlabel("CFD time [s]  (HOS time - %g s)" % t0)
-    fig.tight_layout()
-    out = os.path.join(case, "compareHOS_CFD.png")
-    fig.savefig(out, dpi=120)
+        ax.set_ylim(-lim, lim)
+        ax.set_ylabel(r"$\eta$ [m]", color=ink2)
+        name = "x$_{CFD}$ = %g m  (x$_{HOS}$ = %g m)" % (x, x - x0) + ("   middle of the free tank" if x == middle else "")
+        if a.title:
+            name = r"$\bf{%s}$:   " % a.title.replace("_", r"\_").replace(" ", r"\ ") + name
+        ax.set_title(name, fontsize=10, loc="left", pad=4)
+        ax.set_title("RMS difference = %.1f %% of H$_{HOS}$" % (100 * rel), fontsize=9, loc="right", color=ink2, pad=4)
+        ax.grid(True, color=grid, lw=0.8)
+        ax.set_axisbelow(True)
+        for s in ("top", "right"):
+            ax.spines[s].set_visible(False)
+        for s in ("left", "bottom"):
+            ax.spines[s].set_color("#bdbdbd")
+        ax.tick_params(colors=ink2, labelsize=9)
+    axs[-1, 0].set_xlabel("CFD time [s]   (HOS time - %g s)" % t0, color=ink2)
+    h, l = axs[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper left", ncol=2, frameon=False, fontsize=9, bbox_to_anchor=(0.005, 1 - 0.08 / fig_h))
+    fig.tight_layout(rect=(0, 0, 1, 1 - 0.35 / fig_h), h_pad=1.2)
+    out = a.out or os.path.join(case, "compareHOS_CFD.png")
+    fig.savefig(out, dpi=140)
     print("Plot: %s" % out)
 
 

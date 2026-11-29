@@ -55,7 +55,17 @@ Each case has the same name under `HOS/` and `CFD/` (and under the two
 cd HOS/RegularWaves && ./Allrun          # HOS-NWT: Results/probes.dat, Results/modes_HOS_SWENSE.dat
 cd ../../CFD/RegularWaves && ./Allrun    # runs the HOS case first if its Results are missing
 python3 ../../../../../Tools/compareHOS_CFD.py   # CFD gauges against the HOS probes
+python3 ../../../../../Tools/compareHOS_CFD.py --gauges 3 5 7   # first, middle, last gauge
+python3 ../../../../../Tools/compareHOS_CFD.py --middle         # x_CFD = 5 m (x_HOS = 9 m)
 ```
+
+(from `CFD/WavemakerMotion/Piston` and `Flap` the Tools folder is one level further up:
+`../../../../../../Tools/`). The figure is `compareHOS_CFD.png` in the CFD case, with the RMS
+difference relative to the HOS wave height above each gauge. For the other cases only the HOS
+input changes (and `filePath` in `Grid2Grid.dict`): `IrregularWaves` the wave block
+(`type: analytical spectrum`, JONSWAP Hs, Tp, gamma, seed) and `duration`, plus `endTime` of the
+CFD case; `WavemakerMotion` the frequency (T = 2 s), the wavemaker type (`piston` or `hinged`)
+and `filtering coefficients x: 0.6`.
 
 - HOS-NWT: install it as in [Installing HOS-NWT](../../../README.md#installing-hos-nwt);
   `Allrun` then finds it by itself (or set `HOSNWT=/path/to/HOS-NWT`).

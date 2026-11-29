@@ -1179,6 +1179,99 @@ python3 Tools/waveStats.py <CFD-case> <HOS-case>
   \end{columns}
 \end{frame}
 
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{\texttt{RegularWaves} step by step: what you set}
+  \begin{columns}[T]
+    \column{0.53\textwidth}
+\begin{lstlisting}[language=foam]
+# 1  HOS/RegularWaves/input_HOS-NWT.yml
+  wavemaker:  type: piston
+  type: regular
+  amplitude: 0.04       # H = 0.08 m
+  frequency: 0.666667   # T = 1.5 s
+  duration: 32.0        # >= referenceTime+endTime
+# 2  HOS/RegularWaves/prob.inp
+  7.0  8.0  9.0  10.0  11.0     # HOS probes x [m]
+
+// 3  CFD/RegularWaves/constant/Grid2Grid.dict
+filePath  ../../HOS/RegularWaves/Results/
+          modes_HOS_SWENSE.dat;
+// 4  CFD/RegularWaves/constant/waveProperties.input
+externalForcing    Grid2Grid;
+referencePosition  (-4 0 0); // x_CFD = x_HOS - 4
+referenceTime      10;       // t_CFD = t_HOS - 10
+// inlet, outlet: waveType externalSource; Tsoft 0;
+// 5  CFD/RegularWaves/constant/probeDefinitions
+xValues nonuniform 5(3 4 5 6 7); // = HOS 7 .. 11
+\end{lstlisting}
+    \column{0.44\textwidth}\footnotesize
+    \textbf{The chain}: HOS-NWT computes the wave in the 20 m tank (1, 2) and writes
+    \file{Results/modes\_HOS\_SWENSE.dat}. Grid2Grid reads it (3) and gives the CFD
+    relaxation zones and the initial field the HOS wave at the mapped place and time (4).
+    The CFD gauges sit on the HOS probes (5), so the two can be compared one to one.
+
+    \vspace{2mm}
+    \textbf{Run}
+\begin{lstlisting}[style=sh]
+cd potentialFlowDrivenWaves/CFD/RegularWaves
+./Allrun      # HOS-NWT first, if Results/
+              # is missing; then the CFD
+python3 \
+  ../../../../../Tools/compareHOS_CFD.py \
+  --gauges 3 5 7
+\end{lstlisting}
+    \vspace{1mm}
+    \textbf{Check on the way}: HOS reached \key{duration} (\file{HOS/Allrun} says so);
+    \texttt{setWaveField} shows the HOS wave at $t$ = 0 in ParaView.
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{\texttt{RegularWaves}: the CFD gauges on the HOS probes}
+  \footnotesize
+  \texttt{compareHOS\_CFD.py -{}-gauges 3 5 7}: CFD (Grid2Grid) against HOS-NWT at the first, middle and
+  last gauge of the free CFD tank. From $t$ = 0 the CFD wave is the HOS wave (\texttt{setWaveField});
+  watch the phase and crest drift downstream.
+
+  \vspace{1mm}
+  \centering\includegraphics[width=0.86\textwidth]{hos_cfd_regular.png}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{The other cases: only the HOS input changes}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}lLL@{}}
+    \toprule
+    Case & HOS \file{input\_HOS-NWT.yml} (vs.\ \texttt{RegularWaves}) & CFD case \\
+    \midrule
+    \texttt{IrregularWaves} & \key{type: analytical spectrum}, \key{spectrum: JONSWAP}, \key{Hs 0.06}, \key{Tp 1.5}, \key{gamma 3.3}, \key{seed}; \key{duration: 42} & \key{filePath}; \key{endTime 30} \\
+    \texttt{WavemakerMotion/Piston} & \key{frequency: 0.5} ($T$ = 2 s); \key{filtering x: 0.6} & \key{filePath} \\
+    \texttt{WavemakerMotion/Flap} & as Piston, \key{wavemaker type: hinged}, \key{hinge height: 0.1} & \key{filePath} \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{1mm}
+  Everything else (mesh, zones, \key{referencePosition}, \key{referenceTime}, gauges) stays. Then
+  \texttt{./Allrun} and \texttt{compareHOS\_CFD.py -{}-middle} in the CFD case: the gauge at
+  $x_{CFD}$ = 5 m ($x_{HOS}$ = 9 m), here for \texttt{IrregularWaves}:
+
+  \vspace{1mm}
+  \centering\includegraphics[width=0.86\textwidth]{hos_cfd_irregular.png}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{\texttt{WavemakerMotion}: piston and flap}
+  \footnotesize
+  The same wave, $H$ = 0.08 m, $T$ = 2 s, from two wavemakers. Only \key{wavemaker type} differs in
+  the HOS input; the CFD cases are identical apart from \key{filePath}.
+  \texttt{compareHOS\_CFD.py -{}-middle} in each CFD case:
+
+  \vspace{1mm}
+  {\centering\includegraphics[width=0.86\textwidth]{hos_cfd_piston.png}\par}
+  \vspace{-0.5mm}
+  {\centering\includegraphics[width=0.86\textwidth,trim=0 0 0 0.36in,clip]{hos_cfd_flap.png}\par}
+\end{frame}
+
 % ======================================================================
 {\dtunavybg
  \setbeamertemplate{footline}{}

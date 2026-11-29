@@ -79,7 +79,8 @@ Post-processing scripts shared by all days live in `Tools/`.
 
 - `Tools/compareHOS_CFD.py` plots the CFD wave gauges against the HOS-NWT probes
   of the coupled cases (Day 1 `potentialFlowDrivenWaves/CFD`, Day 2 and 3 `HOS_FloatStepper`). From a CFD case folder:
-  `python3 <repo>/Tools/compareHOS_CFD.py`
+  `python3 <repo>/Tools/compareHOS_CFD.py` (all gauges); `--middle` only the gauge in the middle of
+  the free tank, `--gauges 3 5 7` chosen gauges, `--title`, `--panel-height`, `--out` for figures
 - `Tools/makeFocusedWaveHOS.py` writes the HOS-NWT wavemaker files (`.cfg`/`.dat`) for a
   focused wave group (Day 1 `potentialFlowDrivenWaves/HOS/ExtraExercisesToPlay/FocusingWaves`).
 - `Tools/mooringToParaview.py` turns the MoorDyn line output (`Mooring/*_Line<N>.out`)
