@@ -1,0 +1,522 @@
+% Day 4 - SWENSE: hands-on background (FoamWaveTank training)
+% Build:  pdflatex Day4_SWENSE_HandsOn.tex  (run twice)
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathmorphing}
+
+% ---------------------------------------------------------------- DTU look
+\def\dtufooter{FoamWaveTank training \,$\cdot$\, Day 4: SWENSE}
+\def\dtudate{3 December 2026}
+\input{../../Tools/dtu_beamer/dtutheme.tex}
+
+\newcommand{\file}[1]{{\leavevmode\ttfamily\color{deep}#1}}
+\newcommand{\key}[1]{{\leavevmode\ttfamily\color{sea}#1}}
+
+% ---------------------------------------------------------------- listings
+\lstdefinelanguage{foam}{
+  morecomment=[l]{//}, morecomment=[s]{/*}{*/}, morecomment=[l]{\#},
+  morestring=[b]",
+  morekeywords={waveType,height,period,depth,direction,phi,Tsoft,
+    relaxationZone,relaxationScheme,relaxationShape,beachType,relaxType,startX,endX,orientation,
+    spectrum,Hs,Tp,gamma,N,phaseMethod,seedForRandomPhase,frequencyAxis,etaMax,focusTime,focusPoint,
+    seaLevel,relaxationNames,initializationName,externalForcing,Grid2Grid,Grid2GridCoeffs,
+    Grid2GridInputFileName,referencePosition,referenceTheta,referenceTime,
+    type,fileType,filePath,interpolationOrder,zMeshType,zMin,zMax,nZMin,nZMax,zMinRatio,zMaxRatio,
+    pointDistribution,xValues,yValues,zValues,add,axis,writeControl,writeInterval,
+    inletCoeffs,outletCoeffs,U,discretisation,lowerFrequencyCutoff,upperFrequencyCutoff,writeSpectrum}
+}
+\lstset{
+  basicstyle=\ttfamily\scriptsize\color{ink},
+  keywordstyle=\color{sea}\bfseries,
+  commentstyle=\color{mute}\itshape,
+  stringstyle=\color{coral},
+  backgroundcolor=\color{codebg},
+  frame=none, framesep=0pt, xleftmargin=4pt, xrightmargin=4pt,
+  aboveskip=2pt, belowskip=2pt,
+  columns=fullflexible, keepspaces=true, showstringspaces=false,
+  breaklines=false, tabsize=4, upquote=true
+}
+\lstdefinestyle{sh}{language=bash, morekeywords={runApplication,python3,cd,cp},
+  keywordstyle=\color{sea}\bfseries}
+
+\tikzset{
+  box/.style={draw=sea, fill=foam, rounded corners=3pt, thick, align=center,
+              font=\scriptsize, inner sep=4pt},
+  dbox/.style={draw=deep, fill=deep, text=white, rounded corners=3pt, thick, align=center,
+               font=\scriptsize\bfseries, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.5mm]}, thick, color=deep},
+}
+
+\lstdefinelanguage{foamb}[]{foam}{morekeywords={dynamicFvMesh,motionSolverLibs,motionSolver,
+  sixDoFRigidBodyMotionCoeffs,solvers,floaterMeshMotionSolverCoeffs,patches,innerDistance,
+  outerDistance,linDirs,rotDirs,MaddUpdateFreq,addedMassModel,restraints,mass,centreOfMass,
+  momentOfInertia,accelerationRelaxation,report,rho,solver,constraints,centreOfRotation,orientation,
+  initialCentreOfRotation,initialOrientation,initialCentreOfMass,waveModel,nPaddle,waveHeight,
+  waveAngle,rampTime,activeAbsorption,wavePeriod,alpha,sixDoFRigidBodyMotionRestraint,
+  floaterMotionRestraint,couplingMode,inputFile,vtkPrefix,writeMooringVTK,vtkStartTime,outerCorrector,
+  nxCells,nxBox,nz_L1A5,nz_L2A4,nz_Box,box,moorDynR2_body}}
+
+
+\lstdefinelanguage{foams}[]{foam}{morekeywords={externalForcing,airFill,limitedClosure,limitedClosureRatio,
+  plainBodyZone,pcAtmosphereConsistent,incidentHydrostatic,alphaHExact,incidentResidualMax,rampTsoft,
+  waveTheoryForcingCoeffs,waveDict,farfieldCoeffs,zCutOff,farfieldPatchNames,farfieldDistances,
+  blendingDistances,spatialExponent,Air2Air,order,pressureModel,cutoff,cutoffC,source,nModes,rhoAir,
+  modesFile,alphaIExactReset,waveModel,waveHeight,wavePeriod,nPaddle,activeAbsorption,
+  name,action,box,adjustTimeStep,maxCo,maxAlphaCo,libs,sets}}
+
+\title{Day 4: SWENSE}
+\date{}
+
+\begin{document}
+
+\dtutitleframe{PhD Winter School \,$\cdot$\, Day 4 hands-on}{Day 4: SWENSE}{Hands-on background: case set-up, body zone, boundary conditions,\\ wave-only and moored-box results, run time and the focused HOS wave}
+
+% ======================================================================
+\begin{frame}{The day: the Day 3 tank, now with SWENSE}
+  \small
+  All cases use the Day 3 tank (5 m long, 0.5 m deep), the Day 3 wave (Stokes II, $H$ = 0.1195 m,
+  $T$ = 1.993 s, $L$ = 4.04 m) and the same 10 gauges ($x = -2 \dots 2$ m).
+  \vspace{0.5em}
+
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\linewidth}{@{}P{5.6cm}LP{2.9cm}@{}}
+    \toprule
+    Case (\file{Day4\_SWENSE/HandsonExercise/}) & What & Solver \\
+    \midrule
+    \file{WaveOnly/waveIsoFoam} & empty tank, wave generated at the inlet (as Day 3) & \key{waveIsoFoam} \\
+    \file{WaveOnly/waveIsoFoamSWENSE} & empty tank, SWENSE & \key{waveIsoFoamSWENSE} \\
+    \file{WaveIsoFoamSWENSE/mooredBox} & Day 3 moored box, sixDoF + MoorDyn & \key{waveIsoFoamSWENSE} \\
+    \file{WaveIsoFoamSWENSE/mooredBoxFocusedWave} & the same box in a focused HOS-NWT wave & \key{waveIsoFoamSWENSE} \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.6em}
+
+  \small
+  The plain moored box is the Day 3 case \file{Day3\_MooredBox/HandsonExercise/waveIsoFoam/mooredBox}.\\[0.3em]
+  \textbf{Afternoon:} convert your group's model to SWENSE and compare accuracy, wave quality and run time.
+\end{frame}
+
+% ======================================================================
+\begin{frame}{SWENSE in one slide}
+  \begin{columns}[T]
+    \column{0.47\textwidth}\small
+    \[ \mathbf{U} = \mathbf{U}_I + \mathbf{U}_c, \qquad p = p_I + p_c + \Delta\rho\,\mathbf{g}\cdot\mathbf{x} \]
+    \begin{itemize}
+      \item \textbf{Incident} $\mathbf{U}_I, p_I, \alpha_I$: known everywhere, from Stokes II or HOS-NWT
+      \item \textbf{Complementary} $\mathbf{U}_c, p_c$: what the body changes, solved by CFD
+      \item Solved in \key{bodyZone}, the cells around the box ($|x| < 0.5$ m)
+      \item Empty tank: $\mathbf{U}_c = 0$, so the wave cannot lose height or reflect
+      \item With the box: the scattered and radiated waves travel out of \key{bodyZone} to the gauges
+      \item Farfield zones at inlet and outlet pull $\mathbf{U}_c \rightarrow 0$
+    \end{itemize}
+    \column{0.5\textwidth}
+    \centering
+    \begin{tikzpicture}[x=1.15cm, y=1.15cm]
+      \fill[foam] (-2.5,-1.6) rectangle (2.5,0);
+      \draw[ink, thick] (-2.5,-1.6) -- (2.5,-1.6);
+      \fill[sand!20] (-2.5,-1.6) rectangle (-1.5,0.3);
+      \fill[sand!20] (1.5,-1.6) rectangle (2.5,0.3);
+      \node[font=\tiny, align=center] at (-2.0,0.6) {farfield\\$\mathbf{U}_c \rightarrow 0$};
+      \node[font=\tiny, align=center] at (2.0,0.6) {farfield\\$\mathbf{U}_c \rightarrow 0$};
+      \draw[sea, very thick, domain=-2.5:2.5, samples=120] plot (\x, {0.12*cos(deg(2*pi*\x/4.04*1.0))});
+      \draw[coral, thick, dashed] (-0.5,-1.6) rectangle (0.5,0.34);
+      \node[font=\tiny\bfseries, coral] at (0,0.55) {bodyZone};
+      \fill[deep] (-0.22,-0.17) rectangle (0.22,0.13);
+      \draw[deep] (-0.22,-0.17) -- (-1.2,-1.6); \draw[deep] (0.22,-0.17) -- (1.2,-1.6);
+      \foreach \g in {-2,-1.5,-1,-0.5,0.5,1,1.5,2} \draw[mute] (\g,0.25) -- (\g,-0.35);
+      \node[font=\tiny, mute] at (0,-1.85) {gauges at $x = -2 \dots 2$ m};
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\sectionframe{Part 1}{The wave-only case}
+
+\begin{frame}[fragile]{What is new in a SWENSE case}
+  \begin{columns}[T]
+    \column{0.5\textwidth}\small
+    \textbf{Fields in \file{0.orig}}\\[0.2em]
+    \footnotesize
+    \renewcommand{\arraystretch}{1.05}
+    \begin{tabularx}{\linewidth}{@{}P{1.6cm}L@{}}
+      \toprule
+      \file{Uc}, \file{pc} & the complementary fields, start at 0 \\
+      \file{alphaI} & the incident volume fraction \\
+      \file{U}, \file{alpha.water}, \file{p\_rgh} & the total fields; the solver builds them from the incident wave at $t = 0$ \\
+      \bottomrule
+    \end{tabularx}
+    \vspace{0.4em}
+
+    \small No \key{setFields} and no \key{setWaveField}: the initial wave comes from the incident field.\\[0.4em]
+    \textbf{The body zone} (\file{system/topoSetDict.bodyZone})
+\begin{lstlisting}[language=foams]
+name    bodyZone;
+type    cellZoneSet;
+action  new;
+source  boxToCell;
+box     (-0.5 -1 -0.5) (0.5 1 0.1118);
+\end{lstlisting}
+    \column{0.47\textwidth}\small
+    \textbf{\file{Allrun}}
+\begin{lstlisting}[style=sh]
+restore0Dir
+MESH=${MESH:-medium}
+cp system/meshSize.$MESH system/meshSize
+runApplication blockMesh
+runApplication topoSet \
+    -dict system/topoSetDict.bodyZone
+runApplication checkMesh
+runApplication waveIsoFoamSWENSE
+\end{lstlisting}
+    \vspace{0.3em}
+    \begin{itemize}
+      \item The zone top, $z$ = 0.1118 m, is 5 cell rows below the atmosphere
+      \item Use the same zone for the wave-only and moored runs
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}[fragile]{\file{constant/waveProperties}: the incident wave and Air2Air}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+\begin{lstlisting}[language=foams, basicstyle=\ttfamily\fontsize{5.6}{6.4}\selectfont\color{ink}]
+externalForcing waveTheoryForcing;
+airFill         air2air;
+limitedClosure  true;
+limitedClosureRatio 2;
+plainBodyZone   bodyZone;
+pcAtmosphereConsistent  yes;
+incidentHydrostatic     discrete;
+alphaHExact             true;
+incidentResidualMax 0.2;
+rampTsoft       3;
+
+inlet  { waveModel StokesII; nPaddle 1;
+         waveHeight 0.1195; wavePeriod 1.993;
+         activeAbsorption yes; ... }
+waveTheoryForcingCoeffs
+{   waveType StokesIIIncident; waveDict inlet; }
+
+farfieldCoeffs
+{
+    zCutOff 0.5;
+    relaxationZone
+    {   farfieldPatchNames (inlet outlet);
+        farfieldDistances  (1.0 1.0);
+        blendingDistances  (1.0 1.0);
+        spatialExponent    3.5; }
+    Air2Air
+    {   order 3; source theory; nModes 64; ... }
+}
+\end{lstlisting}
+    \column{0.45\textwidth}\scriptsize
+    \begin{itemize}
+      \item \key{externalForcing}: where the incident wave comes from (\key{waveTheoryForcing} or \key{Grid2Grid})
+      \item \key{airFill air2air}: the incident field in the air, third order, from the wave modes
+      \item \key{plainBodyZone}: the cells where the complementary flow is solved; \key{limitedClosure} drops the incident residual outside it
+      \item The three pure-wave settings (\key{pcAtmosphereConsistent}, \key{incidentHydrostatic}, \key{alphaHExact}): without them the wave-height error was 13.6\,\% on the coarse mesh
+      \item \key{incidentResidualMax 0.2}: Stokes II is second order; at $H/L$ = 0.03 its free-surface residual is 13\,\% of $\omega H/2$, so the default check (0.005) would stop the run
+      \item \key{rampTsoft}: start-up ramp of the incident wave [s]
+      \item \key{farfieldCoeffs}: 1 m zones at inlet and outlet where $\mathbf{U}_c \rightarrow 0$
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Boundary conditions (\file{0.orig})}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\linewidth}{@{}P{1.9cm}P{3.0cm}P{3.0cm}P{2.3cm}L@{}}
+    \toprule
+    Patch & \file{U} & \file{alphaI} & \file{Uc} & \file{pc} \\
+    \midrule
+    inlet, outlet & \key{swenseWaveVelocity} & \key{swenseWaveAlpha} & fixedValue 0 & fixedFluxPressure (outlet: zeroGradient) \\
+    bottom & slip & zeroGradient & fixedValue 0 & fixedFluxPressure \\
+    atmosphere & pressureInletOutletVelocity & inletOutlet 0 & zeroGradient & fixedValue 0 \\
+    box (moored) & movingWallVelocity & zeroGradient & \key{swenseBodyVelocity} & fixedFluxPressure \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.6em}
+
+  \small
+  \begin{itemize}
+    \item \key{swenseWaveVelocity} and \key{swenseWaveAlpha} set the total fields on the boundary to the
+          incident wave: at the inlet and outlet the flow \emph{is} the incident wave
+    \item The complementary velocity is zero on the outer boundaries; it lives only near the body
+    \item On the box, \key{swenseBodyVelocity} sets $\mathbf{U}_c = \mathbf{U}_{body} - \mathbf{U}_I$, so that the total velocity follows the wall
+    \item \file{sets} in \file{system/controlDict} must be a dictionary \texttt{\{ \}}, not a list \texttt{( )}: the solver reads it for its level log
+  \end{itemize}
+\end{frame}
+
+% ======================================================================
+\begin{frame}[fragile]{Running and checking a SWENSE case}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+\begin{lstlisting}[style=sh]
+cd Day4_SWENSE/HandsonExercise/WaveOnly
+cd waveIsoFoamSWENSE
+./Allrun                 # medium = fs160
+MESH=fs40 ./Allrun       # in a copy of the case
+SOLVER=/path/to/waveIsoFoamSWENSE ./Allrun
+\end{lstlisting}
+    \small\vspace{0.3em}
+    \textbf{Compare plain and SWENSE} (from \file{WaveOnly/}):
+\begin{lstlisting}[style=sh]
+python3 ../../../Tools/compareSWENSE.py waves \
+   plain_fs40 plain_fs80 plain_fs160 \
+   SWENSE_fs40 SWENSE_fs80 SWENSE_fs160 \
+   --plot waves.png
+python3 ../../../../Tools/plotSection.py \
+   <case1> <case2> --time 20 --out section.png
+\end{lstlisting}
+    \column{0.47\textwidth}\small
+    \textbf{The \texttt{SWENSE check} log line}
+    \begin{itemize}
+      \item Printed every step: max$|\alpha_1 - \alpha_I|$ and max$|\mathbf{U}_c|$
+      \item Empty tank, fine enough mesh: both stay small
+      \item With a body, or on a coarse mesh, $\mathbf{U}_c \neq 0$ in \key{bodyZone}: that is the complementary flow
+      \item A growing max$|\mathbf{U}_c|$ is the first sign of trouble (SWENSE on \texttt{MESH=fine} with the box: 207 m/s at 5.9 s)
+    \end{itemize}
+    \textbf{\file{system/controlDict}}
+    \begin{itemize}
+      \item \key{alphaIExactReset yes}: after the relaxation, $\alpha_I$ is reset to the exact wetted fraction outside the body zone (needs \key{alphaHExact})
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{The meshes: fs40, fs80, fs160}
+  \begin{columns}[T]
+    \column{0.44\textwidth}\small
+    The box region is fixed; only the free surface away from it changes (\file{system/meshSize.fs*}).
+    \begin{itemize}
+      \item $|x| < 0.5$ m: the same 720 cells, $dx$ = 0.025 m, 8 cells along the box, the same 520-cell \key{bodyZone}
+      \item Away from the box: 40, 80 or 160 cells per $L$, growth 1.19 per cell
+      \item $dz$ = 0.026 m everywhere: 4.5 cells per $H$
+    \end{itemize}
+    \footnotesize
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      Mesh & cells (box/wave) & $dx$ away & per $L$ \\
+      \midrule
+      \texttt{fs40} & 1594 / 1634 & 0.102 m & 40 \\
+      \texttt{fs80} & 2278 / 2318 & 0.050 m & 81 \\
+      \texttt{fs160} & 3760 / 3800 & 0.025 m & 162 \\
+      \bottomrule
+    \end{tabular}\\[0.3em]
+    \texttt{fs160} = \texttt{medium}. \texttt{MESH=coarse|fine} scale the whole mesh.
+    \column{0.54\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{../Results/mesh_sections.png}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Result 1: wave only, plain waveIsoFoam vs.\ SWENSE}
+  \begin{columns}[T]
+    \column{0.47\textwidth}\small
+    Wave height at the 10 gauges against Stokes II, $t$ = 13.04--23 s\\[0.4em]
+    \footnotesize
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      & \multicolumn{2}{c}{RMS error of $H$} & run time \\
+      Mesh & plain & SWENSE & plain / SWENSE \\
+      \midrule
+      \texttt{fs40} & 4.7\,\% & \textbf{2.1\,\%} & 13 s / 36 s \\
+      \texttt{fs80} & 5.5\,\% & \textbf{2.2\,\%} & 19 s / 55 s \\
+      \texttt{fs160} & 6.0\,\% & \textbf{1.9\,\%} & 32 s / 90 s \\
+      \bottomrule
+    \end{tabular}
+    \small
+    \begin{itemize}
+      \item SWENSE stays within 2\,\% of theory with 40 cells per wave length
+      \item Plain: a standing-wave pattern along the tank ($H$ = 0.90--1.09 of theory), part of the wave reflects at the outlet
+      \item Whole mesh scaled: SWENSE on 1100 cells (2.0\,\%) beats plain on 15200 cells (7.3\,\%)
+      \item On the same mesh SWENSE costs about 3 times more per run
+    \end{itemize}
+    \column{0.5\textwidth}
+    \centering
+    \includegraphics[height=6.1cm]{../Results/waveOnly_fs_SWENSE_vs_plain.png}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\sectionframe{Part 2}{The moored box}
+
+\begin{frame}[fragile]{From the wave-only case to the moored box}
+  \begin{columns}[T]
+    \column{0.5\textwidth}\small
+    \textbf{Same as Day 3}
+    \begin{itemize}
+      \item Box, mesh motion, \key{sixDoFRigidBodyMotion} with MoorDyn v2 (\file{Mooring/})
+      \item \file{constant/dynamicMeshDict} unchanged
+    \end{itemize}
+    \textbf{Different from the wave-only case}
+    \begin{itemize}
+      \item The three pure-wave settings and \key{alphaIExactReset} are \emph{off}: with them the medium moored box diverged at 11.8 s
+      \item Adaptive time step, \key{maxCo} 0.5; level correction off
+      \item \key{bodyZone} cut 5 cell rows below the atmosphere
+    \end{itemize}
+    \column{0.47\textwidth}
+    \small\textbf{\file{system/controlDict}}
+\begin{lstlisting}[language=foams]
+adjustTimeStep  yes;
+maxCo           0.5;
+maxAlphaCo      0.5;
+libs ( "libwaves2Foam.so" "libGrid2Grid.so"
+       moorDynR2SixDoF );
+functions
+{
+    sixDoFState     { ... }
+    box_forces      { pName p;    ... }
+    box_forces_pInc { pName pInc; ... }
+}
+\end{lstlisting}
+    \small \file{box\_forces\_pInc}: the force of the incident pressure alone (Froude--Krylov),
+    to compare with the total force.
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Result 2: moored box, mesh study}
+  \begin{columns}[T]
+    \column{0.47\textwidth}\small
+    Amplitudes over the last 5 periods; change from \texttt{fs160} to \texttt{fs40}, each solver against itself\\[0.4em]
+    \footnotesize
+    \begin{tabular}{@{}lrr@{}}
+      \toprule
+      Amplitude & plain & SWENSE \\
+      \midrule
+      surge & $-0.1$\,\% & $-0.2$\,\% \\
+      heave & $-3.5$\,\% & $-0.2$\,\% \\
+      pitch & $+6.8$\,\% & $-8.5$\,\% \\
+      tension line 1 & $-0.6$\,\% & $-0.4$\,\% \\
+      tension line 3 & $-0.2$\,\% & $-0.6$\,\% \\
+      \bottomrule
+    \end{tabular}
+    \small
+    \begin{itemize}
+      \item With the box region fixed, both give nearly the same answer with 40 cells per $L$ as with 160
+      \item At 2/3 (plain) and 3/5 (SWENSE) of the run time
+      \item Run times: plain 6 / 7 / 8 min, SWENSE 10 / 12 / 16 min (\texttt{fs40/80/160}, one core)
+    \end{itemize}
+    \column{0.5\textwidth}
+    \centering
+    \includegraphics[height=6.1cm]{../Results/mooredBox_fs_SWENSE_vs_plain.png}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Against the fine reference: read before using}
+  \begin{columns}[T]
+    \column{0.5\textwidth}\small
+    Reference: plain waveIsoFoam on \texttt{MESH=fine} (15040 cells, 44 min)\\[0.4em]
+    \footnotesize
+    \begin{tabular}{@{}lrrrr@{}}
+      \toprule
+      & \multicolumn{2}{c}{plain} & \multicolumn{2}{c}{SWENSE} \\
+      Amplitude & \texttt{fs160} & \texttt{fs40} & \texttt{fs160} & \texttt{fs40} \\
+      \midrule
+      surge & $-0.2$ & $-0.3$ & $+0.3$ & $+0.2$ \\
+      heave & $-2.1$ & $-5.5$ & $+2.3$ & $+2.2$ \\
+      pitch & $+1.3$ & $+8.1$ & \textcolor{coral}{$\mathbf{-28}$} & \textcolor{coral}{$\mathbf{-35}$} \\
+      tension 1 & $-0.6$ & $-1.2$ & \textcolor{coral}{$\mathbf{+11}$} & \textcolor{coral}{$\mathbf{+11}$} \\
+      tension 3 & $-0.6$ & $-0.8$ & \textcolor{coral}{$\mathbf{-8}$} & \textcolor{coral}{$\mathbf{-9}$} \\
+      \bottomrule
+    \end{tabular}\quad (\%)
+    \column{0.47\textwidth}\small
+    \begin{itemize}
+      \item Plain waveIsoFoam is mesh-converged and validated against Wu et al.\ (2019) on Day 3
+      \item SWENSE agrees in surge and heave but converges to a pitch about 30\,\% lower, on every mesh: an error of the moored SWENSE case, not of the mesh
+      \item SWENSE gives larger waves next to the box ($H$ up to 1.24 of theory at $x$ = 1 m): the radiated waves are probably not absorbed correctly
+    \end{itemize}
+    \vspace{0.3em}
+    \colorbox{foam}{\parbox{0.95\linewidth}{\small\textbf{The moored SWENSE case is a demonstration of the method, not yet a validated result.} Use plain waveIsoFoam for the moored-box numbers.}}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\sectionframe{Part 3}{The focused HOS wave}
+
+\begin{frame}[fragile]{Moored box in a focused wave from HOS-NWT}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+\begin{lstlisting}[language=foams]
+externalForcing Grid2Grid;
+rampTsoft       2;
+Grid2GridCoeffs
+{
+    waveType               Grid2Grid;
+    Grid2GridInputFileName Grid2Grid.dict;
+    // x_HOS = x_CFD - referencePosition
+    // t_HOS = t_CFD + referenceTime
+    referencePosition      (-9 0 0);
+    referenceTheta         0;
+    referenceTime          15;
+    Tsoft                  0;   // use rampTsoft
+}
+farfieldCoeffs
+{   ...
+    Air2Air
+    {   order 3;
+        modesFile "HOS/Results/modes_HOS_SWENSE.dat"; }
+}
+\end{lstlisting}
+    \column{0.45\textwidth}\small
+    \begin{itemize}
+      \item The Day 2 focused group: crest 0.06 m, $T_p$ = 1.2 s, $\gamma$ = 3.3, components up to 1.4 Hz, focus at the box at 10 s
+      \item \file{Allrun} runs HOS-NWT first (\file{HOS/}); it needs LAPACK and FFTW at run time, or set \texttt{HOSNWT=/path/to/HOS-NWT}
+      \item The body is at HOS $x$ = 9 m: \key{referencePosition}
+      \item Air2Air reads the HOS modes, so the incident field in the air matches the HOS wave
+      \item Medium mesh, about 10 min; the box pitches up to 10$^\circ$
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+{\dtunavybg
+ \setbeamertemplate{footline}{}
+ \setbeamercolor{normal text}{fg=foam}
+ \setbeamercolor{itemize/enumerate body}{fg=foam}
+ \setbeamercolor{frametitle}{fg=white}
+ \renewcommand{\key}[1]{{\leavevmode\ttfamily\color{sand}#1}}
+ \renewcommand{\file}[1]{{\leavevmode\ttfamily\color{sand}#1}}
+\begin{frame}[plain]{Hands-on: things to try}
+  \small
+  \begin{columns}[T]
+    \column{0.48\textwidth}\color{foam}
+    {\color{sand}\bfseries Wave only}
+    \begin{itemize}
+      \item \texttt{MESH=coarse}: plain vs.\ SWENSE, error and run time
+      \item Switch off the three pure-wave settings: how large is the error now?
+      \item \key{waveModel} \texttt{streamFunction} instead of Stokes II (coarse: 1.7\,\% vs.\ 2.0\,\%)
+      \item Watch the \texttt{SWENSE check} line: does max$|\mathbf{U}_c|$ stay small?
+      \item \texttt{plotSection.py}: total and incident wave on top of each other?
+    \end{itemize}
+    \column{0.48\textwidth}\color{foam}
+    {\color{sand}\bfseries Moored box and your project}
+    \begin{itemize}
+      \item Move your group's case to SWENSE: fields, \key{bodyZone}, boundary conditions, \file{waveProperties}
+      \item Make \key{bodyZone} larger or smaller: do pitch and tension change?
+      \item Compare with your plain Day 3 run: motions, tensions, run time
+      \item \file{box\_forces\_pInc} against \file{box\_forces}: how much is Froude--Krylov?
+      \item Focused wave: peak tension when the crest reaches the box
+    \end{itemize}
+  \end{columns}
+\end{frame}}
+
+\end{document}

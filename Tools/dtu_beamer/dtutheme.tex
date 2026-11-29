@@ -11,6 +11,7 @@
 
 \usepackage[scaled=0.92]{helvet}
 \renewcommand{\familydefault}{\sfdefault}
+\usefonttheme{professionalfonts}   % math keeps Latin Modern, so Greek capitals print
 \graphicspath{{../../Tools/dtu_beamer/}}
 
 % ---------------------------------------------------------------- DTU colours
@@ -54,11 +55,11 @@
   \end{tikzpicture}}
 
 \setbeamertemplate{frametitle}{%
-  \vspace*{0.55em}\hspace*{0.75cm}\parbox{\dimexpr\textwidth-0.75cm\relax}{\raggedright\insertframetitle}\par\vspace*{-0.1em}}
+  \vspace*{0.35em}\hspace*{0.75cm}\parbox{\dimexpr\textwidth-0.75cm\relax}{\raggedright\insertframetitle}\par\vspace*{-0.1em}}
 
 % blue footer band: date, DTU Wind, lecture, page
 \setbeamertemplate{footline}{%
-  \begin{beamercolorbox}[wd=\paperwidth, ht=3.6mm, dp=1.4mm]{dtufoot}%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=3.0mm, dp=1.2mm]{dtufoot}%
     \fontsize{4.5}{5}\selectfont\bfseries
     \hspace*{3.5mm}\makebox[18mm][l]{\dtudate}\makebox[14mm][l]{DTU Wind}%
     \hfill\dtufooter\hfill
