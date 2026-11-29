@@ -34,3 +34,5 @@ __pycache__/
 # Slide decks: edit the .pptx locally, commit only the exported PDF
 *.pptx
 ~$*
+# Speaker transcripts stay local
+*_transcript.docx
