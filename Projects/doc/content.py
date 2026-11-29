@@ -9,21 +9,39 @@ why=r'Offshore design often starts from response amplitude operators (RAOs), whi
 days=r'Day 1 (regular waves, Stokes theory, gauges), Day 3 (moored box with waveIsoFoam, sixDoFRigidBodyMotion and MoorDyn).',
 theory=r'''For a wave of height $H$, period $T$ and depth $h$:
 \[ \omega^2 = g k \tanh(kh),\qquad \eta = \tfrac{H}{2}\cos\theta + \frac{kH^2}{16}\,\frac{3-\sigma^2}{\sigma^3}\cos 2\theta,\qquad \sigma=\tanh kh . \]
-The second term grows with $H^2$. Stokes II is limited by the Ursell number $Ur=HL^2/h^3<26$ and by a second harmonic below 1/4 of the first (otherwise a false secondary crest appears). For $T=1.993$\,s and $h=0.5$\,m that second limit is reached at $H\approx0.137$\,m. A linear response gives a constant $\hat x/(H/2)$, a harmonic ratio $\hat x_2/\hat x_1$ proportional to $H$ and a mean drift proportional to $H^2$.''',
+The second term grows with $H^2$. Stokes II is limited by the Ursell number $Ur=HL^2/h^3<26$ and by a second harmonic below 1/4 of the first (otherwise a false secondary crest appears). For $T=1.993$\,s and $h=0.5$\,m that second limit is reached at $H\approx0.137$\,m. A linear response gives a constant $\hat x/a_1$, a harmonic ratio $\hat x_2/\hat x_1$ proportional to $H$ and a mean drift proportional to $H^2$.
+
+\textbf{Divide by the measured wave, not the input.} The wave loses height on its way from the inlet to the box (numerical damping, which depends on the cells per wave height), so $a_1$ is the first-harmonic amplitude of the incident wave \emph{measured} at the box position in the empty-tank run of the same wave (\texttt{../EmptyTank}, gauge \texttt{eta x=0.005}, just off the centre so that it is not on a cell face). For the setup wave it is $a_1=0.0368$\,m, 8\,\% below the input $H/2=0.04$\,m, and along the empty tank the amplitude varies between 0.035 and 0.041\,m (imperfect absorption at the outlet). The gauges of the box run cannot give $a_1$: the one at $x=+2$\,m is behind the box (transmitted wave), and all of them also see the waves reflected and radiated by the box.''',
 before=[r'Compute $L$, $kh$, $Ur$ and the crest height for each height of the matrix.',
  r'Sketch your expected surge, heave, pitch and peak tension against $H$.',
- r'At which $H$ does the crest exceed the 0.053\,m freeboard of a box that does not move?'],
-change=[(r'constant/waveProperties', r'\texttt{inlet \{ waveHeight \}}. This is the only entry to change: the inlet boundary generates the wave (OpenFOAM \texttt{waveModels}, Stokes II with active absorption).')],
-cmd=r'''cp -r setup H004
-cd H004
-sed -i 's/waveHeight .*/waveHeight      0.04;/' constant/waveProperties
+ r'At which $H$ does the crest exceed the 0.053\,m freeboard of a box that does not move?',
+ r'Choose your own criterion for the end of the linear range, for example a 10\,\% change of the RAO from its value at $H=0.06$\,m, or $\hat x_2/\hat x_1>0.1$. Write down why you chose it: you use it on the results later.'],
+change=[(r'constant/waveProperties', r'\texttt{inlet \{ waveHeight \}}. This is the only entry to change: the inlet boundary generates the wave (OpenFOAM \texttt{waveModels}, Stokes II with active absorption).'),
+ (r'../EmptyTank/setup', r'The same tank, wave and mesh without the box (static mesh, extra gauge at the box position). One copy per wave, with the same \texttt{waveHeight} and \texttt{wavePeriod} as the box run. A run takes about 1 minute on 8 cores.'),
+ (r'system/controlDict', r'\texttt{writeInterval 0.05} in the cases you animate (default 0.5\,s, only 4 frames per period).')],
+cmd=r'''cp -r setup H006
+cd H006
+sed -i 's/waveHeight .*/waveHeight      0.06;/' constant/waveProperties
+NP=8 ./Allrun
+# the incident wave of the same case, in the empty tank:
+cd ../../EmptyTank && cp -r setup H006_T1993 && cd H006_T1993
+sed -i 's/waveHeight .*/waveHeight      0.06;/' constant/waveProperties
 NP=8 ./Allrun''',
-matrix=(['Case',r'$H$ [m]',r'$H/L$',r'$Ur$',r'$a_2/a_1$'],
- [['H004','0.04','0.010','5.2','0.07'],['H006','0.06','0.015','7.8','0.11'],['setup','0.08','0.020','10.4','0.15'],['H010','0.10','0.025','13.1','0.18'],['H012 (Day 3)','0.1195','0.030','15.6','0.22'],['optional H013','0.135','0.033','17.6','0.25']]),
-steps=[(2,r'Hand calculations, then run and inspect the setup in ParaView.'),(1,r'Check the incident wave at $x=\pm2$\,m against Stokes II.'),(5,r'Run the matrix. While it runs, prepare the theory slide.'),(3,r'Extract amplitudes, means and harmonics. Plot them against $H$, dimensional and divided by $H/2$.'),(2,r'Explain each departure from linearity with a picture from ParaView or a time series.'),(1,r'Presentation (5--6 slides).')],
-deliver=[r'RAO of surge, heave and pitch against $H/L$.',r'Maximum, mean and minimum tension of lines 1 and 3 against $H$.',r'Second-to-first harmonic ratio of the pitch and of the incident wave against $H$.',r'Mean surge against $H^2$.'],
-questions=[r'Which response becomes nonlinear first, and why that one?',r'Is the second harmonic in pitch forced by the wave, or amplified by the body? Estimate the pitch natural period (about 1.3\,s) and compare it with $T/2$.',r'Is doubling $H$ enough to double the mooring design load?'],
-pitfalls=[r'At $H=0.04$\,m there are only 1.5 cells over the wave height on the medium mesh. Repeat that case with \texttt{MESH=fine} before you trust it.',r'Do not go above $H=0.137$\,m with Stokes II.',r'The wave is ramped over 3\,s: never include it in the statistics.'],
+matrix=(['Case',r'$H$ [m]',r'$H/L$',r'$Ur$',r'$a_2/a_1$','run'],
+ [['H006','0.06','0.015','7.8','0.11','required, linear reference'],['setup','0.08','0.020','10.4','0.15','required'],['H012 (Day 3)','0.1195','0.030','15.6','0.22','required'],['H004','0.04','0.010','5.2','0.07','your choice'],['H010','0.10','0.025','13.1','0.18','your choice'],['H013','0.135','0.033','17.6','0.25','your choice']]),
+matrix_note=r'''Run the three required cases first, each with its empty-tank run. H006 is the same run as T199 of part B ($H=0.06$\,m, $T=1.993$\,s): run it once, here, and give the results to part B. Then choose \textbf{at least three runs of your own}, from the list below or from your own idea. For each one, write on a slide what you expect to learn from it before you run it. Change one thing at a time.
+\begin{itemize}[nosep,leftmargin=*]
+\item H004 on the medium and the fine mesh (\texttt{MESH=fine}): is the small-wave RAO a physical result or numerical damping? (1.5 cells over $H$ on the medium mesh.)
+\item H010 and H013: find where your linearity criterion is crossed, and whether line 3 comes close to slack.
+\item A height sweep at $T=1.4$\,s, close to pitch resonance (agree on it with part B): does the nonlinearity start earlier near resonance?
+\item Mean surge against $H^2$: is the drift second order? It is small (2.5\,mm at the setup) and the mooring is soft, so use \texttt{endTime 35} and check with a running mean that it has settled.
+\item An idea of your own, agreed with a teacher (for example a free-decay test for the natural periods).
+\end{itemize}''',
+extension=r'the runs of your choice are part of these hours',
+steps=[(2,r'Hand calculations and your linearity criterion, then run and inspect the setup in ParaView.'),(1,r'Run the empty tank for the setup wave. Compare the gauge at the box position with Stokes II and note the measured $H$ there.'),(5,r'Run the required cases and the runs of your choice, each with its empty-tank run. While they run, prepare the theory slide.'),(3,r'Extract amplitudes, means and harmonics. Plot them against $H$, dimensional and divided by the measured $a_1$.'),(2,r'Explain each departure from linearity with an animation or a time series.'),(1,r'Animations and slides for the group presentation.')],
+deliver=[r'Table of input $H$ and measured $H$ at the box position (empty tank) for every wave.',r'RAO of surge, heave and pitch (divided by the measured $a_1$) against $H/L$, with your linearity criterion marked.',r'Maximum, mean and minimum tension of lines 1 and 3 against $H$.',r'Second-to-first harmonic ratio of the pitch and of the incident wave against $H$.',r'The runs of your choice: why you chose each one and what it showed.',r'\textbf{Animations}, played in the presentation: the smallest and the largest wave side by side, same time window, same colour scale, with the mooring lines; and one animation that shows the first departure from linearity you found.'],
+questions=[r'Which response becomes nonlinear first, and why that one?',r'Is the second harmonic in pitch forced by the wave, or amplified by the body? Estimate the pitch natural period (about 1.3\,s) and compare it with $T/2$.',r'A designer scales the maximum tension linearly from $H=0.06$\,m to $H=0.12$\,m. Is that safe or unsafe, and by how much?'],
+pitfalls=[r'H006 is the linear reference, not H004: at $H=0.04$\,m there are only 1.5 cells over the wave height on the medium mesh. Use H004 only as a mesh check (medium against fine).',r'Divide by the measured wave at the box position from the empty tank, not by the input $H/2$, and not by a gauge of the box run.',r'Do not go above $H=0.137$\,m with Stokes II.',r'The wave is ramped over 3\,s: never include it in the statistics.'],
 refs=['wu','faltinsen','li'])
 
 B[2] = dict(
@@ -33,19 +51,37 @@ why=r'A floater follows long waves, ignores very short waves and resonates in be
 days=r'Day 1 (dispersion), Day 2 (free box), Day 3 (mooring stiffness).',
 theory=r'''The wave length follows from $\omega^2=gk\tanh kh$. In each degree of freedom $j$,
 \[ \frac{\hat x_j}{H/2}=\frac{|F_j|/(H/2)}{\left|C_{jj}-\omega^2(M_{jj}+A_{jj})+i\omega B_{jj}\right|},\qquad T_j=2\pi\sqrt{\frac{M_{jj}+A_{jj}}{C_{jj}}} . \]
-For this box $C_{33}=\rho g A_{wp}=392$\,N/m and $C_{55}=\rho g V\,GM=0.48$\,Nm/rad ($GM=0.0157$\,m). With an added mass of about one body mass the heave period is $T_3\approx0.8$\,s. The pitch period is $T_5\approx1.3$\,s. Surge has only the soft stiffness of the mooring. The height is kept at 0.06\,m so that Stokes II is valid at every period.''',
+For this box $C_{33}=\rho g A_{wp}=392$\,N/m and $C_{55}=\rho g V\,GM=0.48$\,Nm/rad ($GM=0.0157$\,m). With an added mass of about one body mass the heave period is $T_3\approx0.8$\,s. The pitch period is $T_5\approx1.3$\,s. Surge has only the soft stiffness of the mooring. The height is kept at 0.06\,m so that Stokes II is valid at every period.
+
+\textbf{Divide by the measured wave, not the input.} The wave loses height on its way to the box, and the loss depends on the period (cells per $L$ and per $H$). The RAO is therefore the response divided by $a_1$, the first-harmonic amplitude of the incident wave \emph{measured} at the box position in the empty-tank run of the same wave (\texttt{../EmptyTank}, gauge \texttt{eta x=0.005}). For the $T=1.993$\,s, $H=0.08$\,m wave it is 8\,\% below the input $H/2$; expect more at the short periods. The gauges of the box run cannot give $a_1$: they also see the waves reflected and radiated by the box, and the one at $x=+2$\,m is behind it.''',
 before=[r'Compute $L$ for every period and the ratio of box width to $L$.',r'Estimate $T_3$ and $T_5$ with your own added-mass assumption.',r'What are the limits of the heave RAO for $T\to0$ and $T\to\infty$?'],
-change=[(r'constant/waveProperties', r'\texttt{inlet \{ wavePeriod \}}. Keep \texttt{waveHeight 0.06}.'),(r'system/controlDict', r'\texttt{endTime}: at least 8 periods after the 3\,s ramp.')],
-cmd=r'''cp -r setup T120
-cd T120
-sed -i 's/wavePeriod .*/wavePeriod      1.2;/' constant/waveProperties
+change=[(r'constant/waveProperties', r'\texttt{inlet \{ wavePeriod \}}. Keep \texttt{waveHeight 0.06}.'),(r'system/controlDict', r'\texttt{endTime}: at least 8 periods after the 3\,s ramp.'),
+ (r'../EmptyTank/setup', r'The same tank, wave and mesh without the box (static mesh, extra gauge at the box position). One copy per wave, with the same \texttt{waveHeight} and \texttt{wavePeriod} as the box run. A run takes about 1 minute on 8 cores.'),
+ (r'system/controlDict', r'\texttt{writeInterval 0.05} in the cases you animate (default 0.5\,s, too few frames per period).')],
+cmd=r'''cp -r setup T100
+cd T100
+sed -i 's/wavePeriod .*/wavePeriod      1.0;/' constant/waveProperties
+NP=8 ./Allrun
+# the incident wave of the same case, in the empty tank:
+cd ../../EmptyTank && cp -r setup H006_T100 && cd H006_T100
+sed -i -e 's/waveHeight .*/waveHeight      0.06;/' \
+       -e 's/wavePeriod .*/wavePeriod      1.0;/' constant/waveProperties
 NP=8 ./Allrun''',
-matrix=(['Case',r'$T$ [s]',r'$L$ [m]',r'$kh$',r'$H/L$'],
- [['T100','1.0','1.51','2.08','0.040'],['T120','1.2','2.05','1.53','0.029'],['setup','1.4','2.57','1.22','0.023'],['T160','1.6','3.08','1.02','0.020'],['T199 (Day 3)','1.993','4.04','0.78','0.015'],['T240','2.4','5.01','0.63','0.012']]),
-steps=[(2,r'Natural periods and wave table by hand.'),(1,r'Run the setup and check the wave and the number of cells per $L$ and $H$.'),(5,r'Run the period matrix, then add one period where the RAO changes fastest.'),(3,r'RAOs (first harmonic) and phase of each motion relative to the wave.'),(2,r'Explain the peaks with mass, added mass and stiffness.'),(1,r'Presentation (5--6 slides).')],
-deliver=[r'RAOs of surge, heave and pitch (pitch also divided by $kH/2$).',r'Phase of each motion against $T$.',r'Tension amplitude and mean against $T$.',r'Table of estimated and observed natural periods.'],
-questions=[r'Which mode is resonant inside the tested range?',r'What added mass and inertia follow from the observed peaks?',r'Is the largest tension at the largest surge, or at the largest fairlead velocity?'],
-pitfalls=[r'At $T=1$\,s there are 60 cells per $L$ and about 2 per $H$: check the damping along the tank, and do not go shorter on this mesh.',r'The outlet absorbs with \texttt{shallowWaterAbsorption}, which works best for long waves: check the gauges for reflection at the short periods.',r'Use a whole number of periods in the statistics (\texttt{compareRuns.py} does it).'],
+matrix=(['Case',r'$T$ [s]',r'$L$ [m]',r'$kh$',r'$H/L$','run'],
+ [['T100','1.0','1.51','2.08','0.040','required'],['setup','1.4','2.57','1.22','0.023','required'],['T240','2.4','5.01','0.63','0.012','required'],['T199 (= A: H006)','1.993','4.04','0.78','0.015','shared, run by part A'],['T120','1.2','2.05','1.53','0.029','your choice'],['T160','1.6','3.08','1.02','0.020','your choice']]),
+matrix_note=r'''Run the three required cases first, each with its empty-tank run. T199 ($H=0.06$\,m, $T=1.993$\,s) is the same run as H006 of part A: part A runs it once and gives you the results. It is the point where the curves of the two parts cross. Then choose \textbf{at least three runs of your own}, from the list below or from your own idea. For each one, write on a slide what you expect to learn from it before you run it. Change one thing at a time.
+\begin{itemize}[nosep,leftmargin=*]
+\item T120 and T160, or other periods around the pitch peak: where exactly is the peak, and how wide is it?
+\item One period where your RAO changes fastest.
+\item A height sweep at $T=1.4$\,s ($H=0.04$ and 0.08\,m, agree on it with part A): is the pitch response at resonance still linear?
+\item T100 on the fine mesh (\texttt{MESH=fine}): how much of the short-period result is numerical damping?
+\item An idea of your own, agreed with a teacher (for example a free-decay test for the natural periods).
+\end{itemize}''',
+extension=r'the runs of your choice are part of these hours',
+steps=[(2,r'Natural periods and wave table by hand.'),(1,r'Run the setup and its empty tank. Check the wave at the box and the number of cells per $L$ and $H$.'),(5,r'Run the required cases and the runs of your choice, each with its empty-tank run.'),(3,r'RAOs (first harmonic, divided by the measured $a_1$) and phase of each motion relative to the wave.'),(2,r'Explain the peaks with mass, added mass and stiffness.'),(1,r'Animations and slides for the group presentation.')],
+deliver=[r'Table of input $H$ and measured $H$ at the box position (empty tank) for every period.',r'RAOs of surge, heave and pitch, divided by the measured $a_1$ (pitch also divided by $ka_1$).',r'Phase of each motion against $T$.',r'Tension amplitude and mean against $T$.',r'Table of estimated and observed natural periods.',r'The runs of your choice: why you chose each one and what it showed.',r'\textbf{Animations}, played in the presentation: the box at the pitch-resonant period and in the longest wave, same time window and colour scale, with the mooring lines.'],
+questions=[r'Which mode is resonant inside the tested range?',r'What added moment of inertia $A_{55}$ follows from the observed pitch peak? Compare it with your estimate before the runs.',r'Is the largest tension at the largest surge, or at the largest fairlead velocity?'],
+pitfalls=[r'At $T=1$\,s there are 60 cells per $L$ and about 2 per $H$: check the damping along the tank, and do not go shorter on this mesh.',r'The outlet absorbs with \texttt{shallowWaterAbsorption}, which works best for long waves: check the gauges for reflection at the short periods.',r'Divide by the measured wave at the box position from the empty tank, not by the input $H/2$, and not by a gauge of the box run.',r'Use a whole number of periods in the statistics (\texttt{compareRuns.py} does it).'],
 refs=['faltinsen','newman','wu'])
 
 B[3] = dict(

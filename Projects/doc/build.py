@@ -192,13 +192,13 @@ python3 ../Tools/compareRuns.py setup <case1> <case2> --plot compare.png
 
 \section{Cases to run}
 %(matrix)s
-Change one thing at a time. The listed cases are the minimum. Add a case where the result changes fastest.
+%(matrix_note)s
 
 \section{Work plan}
 \begin{center}\small\begin{tabularx}{\linewidth}{ccX}\toprule
 Step & Hours & Task \\ \midrule
 %(plan)s
-\midrule & \textbf{%(total)d} & plus 1--2 hours for an extension of your choice \\
+\midrule & \textbf{%(total)d} & %(extension)s \\
 \bottomrule\end{tabularx}\end{center}
 
 %(reference)s
@@ -220,6 +220,8 @@ A presentation of 5--6 slides on Friday, 10--20 minutes. There is no written rep
 ''' % dict(n=n, name=tt(name), title=b['title'], question=b['question'], why=b['why'], days=b['days'],
            band=band(n), sketch=sketch(n), forcing=(r'The wave comes from HOS-NWT through Grid2Grid and is imposed in waves2Foam relaxation zones at both ends.' if n in (3, 7) else r'The regular wave is generated at the inlet boundary and absorbed at the outlet (OpenFOAM \texttt{waveModels}).'), theory=b['theory'], before=items(b['before'], 'enumerate'), hos=hos,
            change=change, cmd=b['cmd'], matrix=mat, plan=plan, total=total, reference=reference(n),
+           matrix_note=b.get('matrix_note', r'Change one thing at a time. The listed cases are the minimum. Add a case where the result changes fastest.'),
+           extension=b.get('extension', r'plus 1--2 hours for an extension of your choice'),
            deliver=items(b['deliver']), questions=items(b['questions'], 'enumerate'),
            pitfalls=items(b['pitfalls']), refs=items([REFS[r] for r in b['refs']]))
 
@@ -228,7 +230,7 @@ A presentation of 5--6 slides on Friday, 10--20 minutes. There is no written rep
 GROUPS = [
     ('P01_WavesSeverity', 'Waves Severity',
      [(1, 'A_WaveHeight'), (2, 'B_WavePeriod')],
-     r'How does the moored box respond as the waves get higher and shorter?'),
+     r'For which waves can a designer trust a linear RAO for this moored box, and is the steepness $H/L$ alone enough to predict when it fails?'),
     ('P02_FloatingProperties', 'Floating Properties',
      [(4, 'A_MassDraft'), (5, 'B_Inertia')],
      r'How do mass, draft and pitch inertia of the box change its motions and mooring loads?'),
@@ -300,11 +302,28 @@ Part & Topic & Folder & Hours \\ \midrule
 %(split)s
 
 All parts start from the Day 3 moored box and share the same tank, wave and mooring unless the part changes them, so their results can be compared directly. Every part folder has one complete, tested case in \texttt{setup/}: keep it clean and make one copy per run next to it. Compare runs from the part folder with \texttt{python3 ../../Tools/compareRuns.py setup <case1> <case2>}.
-
+%(work)s
 \section*{What to present}
 One group presentation on Friday, 10--20 minutes, about 5--6 slides per part. There is no written report. Start with the group question, show the input changes of every run, give each part its results and finish with one slide that answers the group question from all parts together.
+%(present)s
+''' % dict(g=g, title=gtitle, line=line, rows=rows, qs=qs, split=split,
+           work=GROUP_EXTRA.get(gname, {}).get('work', ''), present=GROUP_EXTRA.get(gname, {}).get('present', ''))
 
-''' % dict(g=g, title=gtitle, line=line, rows=rows, qs=qs, split=split)
+
+# extra text on page 1 of a group, after "How to work as a group" and "What to present"
+GROUP_EXTRA = {
+    'P01_WavesSeverity': dict(
+        work=r'''
+\textbf{Shared runs.} Both parts need the incident wave at the box, measured without the box: run one empty-tank case for every wave you run, in \texttt{P01\_WavesSeverity/EmptyTank} (copy \texttt{setup}, set the same \texttt{waveHeight} and \texttt{wavePeriod}, about 1 minute on 8 cores). Name the copies after the wave, for example \texttt{H006\_T1993}, so both parts can use them. The wave $H=0.06$\,m, $T=1.993$\,s is H006 in part A and T199 in part B: part A runs it once for both.
+
+\textbf{One axis for both parts.} Part A covers $H/L=0.010$--0.033 and part B $H/L=0.012$--0.040. Agree on day one on one plot of RAO (divided by the measured wave) against $H/L$ that holds the results of both parts. If steepness alone controlled the response, the two sets of points would fall on one curve. Whether they do, and why not, is the answer to the group question.
+''',
+        present=r'''
+\textbf{Animations are part of the presentation.} Play them on the slides (mp4 or gif, and keep the files on a USB stick in case the embedding fails). Each part shows the animations listed under ``What to present'' in its chapter. Make them in ParaView from \texttt{alpha.water} (\emph{File $\rightarrow$ Save Animation}), over the last 2--3 wave periods, with the mooring lines from \texttt{mooringToParaview.py} and a time label. Use the same colour scale and the same view in all animations, so that they can be compared side by side. The fields are written every 0.5\,s, which gives only 2--4 frames per period: set \texttt{writeInterval 0.05} in \texttt{system/controlDict} of the cases you animate \emph{before} you run them.
+
+The last slide answers the group question: the RAO against $H/L$ of both parts on one plot, the linear range you found with your criterion, and when a designer can and cannot use a linear RAO for this box.
+'''),
+}
 
 
 def make(gname, gtitle, parts, line):

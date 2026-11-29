@@ -11,6 +11,7 @@ part folder has one ready, tested case (`setup/`). **Read the PDF first.**
 |-------|------|-------|----------|-----|
 | [P01 Waves Severity](P01_WavesSeverity/P01_WavesSeverity.pdf) | A_WaveHeight | Wave height | H | `constant/waveProperties` |
 | | B_WavePeriod | Wave period | T at H = 0.06 m | `constant/waveProperties` |
+| | EmptyTank | Incident wave without the box, shared by A and B (about 1 min) | H, T | `constant/waveProperties` |
 | [P02 Floating Properties](P02_FloatingProperties/P02_FloatingProperties.pdf) | A_MassDraft | Mass and draft | draft, mass | `python3 setBox.py --draft ..` |
 | | B_Inertia | Inertia | Iyy | `constant/dynamicMeshDict` |
 | [P03 Floating Shape and Damping](P03_FloatingShapeDamping/P03_FloatingShapeDamping.pdf) | A_BodyShape | Body shape, same mass | box, cylinder, sphere | `SHAPE=sphere ./Allrun` |
