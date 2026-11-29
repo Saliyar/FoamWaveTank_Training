@@ -14,6 +14,33 @@
 cd "${0%/*}" || exit 1
 . ${WM_PROJECT_DIR:?Source OpenFOAM-v2506/etc/bashrc first}/bin/tools/RunFunctions
 
+# runLive runApplication|runParallel [options] <solver>
+#   Runs the solver exactly as runApplication/runParallel do (output in
+#   log.<solver>) and, in a terminal, also shows that log live. Ctrl+C stops
+#   the run. In a batch job (no terminal) it only writes the log, as before.
+runLive()
+{
+    _log=$(shift
+        _sfx=""
+        while [ $# -gt 0 ]; do
+            case "$1" in
+                -s | -suffix) _sfx=".$2"; shift 2 ;;
+                -decomposeParDict) shift 2 ;;
+                -*) shift ;;
+                *) echo "log.${1##*/}$_sfx"; break ;;
+            esac
+        done)
+    if [ ! -t 1 ] || [ -f "$_log" ]; then "$@"; return $?; fi
+    "$@" &
+    _pid=$!
+    trap 'trap "" TERM; kill 0; exit 130' INT
+    tail -n +1 -F --pid=$_pid "$_log" 2>/dev/null
+    wait $_pid
+    _status=$?
+    trap - INT
+    return $_status
+}
+
 if ls log.* >/dev/null 2>&1; then
     echo "This case has results: run ./Allclean first, or copy the setup to a new folder"
     exit 1
@@ -50,10 +77,10 @@ method simple;
 coeffs { n ($NP 1 1); }
 EOF
     runApplication decomposePar || exit 1
-    runParallel "$SOLVER" || { echo "Solver failed, see log.${SOLVER##*/}"; exit 1; }
+    runLive runParallel "$SOLVER" || { echo "Solver failed, see log.${SOLVER##*/}"; exit 1; }
     runApplication reconstructPar -newTimes
 else
-    runApplication "$SOLVER" || { echo "Solver failed, see log.${SOLVER##*/}"; exit 1; }
+    runLive runApplication "$SOLVER" || { echo "Solver failed, see log.${SOLVER##*/}"; exit 1; }
 fi
 
 #------------------------------------------------------------------------------
