@@ -44,6 +44,12 @@ if [ -z "$HOSNWT" ] || [ ! -x "$HOSNWT" ]; then
     exit 1
 fi
 
+# One BLAS thread: OpenBLAS starts one thread per core by default, and for
+# HOS-NWT these threads mostly compete (a 32 s case: 21 min -> 2 min).
+# Set OPENBLAS_NUM_THREADS / OMP_NUM_THREADS yourself to override.
+export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1}
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-1}
+
 echo "Running $HOSNWT input_HOS-NWT.yml > log.HOS-NWT"
 if [ -t 1 ]; then
     # In a terminal: also show log.HOS-NWT live while HOS-NWT writes it
