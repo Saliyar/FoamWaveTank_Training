@@ -99,7 +99,50 @@
   \end{tikzpicture}
 
   \vspace{3mm}
-  {\small Cases: \file{Day1\_Waves/HandsonExercise/\{waveIsoFoam, potentialFlowDrivenWaves, ExtraExercisesToPlay/waveFoam, WavesForDay2Day3\}}}
+  {\small Cases: \file{Day1\_Waves/HandsonExercise/}. Next slide: what we run together, what you try on your own.}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{The Day 1 folders: hands-on and extra exercises}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+\begin{lstlisting}[language={}]
+Day1_Waves/HandsonExercise/
+|-- waveIsoFoam/                     hands-on, Part 1
+|   |-- 01_regularWaves
+|   |-- 02_irregularWaves
+|   `-- 03_focusedWave
+|-- potentialFlowDrivenWaves/
+|   |-- HOS/                         hands-on, Part 2
+|   |   |-- RegularWaves
+|   |   |-- IrregularWaves
+|   |   |-- WavemakerMotion/{Piston,Flap}
+|   |   `-- ExtraExercisesToPlay/    4 extra waves
+|   `-- CFD/                         hands-on, Part 3
+|       `-- (same names as HOS/)
+|-- ExtraExercisesToPlay/
+|   `-- waveFoam/                    01 - 03 with MULES
+`-- WavesForDay2Day3/
+    |-- 04_floatingBoxRegularWaves
+    |-- 05_floatingBoxFocusedWave
+    `-- 06_mooredBoxRegularWaves
+\end{lstlisting}
+    \column{0.42\textwidth}\small
+    \textbf{Together in the session}
+    \begin{itemize}
+      \item \file{waveIsoFoam/} 01--03: regular, irregular, focused
+      \item \file{potentialFlowDrivenWaves/HOS} and \file{CFD}: \file{RegularWaves},
+            \file{IrregularWaves}, \file{WavemakerMotion}
+    \end{itemize}
+    \textbf{On your own} (Part 4, one slide per wave)
+    \begin{itemize}
+      \item \file{ExtraExercisesToPlay/waveFoam}: the same three waves with MULES
+      \item \file{WavesForDay2Day3}: the waves of Days 2--4 in the empty tank
+      \item \file{HOS/} and \file{CFD/ExtraExercisesToPlay}: a focused group and the
+            Day 2--4 waves from HOS-NWT
+    \end{itemize}
+    Every case: \texttt{./Allrun}, \texttt{./Allclean}.
+  \end{columns}
 \end{frame}
 
 % ======================================================================
@@ -307,7 +350,7 @@ inletCoeffs
     \textbf{Note}
     \begin{itemize}
       \item The signal repeats after $1/\Delta f$, so more components give a longer record
-      \item Statistics need many waves: run long, skip the start (\texttt{--start})
+      \item Statistics need many waves: run long, skip the start (\texttt{-{}-start})
     \end{itemize}
   \end{columns}
 \end{frame}
@@ -627,7 +670,8 @@ functions
 \begin{frame}[fragile]{waveFoam vs.\ waveIsoFoam: measure the damping}
   \begin{columns}[T]
     \column{0.5\textwidth}\small
-    The same three cases in two folders. Only \key{application} differs:
+    The same three cases in \file{waveIsoFoam/} and in \file{ExtraExercisesToPlay/waveFoam/}.
+    Only \key{application} differs:
     \begin{itemize}
       \item \textbf{waveFoam}: algebraic VOF (MULES + interface compression)
       \item \textbf{waveIsoFoam}: geometric VOF (isoAdvector, PLIC), sharper interface
@@ -649,7 +693,7 @@ python3 ../../Tools/waveStats.py \
     --start 12
 \end{lstlisting}
     \small \texttt{waveStats.py}: mean wave height, crest, trough and period at every gauge, for CFD
-    or HOS-NWT cases. Options \texttt{--start}, \texttt{--end}.
+    or HOS-NWT cases. Options \texttt{-{}-start}, \texttt{-{}-end}.
   \end{columns}
 \end{frame}
 
@@ -755,7 +799,7 @@ amplitude: 0.04   # m
 frequency: 0.666667
 \end{lstlisting}
     \scriptsize Linear wavemaker transfer. The nonlinear wave can come out higher than $2a$:
-    \texttt{MooredBoxRegularWaves} needs $a$ = 0.0576 m for $H$ = 0.1195 m.
+    The extra case \texttt{MooredBoxRegularWaves} needs $a$ = 0.0576 m for $H$ = 0.1195 m.
     \column{0.31\textwidth}
     {\small\bfseries\color{deep} Irregular}
 \begin{lstlisting}[language=bash]
@@ -777,9 +821,10 @@ file: focusedWave
     \scriptsize \file{focusedWave.cfg} + \file{.dat}: amplitude and phase per frequency, written by
 \begin{lstlisting}[style=sh]
 python3 Tools/makeFocusedWaveHOS.py \
-   --A 0.06 --Tp 1.5 \
+   --A 0.06 --Tp 1.2 \
    --xf 9 --tf 25
 \end{lstlisting}
+    \scriptsize Extra cases \texttt{FocusingWaves}, \texttt{FloatingBoxFocusedWave} (Part 4).
   \end{columns}
 
   \vspace{4mm}
@@ -808,6 +853,7 @@ python3 Tools/makeFocusedWaveHOS.py \
   \begin{columns}[T]
     \column{0.5\textwidth}
 \begin{lstlisting}[style=sh]
+cd Day1_Waves/HandsonExercise
 cd potentialFlowDrivenWaves/HOS/RegularWaves
 ./Allrun        # HOS-NWT on the PATH, or:
 HOSNWT=/path/to/HOS-NWT ./Allrun
@@ -822,6 +868,9 @@ python3 ../../../../../Tools/waveStats.py .
     \textbf{Allrun checks completion}: HOS-NWT exits with code 0 even when the time step
     collapses (``minimum time step reached''). \texttt{Allrun} compares the last time in
     \file{vol\_energy.dat} with \texttt{duration}.
+
+    \vspace{1mm}
+    \textbf{Then} the same in \file{HOS/IrregularWaves} and \file{HOS/WavemakerMotion/\{Piston,Flap\}}.
     \column{0.47\textwidth}\small
     \renewcommand{\arraystretch}{1.2}
     \begin{tabularx}{\linewidth}{@{}P{3.3cm}L@{}}
@@ -838,7 +887,7 @@ python3 ../../../../../Tools/waveStats.py .
 
     \vspace{2mm}
     \textbf{Run stops early?} Lower the steepness, or add \texttt{filtering coefficients: x: 0.6}
-    (as in \texttt{WavemakerMotion} and the floating-box cases).
+    (as in \texttt{WavemakerMotion} and the extra floating-box cases).
   \end{columns}
 \end{frame}
 
@@ -1152,7 +1201,7 @@ python3 Tools/waveStats.py <CFD-case> <HOS-case>
       \item Halve the outlet zone: does the reflection at $x=12$ grow?
       \item Irregular: $N$ = 50 vs.\ 200, another seed
       \item Focused: move \key{focusPoint} / \key{focusTime}. Is the crest where you asked?
-      \item waveFoam vs.\ waveIsoFoam: \texttt{waveStats.py --start 12}
+      \item waveFoam vs.\ waveIsoFoam: \texttt{waveStats.py -{}-start 12}
     \end{itemize}
     \column{0.48\textwidth}\color{foam}
     {\color{sand}\bfseries HOS and coupling}
@@ -1160,11 +1209,343 @@ python3 Tools/waveStats.py <CFD-case> <HOS-case>
       \item \texttt{compareHOS\_CFD.py}: phase, crest, start-up transient
       \item Change \key{referenceTime}: start before the wave arrives
       \item \texttt{WavemakerMotion}: piston vs.\ flap stroke and waves
-      \item \texttt{makeFocusedWaveHOS.py --xf --tf --A}: new focus
       \item Steeper waves: when does HOS stop? Try \texttt{filtering x: 0.8}
-      \item \texttt{WavesForDay2Day3}, cases 04--06: the waves of Days 2--4 in the empty tank
     \end{itemize}
   \end{columns}
+
+  \vspace{3mm}
+  {\color{sand}\bfseries More to play with:} {\color{foam}Part 4, one slide per wave:
+  \texttt{ExtraExercisesToPlay/waveFoam}, \texttt{WavesForDay2Day3} 04--06 and the HOS
+  \texttt{ExtraExercisesToPlay} cases.}
 \end{frame}}
+
+% ======================================================================
+\sectionframe{Part 4}{Extra exercises to play with}
+
+% ----------------------------------------------------------------------
+\begin{frame}{The extra cases at a glance}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\linewidth}{@{}P{4.3cm}LP{3.6cm}@{}}
+    \toprule
+    Case & Wave & Generation, solver \\
+    \midrule
+    \multicolumn{3}{@{}l}{\file{HandsonExercise/ExtraExercisesToPlay/waveFoam/}: MULES vs.\ isoAdvector} \\
+    \quad\file{01}, \file{02}, \file{03} & the three Part 1 waves & waves2Foam, \texttt{waveFoam} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\file{HandsonExercise/WavesForDay2Day3/}: the waves of Days 2--4 in the empty tank} \\
+    \quad\file{04\_floatingBoxRegularWaves} & Day 2: Stokes V, $H$ 0.1 m, $T$ 1.2 s, $h$ 0.4 m & OpenFOAM waveModels, \texttt{interIsoFoam} \\
+    \quad\file{05\_floatingBoxFocusedWave} & Day 2: NewWave, $T_p$ 1.2 s, 0.06 m at $x$ = 2 m, $t$ = 10 s & waves2Foam, \texttt{waveIsoFoam} \\
+    \quad\file{06\_mooredBoxRegularWaves} & Days 3, 4: Stokes II, $H$ 0.1195 m, $T$ 1.993 s, $h$ 0.5 m & OpenFOAM waveModels, \texttt{interIsoFoam} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\file{HandsonExercise/potentialFlowDrivenWaves/HOS/} and \file{CFD/}, both in \file{ExtraExercisesToPlay/}} \\
+    \quad\file{FocusingWaves} & NewWave, $T_p$ 1.2 s, 0.06 m at HOS $x$ = 9 m, $t$ = 25 s & HOS-NWT + Grid2Grid, \texttt{waveIsoFoam} \\
+    \quad\file{FloatingBoxRegularWaves} & the wave of 04 (steep) & HOS-NWT + Grid2Grid \\
+    \quad\file{FloatingBoxFocusedWave} & the wave of 05 & HOS-NWT + Grid2Grid \\
+    \quad\file{MooredBoxRegularWaves} & the wave of 06 & HOS-NWT + Grid2Grid \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{2mm}
+  \small Each case: \texttt{./Allrun} (serial), \texttt{./Allclean} to start again.
+  An extra CFD case runs its HOS case first if \file{Results/} is missing.
+  From an extra HOS or CFD case, the repository root is \file{../../../../../../}.
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Extra: \texttt{waveFoam}, the same three waves with MULES}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+\begin{lstlisting}[style=sh]
+cd Day1_Waves/HandsonExercise
+cd ExtraExercisesToPlay/waveFoam
+(cd 01_regularWaves   && ./Allrun)
+(cd 02_irregularWaves && ./Allrun)
+(cd 03_focusedWave    && ./Allrun)
+
+# against waveIsoFoam, from HandsonExercise/
+cd ../..
+python3 ../../Tools/waveStats.py \
+    ExtraExercisesToPlay/waveFoam/01_regularWaves \
+    waveIsoFoam/01_regularWaves --start 12
+\end{lstlisting}
+    \small 7 to 16 minutes per case in serial, as with \texttt{waveIsoFoam}.
+    \column{0.45\textwidth}\small
+    \textbf{The case}
+    \begin{itemize}
+      \item Same mesh, waves, relaxation zones and gauges as Part 1
+      \item Only \key{application waveFoam} in \file{system/controlDict}:
+            algebraic VOF, MULES + interface compression
+    \end{itemize}
+    \textbf{Look at}
+    \begin{itemize}
+      \item Wave height from $x$ = 4 to 12 m: which solver loses more?
+      \item \texttt{03\_focusedWave}: crest height and time at $x$ = 8 m, $t$ = 15 s
+      \item ParaView: thickness of the $\alpha$ = 0.05--0.95 band at the surface
+      \item Run time: \file{log.waveFoam} against \file{log.waveIsoFoam}
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Extra 04: the Day 2 regular wave, no box}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+\begin{lstlisting}[style=sh]
+cd Day1_Waves/HandsonExercise/WavesForDay2Day3
+cd 04_floatingBoxRegularWaves
+./Allrun                        # about 1 minute
+python3 ../../../../Tools/waveStats.py . --start 8
+\end{lstlisting}
+    \renewcommand{\arraystretch}{1.12}
+    \scriptsize
+    \begin{tabularx}{\linewidth}{@{}P{1.6cm}L@{}}
+      \toprule
+      Wave & Stokes V, $H$ = 0.1 m, $T$ = 1.2 s, $h$ = 0.4 m \\
+           & $L$ = 1.94 m, $kh$ = 1.30, $H/L$ = 0.052 (steep) \\
+      Tank & $x$ = 0 \dots 8 m, $\Delta x$ = 0.025 m to $x$ = 5, 7280 cells \\
+      Generation & OpenFOAM waveModels on the \file{inlet} patch, active absorption; \file{outlet}: \key{shallowWaterAbsorption}, ramp 4 s \\
+      Solver & \texttt{interIsoFoam}, 20 s \\
+      Gauges & $x$ = 0, 1, 2 (box), 3, 4, 5 m \\
+      \bottomrule
+    \end{tabularx}
+    \column{0.45\textwidth}\small
+    \textbf{The case}: the tank, mesh and wave of Day 2
+    \file{01\_freeBoxRegularWaves} (Ren et al.\ 2015) without the box.
+    No relaxation zones: the wave comes in through the boundary.
+
+    \vspace{1mm}
+    \textbf{Look at}
+    \begin{itemize}
+      \item $H$ at the box position $x$ = 2 m: is it still 0.1 m?
+      \item The measured gauge record \file{Ren2015data/H010WaveGauge} ($t$, $\eta$)
+      \item The Day 2 gauges upstream of the box: same wave?
+      \item Halve $\Delta x$ in \file{blockMeshDict}: how much height comes back?
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Extra 05: the Day 2 focused wave, no box}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+\begin{lstlisting}[style=sh]
+cd Day1_Waves/HandsonExercise/WavesForDay2Day3
+cd 05_floatingBoxFocusedWave
+./Allrun                        # about 1 minute
+python3 ../../../../Tools/waveStats.py . --start 5
+\end{lstlisting}
+    \renewcommand{\arraystretch}{1.12}
+    \scriptsize
+    \begin{tabularx}{\linewidth}{@{}P{1.6cm}L@{}}
+      \toprule
+      Wave & NewWave JONSWAP, $T_p$ = 1.2 s, \key{etaMax} 0.06 m, $N$ = 50, 0.4--2 Hz \\
+      Focus & \key{focusPoint} $x$ = 2 m (the box), \key{focusTime} 10 s \\
+      Tank & $h$ = 0.4 m, $x$ = $-2$ \dots 8 m, 9520 cells \\
+      Generation & waves2Foam: inlet zone $x$ = $-2$ \dots 0, outlet zone 5.5 \dots 8 m \\
+      Solver & \texttt{waveIsoFoam}, 15 s \\
+      Gauges & $x$ = $-1$, 1, 2 (box), 3, 4, 5 m \\
+      \bottomrule
+    \end{tabularx}
+    \column{0.45\textwidth}\small
+    \textbf{The case}: Day 2 \file{02\_freeBoxFocusedWave} without the box.
+
+    \vspace{1mm}
+    \textbf{Look at}
+    \begin{itemize}
+      \item The crest at $x$ = 2 m: 0.042 m on this mesh, 0.048 m on a 2$\times$ finer
+            mesh, 0.06 m linear. Find it in \file{surfaceElevation.dat}
+      \item Is the biggest crest at $t$ = 10 s, or earlier or later?
+      \item Move \key{focusPoint} / \key{focusTime} in \file{waveProperties.input}
+      \item This is the wave the Day 2 box meets: judge the Day 2 motions with it
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Extra 06: the Day 3 and 4 wave, no box}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+\begin{lstlisting}[style=sh]
+cd Day1_Waves/HandsonExercise/WavesForDay2Day3
+cd 06_mooredBoxRegularWaves
+./Allrun                        # about 10 minutes
+python3 ../../../../Tools/waveStats.py . --start 10
+\end{lstlisting}
+    \renewcommand{\arraystretch}{1.12}
+    \scriptsize
+    \begin{tabularx}{\linewidth}{@{}P{1.6cm}L@{}}
+      \toprule
+      Wave & Stokes II, $H$ = 0.1195 m, $T$ = 1.993 s, $h$ = 0.5 m \\
+           & $L$ = 4.04 m, $kh$ = 0.78, Ursell number 16 \\
+      Tank & $x$ = $-2.5$ \dots 2.5 m; the Day 3 mesh with the box hole filled \\
+      Generation & OpenFOAM waveModels on the \file{inlet} patch, active absorption; \file{outlet}: \key{shallowWaterAbsorption}, ramp 3 s \\
+      Solver & \texttt{interIsoFoam}, 23 s \\
+      Gauges & $x$ = $-2$ \dots 2 m, with $x$ = 0 (box) \\
+      \bottomrule
+    \end{tabularx}
+    \column{0.45\textwidth}\small
+    \textbf{The case}: the wave of Day 3 \file{waveIsoFoam/mooredBox} and of the Day 4
+    SWENSE cases, without the box.
+
+    \vspace{1mm}
+    \textbf{Look at}
+    \begin{itemize}
+      \item $H$, crest and trough at $x$ = 0: Stokes II gives a crest higher than the trough is deep
+      \item The same wave from HOS: \file{MooredBoxRegularWaves} (last slide)
+      \item Day 3 and 4 gauges upstream of the box, with
+            \texttt{waveStats.py} on both cases
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Extra HOS + CFD: \texttt{FocusingWaves}, move the focus}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+\begin{lstlisting}[style=sh]
+cd Day1_Waves/HandsonExercise/potentialFlowDrivenWaves
+cd HOS/ExtraExercisesToPlay/FocusingWaves
+python3 ../../../../../../Tools/makeFocusedWaveHOS.py \
+        --A 0.06 --Tp 1.2 --xf 9 --tf 25
+./Allclean && ./Allrun          # HOS-NWT
+
+cd ../../../CFD/ExtraExercisesToPlay/FocusingWaves
+./Allrun                        # waveIsoFoam
+python3 ../../../../../../Tools/compareHOS_CFD.py
+\end{lstlisting}
+    \renewcommand{\arraystretch}{1.12}
+    \scriptsize
+    \begin{tabularx}{\linewidth}{@{}P{1.6cm}L@{}}
+      \toprule
+      HOS & NewWave JONSWAP, $A$ = 0.06 m, $T_p$ = 1.2 s, 0.4--1.4 Hz, $h$ = 0.5 m, piston, 32 s \\
+      Focus & HOS $x$ = 9 m, $t$ = 25 s = CFD $x$ = 5 m, $t$ = 10 s \\
+      CFD & \key{referenceTime} 15, 15 s, 400 $\times$ 46 cells, gauges $x$ = 3 \dots 7 m \\
+      \bottomrule
+    \end{tabularx}
+    \column{0.45\textwidth}\small
+    \textbf{The case}: a focused wave group made in the HOS tank and handed to the CFD.
+    \file{focusedWave.cfg/.dat} are written by \texttt{makeFocusedWaveHOS.py}
+    (\texttt{type: file}).
+
+    \vspace{1mm}
+    \textbf{Look at}
+    \begin{itemize}
+      \item Where and when is the real crest? The focusing is linear; nonlinearity
+            and the wavemaker move it a little
+      \item Move it: \texttt{-{}-xf 8 -{}-tf 24}. Keep the CFD window (HOS $x$ = 4--14 m,
+            $t$ = 15--30 s) around it
+      \item Larger \texttt{-{}-A}: when does HOS stop?
+      \item Change \key{referenceTime}: what does the CFD start from?
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Extra HOS + CFD: \texttt{FloatingBoxRegularWaves}}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+\begin{lstlisting}[style=sh]
+cd Day1_Waves/HandsonExercise/potentialFlowDrivenWaves
+cd CFD/ExtraExercisesToPlay/FloatingBoxRegularWaves
+./Allrun          # HOS first, then about 25 min CFD
+python3 ../../../../../../Tools/compareHOS_CFD.py
+\end{lstlisting}
+    \renewcommand{\arraystretch}{1.12}
+    \scriptsize
+    \begin{tabularx}{\linewidth}{@{}P{1.6cm}L@{}}
+      \toprule
+      HOS & regular, $a$ = 0.05 m, $T$ = 1.2 s, $h$ = 0.4 m, piston, \texttt{filtering x: 0.6}, 37 s \\
+      Wave & mean $H$ = 0.0995 m at the probes, $L$ = 1.94 m, $ka$ = 0.16 \\
+      CFD & \key{referenceTime} 15, 20 s, $\Delta x$ = 0.0125 m (800 cells, $L$/155), \key{maxCo} 0.25 \\
+      \bottomrule
+    \end{tabularx}
+    \column{0.45\textwidth}\small
+    \textbf{The case}: the Day 2 regular wave (case 04) generated by HOS-NWT.
+
+    \vspace{1mm}
+    \textbf{Look at}
+    \begin{itemize}
+      \item The height loss over the CFD gauges: about 8\,\% here
+      \item Go back to the standard set-up, \texttt{nx 400} in \file{blockMeshDict} and
+            \key{maxCo 0.5}: the loss grows to about 15\,\% over 4 m
+      \item Without \texttt{filtering}: does HOS still run?
+      \item Compare with 04, where OpenFOAM makes the same wave at the boundary
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Extra HOS + CFD: \texttt{FloatingBoxFocusedWave}}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+\begin{lstlisting}[style=sh]
+cd Day1_Waves/HandsonExercise/potentialFlowDrivenWaves
+cd CFD/ExtraExercisesToPlay/FloatingBoxFocusedWave
+./Allrun          # HOS first, then the CFD
+python3 ../../../../../../Tools/compareHOS_CFD.py
+\end{lstlisting}
+    \renewcommand{\arraystretch}{1.12}
+    \scriptsize
+    \begin{tabularx}{\linewidth}{@{}P{1.6cm}L@{}}
+      \toprule
+      HOS & NewWave JONSWAP, $A$ = 0.06 m, $T_p$ = 1.2 s, 0.4--2 Hz, $h$ = 0.4 m, \texttt{filtering x: 0.6}, 32 s \\
+      Focus & HOS $x$ = 9 m, $t$ = 25 s = CFD $x$ = 5 m, $t$ = 10 s \\
+      CFD & \key{referenceTime} 15, 15 s, 400 cells along $x$, gauges $x$ = 3 \dots 7 m \\
+      \bottomrule
+    \end{tabularx}
+    \column{0.45\textwidth}\small
+    \textbf{The case}: the wave of 05 and of Day 2 \file{02\_freeBoxFocusedWave}, now from
+    the HOS tank. The input file was made with
+    \texttt{makeFocusedWaveHOS.py -{}-depth 0.4 -{}-fmax 2.0}.
+
+    \vspace{1mm}
+    \textbf{Look at}
+    \begin{itemize}
+      \item The crest at the focus in HOS (\file{Results/probes.dat}, $x$ = 9 m) and in the
+            CFD ($x$ = 5 m)
+      \item Against 05 (waves2Foam focusing in the CFD): which crest is higher at the focus?
+      \item The same wave drives Day 2 \file{HOS\_FloatStepper/02\_freeBoxFocusedWave}
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{Extra HOS + CFD: \texttt{MooredBoxRegularWaves}}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+\begin{lstlisting}[style=sh]
+cd Day1_Waves/HandsonExercise/potentialFlowDrivenWaves
+cd CFD/ExtraExercisesToPlay/MooredBoxRegularWaves
+./Allrun          # HOS first, then the CFD
+python3 ../../../../../../Tools/compareHOS_CFD.py
+python3 ../../../../../../Tools/waveStats.py . \
+  ../../../HOS/ExtraExercisesToPlay/MooredBoxRegularWaves
+\end{lstlisting}
+    \renewcommand{\arraystretch}{1.12}
+    \scriptsize
+    \begin{tabularx}{\linewidth}{@{}P{1.6cm}L@{}}
+      \toprule
+      HOS & regular, $a$ = 0.0576 m, $T$ = 1.993 s, $h$ = 0.5 m, piston, \texttt{filtering x: 0.6}, 32 s \\
+      Wave & mean $H$ = 0.1195 m at the probes, $L$ = 4.04 m, Ursell number 16 \\
+      CFD & \key{referenceTime} 10, 20 s, 400 cells along $x$, gauges $x$ = 3 \dots 7 m \\
+      \bottomrule
+    \end{tabularx}
+    \column{0.45\textwidth}\small
+    \textbf{The case}: the wave of 06, Day 3 and Day 4, from the HOS tank.
+    It drives Day 3 \file{HOS\_FloatStepper/mooredBox}.
+
+    \vspace{1mm}
+    \textbf{Look at}
+    \begin{itemize}
+      \item Why $a$ = 0.0576 m and not $H/2$ = 0.0598 m: the linear amplitude gives
+            $H$ = 0.1245 m in the nonlinear HOS wave
+      \item $H$ varies from 0.110 to 0.132 m along the tank: the piston also makes a
+            free second harmonic (no second-order wavemaker correction)
+      \item Against 06, where OpenFOAM makes the wave at the boundary:
+            \texttt{waveStats.py} on both cases
+    \end{itemize}
+  \end{columns}
+\end{frame}
 
 \end{document}
