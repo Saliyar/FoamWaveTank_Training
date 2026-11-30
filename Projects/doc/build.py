@@ -266,7 +266,7 @@ def part_body(n, gname, gtitle, part):
     body = body.replace(r'Projects/%s' % tt(old + 'x'), r'Projects/%s/%s' % (tt(gname), tt(part)))
     body = re.sub(r'((?:\.\./)+)Tools/', lambda m: '../' + m.group(1) + 'Tools/', body)
     body = body.replace(PRESENT_OLD, PRESENT_NEW)
-    body = body.replace(r'Presentation (5--6 slides).', r'Slides for the group presentation.')
+    body = body.replace(r'Presentation (5--6 slides).', r'Animations and slides for the group presentation.')
     assert PRESENT_NEW in body, n
     return body
 
@@ -305,6 +305,8 @@ All parts start from the Day 3 moored box and share the same tank, wave and moor
 %(work)s
 \section*{What to present}
 One group presentation on Friday, 10--20 minutes, about 5--6 slides per part. There is no written report. Start with the group question, show the input changes of every run, give each part its results and finish with one slide that answers the group question from all parts together.
+
+\textbf{Animations are part of the presentation.} Every part shows the animations listed under ``What to present'' in its chapter, played on the slides (mp4 or gif, and keep the files on a USB stick in case the embedding fails). Make them in ParaView from \texttt{alpha.water} and the body (\emph{File $\rightarrow$ Save Animation}), over the last 2--3 wave periods or over the event, with a time label and, where the mooring matters, the lines from \texttt{mooringToParaview.py}. Use the same colour scale and the same view in animations that are compared side by side. The fields are written every 0.5\,s, which gives only 2--4 frames per wave period: set \texttt{writeInterval 0.05} in \texttt{system/controlDict} of the cases you animate \emph{before} you run them, unless the chapter says otherwise. The controlDict is re-read during a run, so you can also shorten the interval for the last periods only.
 %(present)s
 ''' % dict(g=g, title=gtitle, line=line, rows=rows, qs=qs, split=split,
            work=GROUP_EXTRA.get(gname, {}).get('work', ''), present=GROUP_EXTRA.get(gname, {}).get('present', ''))
@@ -319,8 +321,6 @@ GROUP_EXTRA = {
 \textbf{One axis for both parts.} Part A covers $H/L=0.010$--0.033 and part B $H/L=0.012$--0.040. Agree on day one on one plot of RAO (divided by the measured wave) against $H/L$ that holds the results of both parts. If steepness alone controlled the response, the two sets of points would fall on one curve. Whether they do, and why not, is the answer to the group question.
 ''',
         present=r'''
-\textbf{Animations are part of the presentation.} Play them on the slides (mp4 or gif, and keep the files on a USB stick in case the embedding fails). Each part shows the animations listed under ``What to present'' in its chapter. Make them in ParaView from \texttt{alpha.water} (\emph{File $\rightarrow$ Save Animation}), over the last 2--3 wave periods, with the mooring lines from \texttt{mooringToParaview.py} and a time label. Use the same colour scale and the same view in all animations, so that they can be compared side by side. The fields are written every 0.5\,s, which gives only 2--4 frames per period: set \texttt{writeInterval 0.05} in \texttt{system/controlDict} of the cases you animate \emph{before} you run them.
-
 The last slide answers the group question: the RAO against $H/L$ of both parts on one plot, the linear range you found with your criterion, and when a designer can and cannot use a linear RAO for this box.
 '''),
 }
