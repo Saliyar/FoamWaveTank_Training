@@ -27,7 +27,11 @@ TEX = '/services/tools/texlive/2021/bin/x86_64-linux'   # DTU HPC; any pdflatex 
 # on a recent PC (WSL, OpenFOAM v2506), scaled for the other parts by the ratio of their setup run
 # times in results.json (same machine and core count there). Part 10 ran on 16 instead of 8 cores,
 # so its ratio is set by hand, like the plate (13).
-T4_MIN, T2_MIN = 11, 18                  # P01 A setup to 23 s; rates measured after the ramp, Nov 2026
+# The week: each day of the course the project does the matching step (content.B[n]['week'])
+DAYS = [('Day 1', 'Waves'), ('Day 2', 'Floating body'), ('Day 3', 'Mooring'),
+        ('Day 4', 'Run all cases'), ('Friday morning', 'Presentation')]
+
+T4_MIN, T2_MIN = 11, 18                 # P01 A setup to 23 s; rates measured after the ramp, Nov 2026
 RUNTIME_FACTOR = {10: 2.0}
 
 
@@ -152,7 +156,8 @@ def tex(name):
     mat += '\n' + r'\bottomrule\end{tabular}\end{center}'
     change = '\n'.join(r'\texttt{%s} & %s \\' % (f if r'\_' in f else tt(f), d) for f, d in b['change'])
     total = sum(h for h, _ in b['steps'])
-    plan = '\n'.join(r'%d & %d & %s \\' % (i + 1, h, d) for i, (h, d) in enumerate(b['steps']))
+    week = '\n'.join(r'%s\newline{\mdseries\footnotesize %s} & %s & %s \\[3pt]' % (day, topic, tg, do)
+                     for (day, topic), (tg, do) in zip(DAYS, b['week']))
     hos = (r' The wave is computed by HOS-NWT in \texttt{HOS/}, so HOS-NWT and its modules (FFTW, LAPACK) are needed too.'
            if n in (3, 7) else '')
     return r'''\documentclass[11pt,a4paper]{article}
@@ -175,12 +180,20 @@ def tex(name):
 \end{tcolorbox}
 \begin{tcolorbox}[colback=white,colframe=dtu!45,boxrule=0.5pt,left=2mm,right=2mm,top=1mm,bottom=1mm]
 \textbf{In short}\par\smallskip
-\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.2\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.2\linewidth}>{\raggedright\arraybackslash}X@{}}
 You change & %(s_change)s \\[2pt]
 The setup does & %(s_setup)s \\[2pt]
 You get & %(s_get)s \\
 \end{tabularx}
 \end{tcolorbox}
+
+\section{Day by day}
+{\small\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+Day & Target & What to do \\ \midrule
+%(week)s
+Friday afternoon & Present. & The group presentation (page 1). \\
+\bottomrule\end{tabularx}}
+
 \textbf{Why it matters.} %(why)s
 
 \textbf{What you use from the course.} %(days)s
@@ -216,13 +229,6 @@ python3 ../Tools/compareRuns.py setup <case1> <case2> --plot compare.png
 %(matrix)s
 %(matrix_note)s
 
-\section{Work plan}
-\begin{center}\small\begin{tabularx}{\linewidth}{ccX}\toprule
-Step & Hours & Task \\ \midrule
-%(plan)s
-\midrule & \textbf{%(total)d} & %(extension)s \\
-\bottomrule\end{tabularx}\end{center}
-
 %(reference)s
 
 \section{What to present}
@@ -241,10 +247,9 @@ A presentation of 5--6 slides on Friday, 10--20 minutes. There is no written rep
 \end{document}
 ''' % dict(n=n, name=tt(name), title=b['title'], question=b['question'], why=b['why'], days=b['days'],
            band=band(n), sketch=sketch(n), forcing=(r'The wave comes from HOS-NWT through Grid2Grid and is imposed in waves2Foam relaxation zones at both ends.' if n in (3, 7) else r'The regular wave is generated at the inlet boundary and absorbed at the outlet (OpenFOAM \texttt{waveModels}).'), theory=b['theory'], before=items(b['before'], 'enumerate'), hos=hos,
-           change=change, cmd=b['cmd'], matrix=mat, plan=plan, total=total, reference=reference(n),
+           change=change, cmd=b['cmd'], matrix=mat, week=week, total=total, reference=reference(n),
            s_change=b['short'][0], s_setup=b['short'][1], s_get=b['short'][2],
            matrix_note=b.get('matrix_note', r'Change one thing at a time. The listed cases are the minimum. Add a case where the result changes fastest.'),
-           extension=b.get('extension', r'plus 1--2 hours for an extension of your choice'),
            deliver=items(b['deliver']), questions=items(b['questions'], 'enumerate'),
            pitfalls=items(b['pitfalls']), refs=items([REFS[r] for r in b['refs']]))
 
@@ -326,6 +331,30 @@ Part & Topic & Folder & Hours \\ \midrule
 
 All parts start from the Day 3 moored box and share the same tank, wave and mooring unless the part changes them, so their results can be compared directly. Every part folder has one complete, tested case in \texttt{setup/}: keep it clean and make one copy per run next to it. Compare runs from the part folder with \texttt{python3 ../../Tools/compareRuns.py setup <case1> <case2>}.
 %(work)s
+\section*{The week}
+Each day you take the step of your project that matches the course topic of that day. Every chapter has a ``Day by day'' table with your targets.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.2\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+Day 1: Waves & The waves of all your cases, without the box: empty tank, \texttt{waveStats.py}, spectra, ParaView. \\
+Day 2: Floating body & The body of every case defined and checked (hand calculations, mesh); the setup run. \\
+Day 3: Mooring & The mooring checked or designed; tensions and line shapes in ParaView. \\
+Day 4: Run all cases & All cases run and compared (\texttt{compareRuns.py}). Long runs start the evening before. \\
+Friday morning & Slides and animations. \\
+Friday afternoon & The group presentation. \\
+\bottomrule\end{tabularx}}
+
+\textbf{Day 1, the empty tank.} \texttt{Projects/EmptyTank/setup} is the project tank without the box (default: the Day 3 wave, $H=0.1195$\,m, $T=1.993$\,s), with a gauge at the box position. It takes about 3 minutes on 2 cores. Make one copy per wave of your cases:
+\begin{lstlisting}
+cd Projects/EmptyTank
+cp -r setup H012_T1993          # name it after the wave
+cd H012_T1993                   # set waveHeight, wavePeriod in constant/waveProperties
+./Allrun
+cd ..
+python3 ../../Tools/waveStats.py H012_T1993 --start 13 \
+        --spectrum spectra.png --gauges -1 0.005
+\end{lstlisting}
+\texttt{waveStats.py} prints wave height, crest, trough and period at every gauge, and plots the amplitude spectrum: the peak at $1/T$ is the wave amplitude, the peaks at $2/T$, $3/T$ its harmonics. For the Day 3 wave the wave at the box is about 7\,\%% lower than the input. Open \texttt{case.foam} in ParaView and look at \texttt{alpha.water} along the tank.
+
 \section*{What to present}
 One group presentation on Friday, 10--20 minutes, about 5--6 slides per part. There is no written report. Start with the group question, show the input changes of every run, give each part its results and finish with one slide that answers the group question from all parts together.
 
@@ -339,7 +368,7 @@ One group presentation on Friday, 10--20 minutes, about 5--6 slides per part. Th
 GROUP_EXTRA = {
     'P01_WavesSeverity': dict(
         work=r'''
-\textbf{Shared runs.} Both parts need the incident wave at the box, measured without the box: run one empty-tank case for every wave you run, in \texttt{P01\_WavesSeverity/EmptyTank} (copy \texttt{setup}, set the same \texttt{waveHeight} and \texttt{wavePeriod}, a few minutes on 2 cores). Name the copies after the wave, for example \texttt{H006\_T1993}, so both parts can use them. The wave $H=0.06$\,m, $T=1.993$\,s is H006 in part A and T199 in part B: part A runs it once for both.
+\textbf{Shared runs.} Both parts need the incident wave at the box, measured without the box: run one empty-tank case for every wave you run, in \texttt{Projects/EmptyTank} (see ``The week''). Name the copies after the wave, for example \texttt{H006\_T1993}, so both parts can use them. The wave $H=0.06$\,m, $T=1.993$\,s is H006 in part A and T199 in part B: part A runs it once for both.
 
 \textbf{One axis for both parts.} Part A covers $H/L=0.010$--0.033 and part B $H/L=0.012$--0.040. Agree on day one on one plot of RAO (divided by the measured wave) against $H/L$ that holds the results of both parts. If steepness alone controlled the response, the two sets of points would fall on one curve. Whether they do, and why not, is the answer to the group question.
 ''',
@@ -401,28 +430,31 @@ Part & You change & You find out \\ \midrule
     body = r'''\dtubanner{Student projects}{Overview}{Six group projects on the moored floating box in waves \quad$|$\quad read this first}
 
 \section*{What this is}
-After Days 1--3 you work in groups on one project. Every project starts from the \textbf{Day 3 moored box}: the same 0.2\,m box, the same tank, the same four mooring lines, solved with \texttt{waveIsoFoam}. Each project changes one thing about this case (the waves, the box, the mooring or the numerical settings) and asks what that does to the motion of the box and to the forces in the mooring lines.
+During the course week you work in groups on one project, one step each day next to the course topic of the day. Every project starts from the \textbf{Day 3 moored box}: the same 0.2\,m box, the same tank, the same four mooring lines, solved with \texttt{waveIsoFoam}. Each project changes one thing about this case (the waves, the box, the mooring or the numerical settings) and asks what that does to the motion of the box and to the forces in the mooring lines.
 
 There are \textbf{six group projects}. Each one has a \textbf{group question} and one to four \textbf{parts}. A part is a small study of 12--16 hours for one or two people. On Friday each group answers its group question in one presentation.
 
 \section*{What we give you}
 \begin{itemize}[nosep,leftmargin=*]
-\item \textbf{One PDF per group} in its folder, for example \texttt{P01\_WavesSeverity/P01\_WavesSeverity.pdf}. Page 1 has the group question and how to work together; then one chapter per part with the problem, the theory you need, the cases to run, a work plan, the questions to answer and the known pitfalls.
+\item \textbf{One PDF per group} in its folder, for example \texttt{P01\_WavesSeverity/P01\_WavesSeverity.pdf}. Page 1 has the group question and how to work together; then one chapter per part with the problem, the theory you need, a day-by-day plan, the cases to run, the questions to answer and the known pitfalls.
 \item \textbf{One ready, tested case per part}, in \texttt{<part>/setup/}. It runs as it is. You never start from an empty folder.
 \item \textbf{Scripts} that make the changes for you where several files must change together (for example \texttt{setBox.py} for the draft of the box), and \texttt{Tools/compareRuns.py}, which prints and plots the motions, tensions and wave gauges of several runs side by side.
 \item \textbf{Reference results} of every setup in its chapter (``Check your setup run''), so you know that your first run is right before you change anything.
 \end{itemize}
 
-\section*{What you do}
-\begin{enumerate}[nosep,leftmargin=*]
-\item \textbf{Read your group PDF} together and split the parts between you.
-\item \textbf{Predict first.} Each chapter starts with a few hand calculations (``Before you run''). Write the answers down: you compare them with your results on Friday.
-\item \textbf{Run the setup} and check it against the reference results in your chapter.
-\item \textbf{Run your cases.} Copy \texttt{setup} once per run, change \emph{one} thing, run. The chapter lists the cases; some parts also ask you to choose runs of your own.
-\item \textbf{Compare} the runs with \texttt{compareRuns.py}, and look at them in ParaView.
-\item \textbf{Explain} what changed and why, with the theory of the chapter.
-\item \textbf{Present} on Friday as a group.
-\end{enumerate}
+\section*{What you do: the week}
+Read your group PDF together on Day 1 and split the parts between you. Then each day you take the step of your project that matches the course topic of that day; the ``Day by day'' table of your chapter says exactly what.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.2\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+Day 1: Waves & The waves of all your cases, without the box: the empty tank (\texttt{Projects/EmptyTank}, 3 minutes a run), \texttt{Tools/waveStats.py --spectrum}, ParaView. \\
+Day 2: Floating body & The body of every case defined and checked: hand calculations, mesh, the setup run against the reference results. \\
+Day 3: Mooring & The mooring checked or designed; tensions and line shapes in ParaView (\texttt{mooringToParaview.py}). \\
+Day 4: Run all cases & Copy \texttt{setup} once per run, change one thing, run; compare with \texttt{compareRuns.py}. Long runs start the evening before. \\
+Friday morning & Slides and animations. Explain what changed and why, and compare with your predictions. \\
+Friday afternoon & The group presentation. \\
+\bottomrule\end{tabularx}}
+
+\textbf{Predict first.} Each chapter has a few hand calculations (``Before you run''). Write the answers down on the day they belong to: you compare them with your results on Friday.
 
 \section*{Good habits}
 \begin{itemize}[nosep,leftmargin=*]

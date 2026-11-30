@@ -10,7 +10,7 @@ helvet; on the DTU HPC the TeX Live 2021 install is used automatically.
 
 | File | Content |
 |------|---------|
-| `content.py` | Text of the 13 parts: title, question, theory, setup changes, cases, work plan, questions, pitfalls, references |
+| `content.py` | Text of the 13 parts: title, question, theory, setup changes, day-by-day plan (`week`), cases, questions, pitfalls, references |
 | `build.py` | LaTeX template of a part, the tank sketch, and `GROUPS`: which parts make up each group project |
 | `results.json` | Numbers of the "Check your setup run" table of each part |
 | `fig/` | `ts<NN>.pdf` (time series) and `snap<NN>.pdf` (snapshot) of each setup run |

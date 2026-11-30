@@ -19,6 +19,14 @@ It reads, whichever the case has:
   waves2Foam waveGauges      postProcessing/surfaceElevation/<t>/surfaceElevation.dat
   HOS-NWT                    Results/probes.dat with the x positions in prob.inp
 Times and positions are those of each case (no mapping). Needs numpy.
+
+With --spectrum it also plots the amplitude spectrum of the gauges nearest
+--gauges X ... (default: first, nearest x = 0, last), all cases overlaid. A regular
+wave shows a peak of height about its amplitude H/2 at 1/T and smaller peaks at
+2/T, 3/T (the bound harmonics; their height tells how nonlinear the wave is):
+
+    python3 Tools/waveStats.py H006_T1993 H012_T1993 --start 13 --spectrum spectra.png --gauges -1 0
+(needs matplotlib for the plot).
 """
 import argparse
 import glob
@@ -114,14 +122,36 @@ def stats(t, e):
     return len(H), np.mean(H), np.mean(C), np.mean(Tr), np.mean(np.diff(tc)), e[imax], t[imax]
 
 
+def spectrum(t, e, t0, t1):
+    """One-sided amplitude spectrum of eta in [t0, t1] (Hann window, resampled to a uniform step).
+
+    A regular wave of amplitude a gives a peak of height about a at its frequency, its
+    second harmonic a peak at twice the frequency, and so on."""
+    m = (t >= t0) & (t <= t1)
+    if m.sum() < 16:
+        return None, None
+    n = max(256, int(m.sum()))
+    tu = np.linspace(t0, min(t1, t[m][-1]), n)
+    eu = np.interp(tu, t, e)
+    eu = eu - eu.mean()
+    w = np.hanning(n)
+    nfft = 8 * n        # zero padding: a smooth curve and the right peak height (not a finer resolution)
+    amp = 2 * np.abs(np.fft.rfft(eu * w, nfft)) / w.sum()
+    return np.fft.rfftfreq(nfft, tu[1] - tu[0]), amp
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cases", nargs="+", help="case folders (CFD or HOS-NWT)")
     ap.add_argument("--start", type=float, help="start of the time window [s]")
     ap.add_argument("--end", type=float, help="end of the time window [s]")
+    ap.add_argument("--spectrum", metavar="FILE", help="also plot the amplitude spectra into FILE (png)")
+    ap.add_argument("--gauges", type=float, nargs="+", metavar="X",
+                    help="spectrum: the gauges nearest these x [m] (default: first, nearest x = 0, last)")
+    ap.add_argument("--fmax", type=float, default=3.0, help="spectrum: highest frequency shown [Hz] (3)")
     a = ap.parse_args()
 
-    found = False
+    found, spec = False, []
     for case in a.cases:
         sets = read_interface_height(case) + read_waves2foam(case) + read_hos(case)
         if not sets:
@@ -140,8 +170,37 @@ def main():
                     break
                 n, H, c, tr, T, emax, tmax = stats(t[m], eta[m, j])
                 print("%9.3f %6d %9.4f %9.4f %9.4f %8.3f %10.4f %8.2f" % (x[j], n, H, c, tr, T, emax, tmax))
+            if a.spectrum:
+                want = a.gauges or [x[0], 0.0, x[-1]]
+                for xg in want:
+                    j = int(np.argmin(np.abs(x - xg)))
+                    f, amp = spectrum(t, eta[:, j], t0, t1)
+                    if f is not None:
+                        spec.append((xg, "%s, x = %g m" % (os.path.relpath(case), x[j]), f, amp))
     if not found:
         sys.exit(1)
+    if a.spectrum and spec:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        panels = sorted({s[0] for s in spec})
+        fig, axs = plt.subplots(len(panels), 1, figsize=(8, 2.4 * len(panels)), squeeze=False)
+        for ax, xg in zip(axs[:, 0], panels):
+            for _, label, f, amp in (s for s in spec if s[0] == xg):
+                k = f <= a.fmax
+                ax.semilogy(f[k], np.maximum(amp[k], 1e-6), label=label)
+                p = int(np.argmax(amp[k]))
+                print("spectrum %-40s peak %.3f Hz (T = %.3f s), amplitude %.4f m"
+                      % (label, f[p], 1 / f[p] if f[p] > 0 else np.inf, amp[p]))
+            ax.set_ylim(1e-5, None)
+            ax.set_ylabel("amplitude [m]")
+            ax.set_title("gauge nearest x = %g m" % xg, fontsize=9)
+            ax.grid(True, which="both", alpha=0.3)
+            ax.legend(fontsize=7)
+        axs[-1, 0].set_xlabel("frequency [Hz]")
+        fig.tight_layout()
+        fig.savefig(a.spectrum, dpi=120)
+        print("wrote", a.spectrum)
 
 
 if __name__ == "__main__":

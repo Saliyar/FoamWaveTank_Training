@@ -1,19 +1,20 @@
 # Student projects - moored floating box in waves
 
-Six group projects, to be done after Days 1-3. Each group project combines one to
+Six group projects, done during the course week: Day 1 the waves (empty tank), Day 2 the floating
+body, Day 3 the mooring, Day 4 all runs, Friday morning the presentation, Friday afternoon
+the talk; each chapter has a day-by-day table. Each group project combines one to
 four parts. Every part is a study of 12-16 hours that starts from the Day 3 moored
 box, solved with `waveIsoFoam` of FoamWaveTank (`sixDoFRigidBodyMotion` + MoorDyn v2,
 `moorDynR2` restraint). Each group folder has one problem description
 (`<group>.pdf`: the group question on page 1, then one chapter per part), and each
 part folder has one ready, tested case (`setup/`). **Read the PDF first.**
-For all projects on three pages, in simple words (what we give, what students do,
+For all projects on four pages, in simple words (what we give, what students do,
 what each part changes), see [Projects_Overview.pdf](Projects_Overview.pdf).
 
 | Group | Part | Topic | You vary | How |
 |-------|------|-------|----------|-----|
 | [P01 Waves Severity](P01_WavesSeverity/P01_WavesSeverity.pdf) | A_WaveHeight | Wave height | H | `constant/waveProperties` |
 | | B_WavePeriod | Wave period | T at H = 0.06 m | `constant/waveProperties` |
-| | EmptyTank | Incident wave without the box, shared by A and B (about 1 min) | H, T | `constant/waveProperties` |
 | [P02 Floating Properties](P02_FloatingProperties/P02_FloatingProperties.pdf) | A_MassDraft | Mass and draft | draft, mass | `python3 setBox.py --draft ..` |
 | | B_Inertia | Inertia | Iyy | `constant/dynamicMeshDict` |
 | [P03 Floating Shape and Damping](P03_FloatingShapeDamping/P03_FloatingShapeDamping.pdf) | A_BodyShape | Body shape, same mass (2D) | box, cylinder; wave period | `SHAPE=box ./Allrun` |
@@ -25,6 +26,8 @@ what each part changes), see [Projects_Overview.pdf](Projects_Overview.pdf).
 | | B_CourantNumber | Courant number | maxCo, maxAlphaCo | `system/controlDict` |
 | | C_MeshRefinement | Mesh refinement | cell size | `MESH=fine ./Allrun` |
 | | D_RelaxationZone_HOS | Relaxation zone, HOS wave | zone length and shape | `constant/waveProperties.input` |
+
+| [EmptyTank](EmptyTank/setup) | (all groups) | Day 1: the wave of each case without the box, about 3 min on 2 cores | H, T | `constant/waveProperties`; then `Tools/waveStats.py --spectrum` |
 
 Split the parts between the members of a group. Each group gives one presentation
 on Friday (10-20 minutes, about 5-6 slides per part, no written report) that ends

@@ -27,7 +27,7 @@ inlet
 
     nPaddle         1;
 
-    waveHeight      0.08;    // wave height [m]
+    waveHeight      0.1195;    // wave height [m]
 
     waveAngle       0.0;
 

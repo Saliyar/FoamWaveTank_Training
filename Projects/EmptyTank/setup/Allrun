@@ -1,8 +1,9 @@
 #!/bin/sh
 #------------------------------------------------------------------------------
-# P01 - Empty tank: the Day 3 tank, wave and mesh without the box.
-#   Gives the incident wave at the box position (gauge at x = 0) to
-#   normalise the RAOs of parts A and B. Static mesh, no body, no mooring.
+# Empty tank, shared by all projects: the Day 3 tank, wave and mesh without the box.
+#   Day 1 of every project: the wave of each of your cases, measured without the box
+#   (gauge at the box position x = 0.005 m). Static mesh, no body, no mooring.
+#   Default wave: the Day 3 wave, H = 0.1195 m, T = 1.993 s (constant/waveProperties).
 #
 #   ./Allclean; ./Allrun
 #   NP=4 ./Allrun       number of cores (default 2, at most 4; NP=1 is serial)

@@ -89,7 +89,9 @@ Post-processing scripts shared by all days live in `Tools/`.
 - `Tools/waveStats.py` prints the mean wave height, crest, trough and period at every
   wave gauge of one or more cases (OpenFOAM `interfaceHeight`, waves2Foam gauges or
   HOS-NWT probes), e.g. to check that Day 1 to Day 4 have the same incident wave:
-  `python3 Tools/waveStats.py <case1> <case2> --start 10`
+  `python3 Tools/waveStats.py <case1> <case2> --start 10`. With
+  `--spectrum spectra.png --gauges -1 0` it also plots the amplitude spectrum (wave
+  and harmonics) at the chosen gauges, all cases overlaid.
 - `Tools/plotGauges.py` plots the wave gauges of a waves2Foam case against the wave its inlet
   generates (read from `constant/waveProperties`), one panel per gauge: Stokes I/II theory for
   regular waves (prints H/H_theory and the phase lag), the linear input wave (sum of the N
