@@ -4,6 +4,9 @@ B = {}
 
 B[1] = dict(
 title=r'Influence of wave height',
+short=(r'Only the wave height $H$: one number in \texttt{constant/waveProperties}.',
+ r'Makes the wave at the inlet and absorbs it at the outlet. The empty tank (\texttt{../EmptyTank}) gives the wave that really reaches the box.',
+ r'How motions and mooring tension grow with $H$, and from which $H$ a linear RAO is no longer right.'),
 question=r'How do motions, mooring tension and loads of the moored box grow with wave height, and where does the linear picture ($\propto H$) stop working?',
 why=r'Offshore design often starts from response amplitude operators (RAOs), which assume that the response is proportional to the wave amplitude. Mooring lines, overtopping and steep waves all break this assumption. Here you find out how early this happens for a real moored body.',
 days=r'Day 1 (regular waves, Stokes theory, gauges), Day 3 (moored box with waveIsoFoam, sixDoFRigidBodyMotion and MoorDyn).',
@@ -46,6 +49,9 @@ refs=['wu','faltinsen','li'])
 
 B[2] = dict(
 title=r'Influence of wave period',
+short=(r'Only the wave period $T$: one number in \texttt{constant/waveProperties} ($H$ stays 0.06\,m).',
+ r'Makes the wave at the inlet and absorbs it at the outlet. The empty tank (\texttt{../EmptyTank}) gives the wave that really reaches the box.',
+ r'The RAOs from short to long waves, and the natural periods of the box.'),
 question=r'How does the response of the moored box change from short to long waves, and which natural periods show up in the RAOs?',
 why=r'A floater follows long waves, ignores very short waves and resonates in between. The designer moves the natural periods away from the wave energy. To do that, one must first find them.',
 days=r'Day 1 (dispersion), Day 2 (free box), Day 3 (mooring stiffness).',
@@ -86,6 +92,9 @@ refs=['faltinsen','newman','wu'])
 
 B[3] = dict(
 title=r'Influence of the relaxation zone in a HOS-driven case',
+short=(r'The length and the shape of the two relaxation zones, in \texttt{constant/waveProperties.input}.',
+ r'Runs HOS-NWT first to make the wave, and feeds it into the CFD tank through the zones.',
+ r'How long the zones must be so that the box result no longer depends on them.'),
 question=r'How long, and how sharp, must a relaxation zone be so that the body response no longer depends on it, when the incident wave comes from a nonlinear potential-flow tank (HOS-NWT)?',
 why=r'A CFD domain is a small window in a much larger wave tank. The zones feed the wave in and remove what the body scatters. Too short zones reflect; too long zones waste cells and bring the forced wave close to the body.',
 days=r'Day 1 (HOS-NWT and Grid2Grid, relaxation zones), Day 3 (moored box, \texttt{HOS\_FloatStepper/mooredBox}).',
@@ -111,20 +120,24 @@ refs=['ducrozet','jacobsen','li'])
 
 B[4] = dict(
 title=r'Influence of mass and draft',
+short=(r'Only the draft: \texttt{python3 setBox.py --draft 0.05}.',
+ r'The script computes the new mass (the box weighs as much as the water it pushes away: $1000\times0.2\times0.2\times$ draft) and writes it, the centre of gravity, the inertia, the mesh and the mooring file. The box height stays 0.1316\,m, so a deeper box has less freeboard.',
+ r'How a lighter or a heavier box moves and loads the mooring.'),
 question=r'How do mass and the draft that comes with it change the motions, loads and mooring tensions of the box?',
 why=r'Ballast is the easiest design change of a floater. It changes displacement, inertia, stability, natural periods, wave excitation and freeboard, all at the same time.',
 days=r'Day 2 (floating body, added mass), Day 3 (moored box).',
 theory=r'''At equilibrium $m=\rho A_{wp}d$ ($d$ is the draft). The waterplane stiffness $C_{33}=\rho gA_{wp}$ does not depend on $d$, but the mass does:
 \[ T_3=2\pi\sqrt{\frac{\rho A_{wp}d+A_{33}}{\rho g A_{wp}}},\qquad GM=\frac{d}{2}+\frac{B^2}{12d}-KG,\qquad T_5=2\pi\sqrt{\frac{I_{55}+A_{55}}{\rho gVGM}} . \]
-The excitation changes too, because the dynamic pressure on the keel falls as $\cosh k(h-d)/\cosh kh$ and the wetted sides grow with $d$. In \texttt{setBox.py} the centre of gravity stays 0.066\,m above the keel and the inertia scales with the mass.''',
+The excitation changes too, because the dynamic pressure on the keel falls as $\cosh k(h-d)/\cosh kh$ and the wetted sides grow with $d$. In \texttt{setBox.py} the centre of gravity stays 0.066\,m above the keel and the inertia scales with the mass. The box height stays 0.1316\,m, so the freeboard is $0.1316\,\mathrm{m}-d$: a deeper box has less freeboard and may take water on deck.''',
 before=[r'Compute $m$, $V$, $GM$, $C_{55}$, $T_3$ and $T_5$ for each draft.',r'Which draft has the smallest $GM$?',r'What freeboard is left at each draft, compared with the crest (0.073\,m)?'],
-change=[(r'setBox.py', r'Writes the files below consistently. Do not edit only one of them.'),(r'system/boxGeometry', r'Keel and deck level of the mesh.'),(r'constant/massProperties', r'Mass, centre of gravity, inertia.'),(r'Mooring/lines\_v2\_bodyC.txt', r'Body position and mass in MoorDyn.')],
+change=[(r'setBox.py', r'The only thing you run. \texttt{--draft} sets the draft; \texttt{--iyy} keeps an inertia of your choice. It writes the three files below together: do not edit them by hand.'),(r'system/boxGeometry', r'Keel and deck level of the mesh (written by the script).'),(r'constant/massProperties', r'Mass, centre of gravity, inertia (written by the script).'),(r'Mooring/lines\_v2\_bodyC.txt', r'Body position and mass in MoorDyn (written by the script).')],
 cmd=r'''cp -r setup d050
 cd d050
 python3 setBox.py --draft 0.05          # add --iyy 0.0167 to keep the inertia
 NP=8 ./Allrun''',
 matrix=(['Case','draft [m]','mass [kg]','GM [m]','freeboard [m]'],
  [['d050','0.050','2.00','0.026','0.082'],['d065','0.065','2.60','0.018','0.067'],['setup','0.0786','3.15','0.016','0.053'],['d090','0.090','3.61','0.016','0.042'],['d105','0.105','4.21','0.018','0.027'],['d050 fixed I','0.050','2.00','0.026','0.082']]),
+matrix_note=r'''\textbf{d050 fixed I} has the draft and mass of d050 but the inertia of the setup box (\texttt{python3 setBox.py --draft 0.05 --iyy 0.0167}). Comparing it with d050 separates the effect of the mass from the effect of the inertia. Change one thing at a time. The listed cases are the minimum. Add a case where the result changes fastest.''',
 steps=[(3,r'Hydrostatics and natural periods for all drafts.'),(1,r'Run the setup. Check that the mean $F_z$ over the last periods equals weight plus mooring pull.'),(4,r'Run the matrix.'),(3,r'Motions, loads and tensions against draft. Check the mean heave offset.'),(2,r'Separate the effects of mass, inertia and $GM$ with the fixed-inertia case.'),(1,r'Presentation (5--6 slides).')],
 deliver=[r'Hydrostatic table.',r'Surge, heave and pitch amplitude against $m$.',r'Force per displaced weight and peak tension against $m$.',r'Pictures at the highest pitch for the lightest and heaviest box.',r'\textbf{Animations}, played in the presentation: the lightest and the heaviest box side by side, same window and colour scale, with the mooring lines. Show whether water comes on deck.'],
 questions=[r'Why does heave react weakly to mass in this long wave?',r'Which changes pitch more: $GM$ or inertia?',r'Does the heavy box take water on deck? What does that do to its motion?'],
@@ -133,6 +146,9 @@ refs=['newman','faltinsen','wu'])
 
 B[5] = dict(
 title=r'Influence of the inertia values',
+short=(r'Only the pitch inertia $I_{yy}$: the middle of the three numbers of \texttt{momentOfInertia} in \texttt{constant/dynamicMeshDict}.',
+ r'Everything else stays as in the setup: same mass, draft, mesh and mooring.',
+ r'How the spread of the mass inside the box changes pitch and mooring tension.'),
 question=r'How much do the moment of inertia and the distribution of mass matter for a moored box of fixed mass and draft?',
 why=r'Inertia is often the least certain number of a model test. A wrong value shifts the pitch resonance, changes the fairlead motion and so the tension, with no visible error at rest.',
 days=r'Day 2 (rigid-body solvers), Day 3 (moored box).',
@@ -140,13 +156,16 @@ theory=r'''Only pitch is free in rotation in this 2D case, so only $I_{yy}$ is u
 \[ (I_{55}+A_{55})\ddot\theta+B_{55}\dot\theta+C_{55}\theta=M_{wave}+M_{moor},\qquad T_5=2\pi\sqrt{\frac{I_{55}+A_{55}}{C_{55}}} . \]
 With $C_{55}=0.48$\,Nm/rad, $T_5$ can be moved from near $T/2\approx1$\,s (second harmonic of the wave) to near $T\approx2$\,s. All mass at the corners gives the physical upper limit, $I_{yy}\approx0.045$\,kgm$^2$.''',
 before=[r'Compute $T_5$ for every case with $A_{55}=0$ and with $A_{55}=0.004$\,kgm$^2$.',r'Predict for which case the first, and for which the second pitch harmonic is largest.',r'Compute the radius of gyration of each case. Is it physical?'],
-change=[(r'constant/dynamicMeshDict', r'\texttt{momentOfInertia (Ixx Iyy Izz)}: the middle value.'),(r'constant/dynamicMeshDict', r'Extension: \texttt{centreOfMass}. Then also change Z0 of the body and the body-frame fairlead heights in the MoorDyn file.')],
+change=[(r'constant/dynamicMeshDict', r'\texttt{momentOfInertia (Ixx Iyy Izz)}: the inertia about $x$, $y$ and $z$. Change only the middle number, $I_{yy}$ (pitch).')],
 cmd=r'''cp -r setup I050
 cd I050
 sed -i 's/(0.015 0.0167 0.021)/(0.015 0.00835 0.021)/' constant/dynamicMeshDict
 NP=8 ./Allrun''',
 matrix=(['Case',r'$I_{yy}$ [kgm$^2$]','ratio','radius [m]',''],
- [['I050','0.00835','0.5','0.052',''],['I075','0.0125','0.75','0.063',''],['setup','0.0167','1.0','0.073',''],['I150','0.0250','1.5','0.089',''],['I200','0.0334','2.0','0.103',''],['Ixx check','0.0167 (double Ixx)','1.0','','must not change']]),
+ [['I050','0.00835','0.5','0.052',''],['I075','0.0125','0.75','0.063',''],['setup','0.0167','1.0','0.073',''],['I150','0.0250','1.5','0.089',''],['I200','0.0334','2.0','0.103',''],['Ixx check','0.0167','1.0','','']]),
+matrix_note=r'''\textbf{Ixx check:} keep $I_{yy}$ and double the \emph{first} number, $I_{xx}$. Nothing should change, because the box cannot roll in this 2D case: the run checks that you change the right number. Change one thing at a time. The listed cases are the minimum. Add a case where the result changes fastest.
+
+\textbf{Extension:} move the centre of gravity (\texttt{centreOfMass} in \texttt{constant/dynamicMeshDict}). Then also change Z0 of the body and the body-frame fairlead heights in the MoorDyn file.''',
 steps=[(2,r'Uniform-box inertia, limits and natural periods.'),(1,r'Run the setup and confirm which constraints act on the body.'),(5,r'Run the matrix, including the $I_{xx}$ check.'),(3,r'First and second pitch harmonic, phase and fairlead motion.'),(2,r'Fit a one-degree-of-freedom model to the results.'),(1,r'Presentation (5--6 slides).')],
 deliver=[r'Pitch harmonics against $I_{yy}$ and against $T_5/T$.',r'Surge and heave against $I_{yy}$ (coupling).',r'Tension of lines 1 and 3 against $I_{yy}$.',r'Estimated uncertainty of pitch for a 10\,\% error in inertia.',r'\textbf{Animations}, played in the presentation: the smallest and the largest $I_{yy}$ side by side, same window, with the mooring lines, so that the change of pitch and of fairlead motion can be seen.'],
 questions=[r'Why can a larger inertia give a larger pitch?',r'Which motions are coupled to pitch, and through what?',r'Does a change of $I_{xx}$ change anything? Why?'],
@@ -155,6 +174,9 @@ refs=['newman','faltinsen','wu'])
 
 B[6] = dict(
 title=r'Taut and catenary mooring',
+short=(r'The mooring system: \texttt{MOORING=taut ./Allrun} uses \texttt{Mooring/moorings.taut}. For your own lines, copy a file and change length, stiffness (EA) or mass per metre.',
+ r'MoorDyn computes the lines; the box and the wave stay as on Day 3.',
+ r'Offsets and line tensions of a slack catenary against a taut mooring.'),
 question=r'What changes in motion and line load when the slack chain catenary is replaced by pre-tensioned taut tethers?',
 why=r'A catenary restores by lifting weight from the seabed, a taut line by stretching. Taut systems save seabed area, limit offsets and add vertical load, but they can go slack and snap.',
 days=r'Day 3 (MoorDyn input, line output, moored box).',
@@ -180,6 +202,9 @@ refs=['hall','wu','faltinsen'])
 
 B[7] = dict(
 title=r'Focused wave slamming',
+short=(r'The height and the focus point of the wave group: \texttt{Tools/makeFocusedWaveHOS.py} in \texttt{HOS/}.',
+ r'HOS-NWT computes the wave group, the CFD tank takes it through relaxation zones, and the load on each face of the box is written.',
+ r'The peak load and the impulse of a near-extreme wave event.'),
 question=r'What loads does a focused, near-extreme wave group put on the moored box, and how do amplitude and focus point control the impact?',
 why=r'Design loads often come from one wave event in a three-hour storm. A focused group reproduces such an event in seconds. Impacts are short and local, and they test mesh, time step and post-processing.',
 days=r'Day 1 (focused waves, HOS-NWT), Day 2 (box in a focused wave), Day 3 (mooring).',
@@ -204,6 +229,9 @@ refs=['tromans','ducrozet','faltinsen'])
 
 B[8] = dict(
 title=r'Green water loading and its influence',
+short=(r'The freeboard (\texttt{python3 setBox.py --height ...}) and the wave ($H$, $T$).',
+ r'The script keeps draft, mass and inertia; the deck force and the wetted part of the deck are written.',
+ r'When water comes on deck, how large the deck load is, and what it does to the motion.'),
 question=r'When does water come onto the deck, how large is the load, and how does it feed back on the motions and the mooring?',
 why=r'Green water damages equipment and can change the motion of a small floater, because the water on deck is extra mass high above the centre of gravity. It depends on relative motion and not on wave height alone.',
 days=r'Day 1 (waves), Day 2 (floating box), Day 3 (mooring).',
@@ -226,6 +254,9 @@ refs=['greco','faltinsen','roenby'])
 
 B[9] = dict(
 title=r'Influence of the turbulence model',
+short=(r'The turbulence model: \texttt{TURB=laminar ./Allrun} (or kOmegaSST, kEpsilon), and the turbulence level in \texttt{0.orig}.',
+ r'Allrun picks the model file; nothing else changes.',
+ r'Whether a turbulence model makes the result better, or only damps waves and motion.'),
 question=r'Does a RANS model improve the simulation of the moored box, or does it mainly add false damping to waves and motions?',
 why=r'Standard two-equation models are unstable under waves and create eddy viscosity in nearly potential flow. Separation at the box corners, on the other hand, is real. A CFD user must know which effect is being bought.',
 days=r'Day 1 (wave damping), Day 3 (moored box).',
@@ -247,6 +278,9 @@ refs=['larsen','devolder','li'])
 
 B[10] = dict(
 title=r'Influence of body shape at the same mass',
+short=(r'The body: \texttt{SHAPE=box ./Allrun} (or cylinder, box3D, sphere).',
+ r'Mesh, mass and fairleads of each body are ready. All bodies have the same mass.',
+ r'How the shape alone changes motions, forces and tensions.'),
 question=r'How do a box, a horizontal cylinder and a sphere of the same mass respond to the same wave with the same mooring?',
 why=r'Equal mass does not mean equal dynamics. Shape sets waterplane, added mass, radiation damping, excitation and the pitch moment from pressure.',
 days=r'Day 2 (floating body and meshes), Day 3 (mooring).',
@@ -274,6 +308,9 @@ refs=['newman','faltinsen','roenby'])
 
 B[11] = dict(
 title=r'Influence of the Courant number',
+short=(r'The Courant number: \texttt{maxCo} and \texttt{maxAlphaCo} in \texttt{system/controlDict}.',
+ r'The time step adapts itself to keep the Courant number below your limit.',
+ r'How small the time step must be, and what it costs in run time.'),
 question=r'How small must the time step be for waves, body motion and mooring tension, and what does that cost?',
 why=r'The time step is the most common compromise in CFD. With first-order time integration, an interface method and a loosely coupled body, a stable run can still be a wrong run.',
 days=r'Day 1 (Courant number and wave damping), Day 2 (body coupling).',
@@ -299,6 +336,9 @@ refs=['roenby','larsen19','celik'])
 
 B[12] = dict(
 title=r'Influence of mesh refinement',
+short=(r'The mesh: \texttt{MESH=fine ./Allrun} (or coarse, medium). Each level halves the cell size.',
+ r'Builds the mesh from \texttt{system/meshSize.<name>}; nothing else changes.',
+ r'The numerical uncertainty of every result.'),
 question=r'Is the moored-box solution mesh independent, and what is the numerical uncertainty of each result?',
 why=r'A comparison with experiment means little without the discretisation error. A grid study is the first thing a reviewer asks for, and it is rarely monotonic for moving bodies in waves.',
 days=r'Day 1 (cells per wave), Day 3 (moored box).',
@@ -321,6 +361,9 @@ refs=['celik','wu','larsen19'])
 
 B[13] = dict(
 title=r'Influence of a heave plate',
+short=(r'The plate: \texttt{BODY=box ./Allrun} for no plate; a new size or gap with \texttt{makeBodyMesh.py}.',
+ r'The script writes the mesh and the new mass, centre of gravity and inertia. The plate weighs as much as the water it pushes away, so the draft does not change.',
+ r'How a heave plate changes heave, pitch and mooring tension.'),
 question=r'How does a heave plate under the box change its heave and pitch, the loads and the mooring tension?',
 why=r'Heave plates are used on spars and floating wind turbines. They add mass and viscous damping at little displacement, and move the heave period out of the wave range. This project transfers the idea of a cylinder with a heave plate to the course box, with a blockMesh that you can change.',
 days=r'Day 2 (added mass, blockMesh with a body), Day 3 (moored box).',

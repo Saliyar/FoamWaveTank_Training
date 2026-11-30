@@ -159,6 +159,14 @@ def tex(name):
 \begin{tcolorbox}[colback=foam,colframe=dtu,title=The problem]
 %(question)s
 \end{tcolorbox}
+\begin{tcolorbox}[colback=white,colframe=dtu!45,boxrule=0.5pt,left=2mm,right=2mm,top=1mm,bottom=1mm]
+\textbf{In short}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.2\linewidth}X@{}}
+You change & %(s_change)s \\[2pt]
+The setup does & %(s_setup)s \\[2pt]
+You get & %(s_get)s \\
+\end{tabularx}
+\end{tcolorbox}
 \textbf{Why it matters.} %(why)s
 
 \textbf{What you use from the course.} %(days)s
@@ -220,6 +228,7 @@ A presentation of 5--6 slides on Friday, 10--20 minutes. There is no written rep
 ''' % dict(n=n, name=tt(name), title=b['title'], question=b['question'], why=b['why'], days=b['days'],
            band=band(n), sketch=sketch(n), forcing=(r'The wave comes from HOS-NWT through Grid2Grid and is imposed in waves2Foam relaxation zones at both ends.' if n in (3, 7) else r'The regular wave is generated at the inlet boundary and absorbed at the outlet (OpenFOAM \texttt{waveModels}).'), theory=b['theory'], before=items(b['before'], 'enumerate'), hos=hos,
            change=change, cmd=b['cmd'], matrix=mat, plan=plan, total=total, reference=reference(n),
+           s_change=b['short'][0], s_setup=b['short'][1], s_get=b['short'][2],
            matrix_note=b.get('matrix_note', r'Change one thing at a time. The listed cases are the minimum. Add a case where the result changes fastest.'),
            extension=b.get('extension', r'plus 1--2 hours for an extension of your choice'),
            deliver=items(b['deliver']), questions=items(b['questions'], 'enumerate'),

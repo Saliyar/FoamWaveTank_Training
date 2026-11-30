@@ -26,6 +26,7 @@
 % ---------------------------------------------------------------- every page
 \pagestyle{empty}
 \AddToShipoutPictureBG{%
+  \normalfont% header and footer must not take the font of the text at the page break (e.g. a code listing)
   \begin{tikzpicture}[remember picture, overlay]
     \ifnum\value{page}>1
       \fill[dtublue] (current page.north west) rectangle ([yshift=-1mm]current page.north east);
