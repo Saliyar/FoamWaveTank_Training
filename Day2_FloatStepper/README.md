@@ -29,7 +29,7 @@ with two body-motion solvers, and with the wave from HOS-NWT:
 | `FloatStepper/01_freeBoxRegularWaves` | 7160 | 15 s | 15 min |
 | `FloatStepper/02_freeBoxFocusedWave` | 9400 | 12 s | 15 min |
 
-Times are from one core of a DTU HPC node. All four use a graded `blockMesh` (the box is cut
+Times are on one core. All four use a graded `blockMesh` (the box is cut
 out with `subsetMesh`; in `FloatStepper/` at x = 2.3 m and then moved to x = 2 m) and waves2Foam
 wave gauges at 50 Hz (`postProcessing/surfaceElevation`). Case 02 has the tank extended upstream
 to x = -2 m for the inlet relaxation zone.
@@ -38,8 +38,8 @@ to x = -2 m for the inlet relaxation zone.
   boundary condition of `box` in `0.orig/pointDisplacement`. The box motion is in `log.waveIsoFoam`.
 - `FloatStepper/`: added mass updated every 4th step (`MaddUpdateFreq 4`).
 
-`waveIsoFoam` here needs a build with moving-mesh support. `Allrun` defaults to the development
-build on the DTU cluster; elsewhere use `SOLVER=/path/to/waveIsoFoam ./Allrun`
+`waveIsoFoam` here needs a build with moving-mesh support. `Allrun` uses the `waveIsoFoam`
+on the `PATH` (built by `./Allwmake` of FoamWaveTank); for another build use `SOLVER=/path/to/waveIsoFoam ./Allrun`
 (or `FWT_PLAIN=/path/to/build`, with `bin/` and `lib/`).
 
 ## HOS-NWT + FloatStepper (`HandsonExercise/HOS_FloatStepper`)
@@ -53,7 +53,7 @@ with the Day 1 HOS waves in both relaxation zones and in the initial field.
 | `02_freeBoxFocusedWave` | `FloatingBoxFocusedWave`, focus at the box at t = 10 s | 15 s | 12 s | 17 min |
 
 `./Allrun` runs HOS-NWT first (3-4 min, skipped if `HOS/Results` is complete). It needs LAPACK
-and FFTW at run time (on the DTU cluster: `module load lapack/3.11.0 fftw/3.3.10`);
+and FFTW at run time (installed with HOS-NWT, see the main README);
 `HOSNWT=/path/to/HOS-NWT ./Allrun` to use another build. `./Allclean` also deletes the HOS result.
 
 The coupling is the one of Day 1 `potentialFlowDrivenWaves`, with two differences for a floating body:

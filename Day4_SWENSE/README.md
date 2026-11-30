@@ -114,7 +114,7 @@ method, not yet a validated result; use plain waveIsoFoam for the moored box num
 zoom on the box: the moving mesh, the box, the water, and in SWENSE the incident wave
 (red) next to the total wave (black).
 
-Run times (serial, one core of a DTU HPC node): plain 6 / 7 / 8 min, SWENSE 10 / 12 / 16 min
+Run times (serial, one core): plain 6 / 7 / 8 min, SWENSE 10 / 12 / 16 min
 (`fs40` / `fs80` / `fs160`). The focused wave case (HOS-NWT + SWENSE, `medium`) takes 10 min;
 the group focuses at the box at about 10 s (crest about 0.07 m) and the box pitches up to 10 deg.
 
@@ -156,7 +156,7 @@ Results in `Results/waveOnly_table.txt`, `Results/waveOnly_SWENSE_vs_plain.png`,
 
 The focused wave has the Day 2 parameters (crest 0.06 m, Tp 1.2 s, gamma 3.3, focus at
 the box at 10 s) with components up to 1.4 Hz. `Allrun` runs HOS-NWT first: it needs
-LAPACK and FFTW at run time (on the DTU cluster `module load lapack/3.11.0 fftw/3.3.10`),
+LAPACK and FFTW at run time (installed with HOS-NWT, see the main README),
 or set `HOSNWT=/path/to/HOS-NWT`.
 
 Wave gauges: `postProcessing/surfaceElevation`, 50 Hz. In the SWENSE cases `sets` in

@@ -297,7 +297,7 @@ cmd=r'''cp -r setup box
 cd box
 NP=8 SHAPE=box ./Allrun
 # in another copy of setup, 3D:
-NP=32 SHAPE=sphere ./Allrun       # or sbatch --ntasks=32''',
+NP=32 SHAPE=sphere ./Allrun''',
 matrix=(['Case','body','dimension','cells','cores'],
  [['setup','cylinder','2D','4200','8'],['box','box','2D','3800','8'],['box3D','box','3D, 1 m wide','32000','32'],['sphere','sphere','3D, 1 m wide','33000','32'],['cylFine','cylinder, dx 0.0125','2D','about 16000','16']]),
 steps=[(2,r'Hydrostatics of the bodies. Read the mesh script.'),(2,r'Build and inspect all meshes with checkMesh and ParaView.'),(4,r'Run the 2D pair first, then the 3D pair.'),(3,r'Compare cylinder with box, sphere with box3D, box with box3D.'),(2,r'Explain the differences with added mass, damping and moment.'),(1,r'Presentation (5--6 slides).')],
@@ -349,14 +349,13 @@ before=[r'Compute cells per $L$, per $H$ and per draft for each mesh.',r'Estimat
 change=[(r'system/meshSize.*', r'Cell numbers. \texttt{MESH=name} selects the file. You can add a level such as \texttt{meshSize.mediumFine}.')],
 cmd=r'''cp -r setup fine
 cd fine
-sbatch --ntasks=24 --export=ALL,MESH=fine runSlurm.sh
-# or:   NP=24 MESH=fine ./Allrun''',
+NP=24 MESH=fine ./Allrun''',
 matrix=(['Case','dx [m]','cells','cells per $H$','cores'],
  [['coarse','0.050','1088','about 3','4'],['setup (medium)','0.025','3760','about 5','8'],['fine','0.0125','15040','about 9','24'],['own level','0.018','about 7500','about 6','16'],['fine, fixed dt','0.0125','15040','about 9','24']]),
-steps=[(1,r'Mesh table by hand, checkMesh of all levels.'),(2,r'Run coarse and medium.'),(5,r'Start fine early (batch job). Run the extra level.'),(3,r'Amplitudes, means, order and GCI for each quantity.'),(2,r'Separate space from time error. Draw your conclusion.'),(1,r'Presentation (5--6 slides).')],
+steps=[(1,r'Mesh table by hand, checkMesh of all levels.'),(2,r'Run coarse and medium.'),(5,r'Start fine early: it runs for hours. Run the extra level.'),(3,r'Amplitudes, means, order and GCI for each quantity.'),(2,r'Separate space from time error. Draw your conclusion.'),(1,r'Presentation (5--6 slides).')],
 deliver=[r'Time series of the three meshes on one axis.',r'Convergence plot against cell size.',r'Table of $p$ and GCI, with non-monotonic cases marked.',r'Free-surface pictures at the box for each mesh.',r'\textbf{Animations}, played in the presentation: coarse, medium and fine side by side at the box, with the cell edges visible, same window and colour scale.'],
 questions=[r'Which quantities are converged at medium mesh, and which are not?',r'Why is second-harmonic pitch harder than surge?',r'Is the difference to the experiment (Wu et al., 2019) larger than the numerical uncertainty?'],
-pitfalls=[r'The fine run takes about 2.5 hours on 24 cores: submit it on the first day.',r'The meshes refine in all regions by about, but not exactly, 2 (integer cell numbers).',r'A negative or very large $p$ means no convergence, not a good scheme.',r'Finer meshes can show higher air velocities and lose the benefit in $\Delta t$.'],
+pitfalls=[r'The fine run takes about 2.5 hours on 24 cores: start it on the first day.',r'The meshes refine in all regions by about, but not exactly, 2 (integer cell numbers).',r'A negative or very large $p$ means no convergence, not a good scheme.',r'Finer meshes can show higher air velocities and lose the benefit in $\Delta t$.'],
 refs=['celik','wu','larsen19'])
 
 B[13] = dict(

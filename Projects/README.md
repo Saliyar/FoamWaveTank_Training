@@ -42,9 +42,6 @@ NP=8 ./Allrun               # default 4 cores; NP=1 is serial
 ./Allclean                  # back to the clean case
 ```
 
-On the DTU cluster use `sbatch runSlurm.sh` in the case folder. Options are passed
-on with `sbatch --export=ALL,MESH=coarse runSlurm.sh`.
-
 The setups use `waveIsoFoam` from `./Allwmake` of FoamWaveTank (set `SOLVER` for
 another build). P05 part A and P06 part D also need HOS-NWT (`HOSNWT=/path/to/HOS-NWT`):
 the wave is computed in `HOS/` and imposed in waves2Foam relaxation zones. All

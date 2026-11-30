@@ -16,6 +16,5 @@ for 40,000 cells, more for these meshes), so run them in parallel:
     NPROCS=16 ./Allrun        # decomposePar + mpirun floatStepper -parallel
 
 `system/decomposeParDict` is set for 16 subdomains; `NPROCS` overrides it.
-On the DTU cluster `OMPI_MCA_pml` is set with literal quotes by the module and
-Open MPI rejects it: use `export OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader` first
-(single node).
+If Open MPI rejects the transport settings of your machine, use
+`export OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader` first.

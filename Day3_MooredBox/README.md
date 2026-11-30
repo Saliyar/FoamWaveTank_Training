@@ -19,7 +19,7 @@ Output: 10 wave gauges at x = -2 .. 2 (waves2Foam probes in
 `postProcessing/sixDoFState` and `postProcessing/box_forces` (`waveIsoFoam`) or
 `postProcessing/floaterMotion` (`FloatStepper`).
 
-`endTime` is 23 s (the full experiment window). Serial run times on a DTU HPC core:
+`endTime` is 23 s (the full experiment window). Serial run times on one core:
 
 | Mesh | Cells | Command | `waveIsoFoam` | `FloatStepper` |
 |------|------:|---------|---------:|---------:|
@@ -28,8 +28,8 @@ Output: 10 wave gauges at x = -2 .. 2 (waves2Foam probes in
 
 The coarse mesh is for a quick look: its pitch amplitude is about 60 % of the medium-mesh one.
 
-`waveIsoFoam` here needs a build with moving-mesh support. `Allrun` defaults to the development
-build on the DTU cluster; elsewhere use `SOLVER=/path/to/waveIsoFoam ./Allrun`
+`waveIsoFoam` here needs a build with moving-mesh support. `Allrun` uses the `waveIsoFoam`
+on the `PATH` (built by `./Allwmake` of FoamWaveTank); for another build use `SOLVER=/path/to/waveIsoFoam ./Allrun`
 (or `FWT_PLAIN=/path/to/build`, with `bin/` and `lib/`).
 
 ## HOS-NWT + FloatStepper (`HandsonExercise/HOS_FloatStepper`)
@@ -43,7 +43,7 @@ and the HOS wave in 1 m relaxation zones at both ends and in the initial field.
 | `mooredBoxFocusedWave` | as Day 4 `mooredBoxFocusedWave/HOS`, focus at the box at t = 10 s | 15 s | 15 s | 12 min | 7 min |
 
 `./Allrun` runs HOS-NWT first (3-4 min, skipped if `HOS/Results` is complete). It needs LAPACK
-and FFTW at run time (on the DTU cluster: `module load lapack/3.11.0 fftw/3.3.10`);
+and FFTW at run time (installed with HOS-NWT, see the main README);
 `HOSNWT=/path/to/HOS-NWT ./Allrun` to use another build. `./Allclean` also deletes the HOS result.
 
 The coupling is the one of Day 1 `potentialFlowDrivenWaves`, with two differences for a floating body:

@@ -193,7 +193,7 @@ Source OpenFOAM-v2506 as on Days 1--4, then start from the project folder\\ \tex
 \begin{lstlisting}
 %(cmd)s
 \end{lstlisting}
-On the cluster use \texttt{sbatch runSlurm.sh} inside the case. Results go to \texttt{postProcessing/} and \texttt{Mooring/}, and fields for ParaView every 0.5\,s. Compare runs from the project folder with
+Results go to \texttt{postProcessing/} and \texttt{Mooring/}, and fields for ParaView every 0.5\,s. Compare runs from the project folder with
 \begin{lstlisting}
 python3 ../Tools/compareRuns.py setup <case1> <case2> --plot compare.png
 \end{lstlisting}
@@ -445,7 +445,7 @@ NP=8 ./Allrun               # 8 cores
 cd ..
 python3 ../../Tools/compareRuns.py setup H006 --plot compare.png
 \end{lstlisting}
-A run of 23\,s takes about 35--75 minutes on 8 cores. On the DTU cluster use \texttt{sbatch runSlurm.sh} inside the case folder. A few runs are longer (the fine mesh of P06, the 3D bodies of P03): the chapter says so, and you should start them on the first day. P05 part A and P06 part D also need HOS-NWT, as on Day 1.
+A run of 23\,s takes about 35--75 minutes on 8 cores. A few runs are longer (the fine mesh of P06, the 3D bodies of P03): the chapter says so, and you should start them on the first day. P05 part A and P06 part D also need HOS-NWT, as on Day 1.
 ''' % dict(groups=groups)
     doc = pre + r'\begin{document}' + '\n' + body + r'\end{document}' + '\n'
     doc = re.sub(r'\\texttt\{[^{}]*\}', lambda m: m.group(0).replace('--', '-{}-'), doc)
