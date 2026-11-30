@@ -18,7 +18,6 @@
 /**/HandsonExercise/**/Mooring/*.log
 /**/HandsonExercise/**/mdv2_body*
 *.foam
-slurm*.out
 run_start.txt
 run_end.txt
 core.*

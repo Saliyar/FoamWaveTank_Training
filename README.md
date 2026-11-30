@@ -112,7 +112,7 @@ Post-processing scripts shared by all days live in `Tools/`.
 - Day 1 `waveIsoFoam/` and `ExtraExercisesToPlay/waveFoam/` run in serial in 7 to 16 minutes (regular 7-8,
   irregular 15, focused 8-9 min on one core).
 - Day 1 empty-tank cases `WavesForDay2Day3/04` and `05` take about 1 minute each, `06` about 10 minutes.
-- Day 2 runs in serial in 10 to 15 minutes per case (`BestSetup` takes hours on many cores).
+- Day 2 runs in serial in 10 to 15 minutes per case.
 - Day 3 runs in serial in 12 (`waveIsoFoam`) and 20 minutes (`FloatStepper`), or 6 and 8
   minutes with `MESH=coarse`.
 - Day 2 and Day 3 `HOS_FloatStepper` run in serial in 12 to 26 minutes including HOS-NWT.

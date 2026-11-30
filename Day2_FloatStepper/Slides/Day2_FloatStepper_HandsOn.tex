@@ -255,7 +255,7 @@
     \end{itemize}
     \column{0.48\textwidth}\small
     \begin{itemize}
-      \item \key{MaddUpdateFreq 4} (course): $\mathbf{A}$ every 4th step. \texttt{BestSetup}: every step
+      \item \key{MaddUpdateFreq 4} (course): $\mathbf{A}$ every 4th step. original tutorial: every step
       \item Not necessarily faster than sixDoF, but stable without tuning
       \item Solvers: \texttt{floatStepper} (OpenFOAM waves), \texttt{floatStepperWaveIsoFoam} (waves2Foam)
     \end{itemize}
@@ -706,7 +706,6 @@ outletCoeffs { waveType externalSource; Tsoft 0;
       \item The HOS case is inside the CFD case: \file{HOS/}
     \end{itemize}
 \begin{lstlisting}[style=sh]
-module load lapack/3.11.0 fftw/3.3.10  # DTU
 ./Allrun        # HOS-NWT (3-4 min), then CFD
 python3 ../../../../Tools/compareHOS_CFD.py
 \end{lstlisting}
@@ -718,7 +717,7 @@ python3 ../../../../Tools/compareHOS_CFD.py
 \begin{frame}{How accurate is the course set-up?}
   \begin{columns}[T]
     \column{0.5\textwidth}\small
-    \textbf{Regular waves}, $t$ = 7.2--10 s, amplitude as a share of \texttt{FloatStepper/BestSetup}
+    \textbf{Regular waves}, $t$ = 7.2--10 s, amplitude as a share of the original FloatStepper tutorial
     (145\,600 cells, $\mathbf{A}$ every step):
 
     \vspace{2mm}
@@ -748,7 +747,7 @@ python3 ../../../../Tools/compareHOS_CFD.py
       \item Without the box the CFD wave is within 0.4\,\% (RMS/$H$) of HOS at $x=-1$ m, but loses
             about 10\,\% of its height on the way to the box
     \end{itemize}
-    \alert{Use \texttt{BestSetup} for accuracy, the course set-up to learn the method.}
+    \alert{The course set-up is for learning the method, not for accurate numbers.}
   \end{columns}
 \end{frame}
 
@@ -779,7 +778,6 @@ python3 ../../../../Tools/compareHOS_CFD.py
       \item Compare the gauge at $x$ = 1 m with Day 1 case \texttt{04}: incident wave
       \item Focused wave: move \key{focusTime} so that the crest hits the box earlier
       \item HOS case: change \key{referenceTime}. When does the start become impulsive?
-      \item Run \texttt{BestSetup} in parallel (\texttt{NPROCS=16}) and compare pitch
     \end{itemize}
   \end{columns}
 \end{frame}}

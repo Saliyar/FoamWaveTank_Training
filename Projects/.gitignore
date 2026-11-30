@@ -27,6 +27,5 @@
 /13_*/*/constant/massProperties
 /13_*/*/Mooring/lines_v2_bodyC.txt
 *.foam
-slurm*.out
 /*/*/VTKGrid2Grid/
 /*/*/VTK*Grid2Gridsurf2volMesh.vtk

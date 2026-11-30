@@ -31,7 +31,7 @@ solvers
             distStretch     ( 1 0 0 0 1 0 0 0 5 );
             linDirs         ( 1 0 1 );
             rotDirs         ( 0 1 0 );
-            MaddUpdateFreq  4;      // added mass every 4th step (BestSetup: every step)
+            MaddUpdateFreq  4;      // added mass every 4th step (original tutorial: every step)
             addedMassModel  pisoAddedMass;
             restraints
             {

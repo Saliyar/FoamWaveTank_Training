@@ -14,7 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Course mesh for a serial run: 1/20 of the cells of the FloatStepper tutorial (Day 2 BestSetup).
+// Course mesh for a serial run: 1/20 of the cells of the FloatStepper tutorial (the original FloatStepper tutorial).
 // dx = 0.025 m for x = 0 .. 5 m (inlet, box, gauges), 0.05 m for x = 5 .. 8 m (outlet);
 // dz = 0.02 m for z = 0.2 .. 0.6 m (free surface, box), 0.05 m below and above.
 // Day 1 cases 04 / 05 and the Day 2 cases use this same mesh, so that they have the same wave.

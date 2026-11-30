@@ -7,9 +7,6 @@ with two body-motion solvers, and with the wave from HOS-NWT:
 - `FloatStepper/`: the FloatStepper algorithm (Roenby et al. 2024, Royal Society
   Open Science, https://doi.org/10.1098/rsos.231453), `floaterMeshMotionSolver`
   with its added-mass model.
-  `FloatStepper/BestSetup/` has the two tutorial cases unchanged (full mesh, added mass
-  every step) for anyone who wants the full-accuracy set-up; they need hours or
-  several cores (see its README).
 - `waveIsoFoam/`: `waveIsoFoam` with the OpenFOAM `sixDoFRigidBodyMotion`
   solver (Newmark). The mesh motion, the box boundary conditions
   and the output differ; the box is cut out directly at x = 2 m.
@@ -80,7 +77,8 @@ because the phase of the wave differs.
 
 ## How accurate is the course set-up?
 
-Regular waves, t = 7.2 - 10 s, amplitude as a share of `FloatStepper/BestSetup`:
+Regular waves, t = 7.2 - 10 s, amplitude as a share of the original FloatStepper tutorial
+(full mesh, 145 600 cells, added mass every step; not part of the course):
 
 | | Surge | Heave | Pitch |
 |---|---:|---:|---:|
@@ -89,8 +87,8 @@ Regular waves, t = 7.2 - 10 s, amplitude as a share of `FloatStepper/BestSetup`:
 
 Heave is good. Pitch is far below the measurement: 43 % of it with `waveIsoFoam`, 32 % with
 `FloatStepper`, and 47 % even with the best set-up. The coarse mesh also damps the focused wave
-(crest about 13 % lower at the box than on a 2x finer mesh, see Day 1 case 05). Use `BestSetup`
-for accuracy; use the course set-up to learn the method.
+(crest about 13 % lower at the box than on a 2x finer mesh, see Day 1 case 05). The course set-up
+is for learning the method, not for accurate numbers.
 
 After case 01: `python3 compareExpNum.py` compares surge, heave and pitch
 with the experiment (`Ren2015data/`).

@@ -24,7 +24,7 @@ startTime       0.0;
 
 stopAt          endTime;
 
-endTime         12;     // [s] course run (focus at 10 s); FloatStepper/BestSetup has 15 s
+endTime         12;     // [s] course run (focus at 10 s); the original tutorial has 15 s
 
 deltaT          0.001;
 

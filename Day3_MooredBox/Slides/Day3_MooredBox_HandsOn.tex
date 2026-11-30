@@ -652,7 +652,6 @@ outletCoeffs          // x = 1.5 .. 2.5
       \item Wave: Day 1 \texttt{MooredBoxRegularWaves}, or a focused wave on the box at $t$ = 10 s
     \end{itemize}
 \begin{lstlisting}[style=sh]
-module load lapack/3.11.0 fftw/3.3.10  # DTU
 ./Allrun                # HOS, then CFD
 MESH=coarse ./Allrun
 python3 ../../../../Tools/compareHOS_CFD.py
