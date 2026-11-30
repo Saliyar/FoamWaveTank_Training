@@ -5,7 +5,7 @@
 #   sixDoFRigidBodyMotion + MoorDyn v2 (moorDynR2 restraint).
 #
 #   ./Allclean; ./Allrun
-#   NP=8 ./Allrun       number of cores (default 4; NP=1 is serial)
+#   NP=4 ./Allrun       number of cores (default 2, at most 4; NP=1 is serial)
 #   MESH=coarse ./Allrun   coarse | medium (default) | fine
 #   TURB=laminar ./Allrun  kOmegaSST (default) | kEpsilon | laminar
 #
@@ -47,7 +47,8 @@ if ls log.* >/dev/null 2>&1; then
     exit 1
 fi
 
-NP=${NP:-4}
+NP=${NP:-2}
+[ "$NP" -ge 1 ] && [ "$NP" -le 4 ] || { echo "NP must be 1 to 4 (2D cases: 2 cores by default, at most 4)"; exit 1; }
 SOLVER=${SOLVER:-waveIsoFoam}
 [ -x "$SOLVER" ] || command -v "$SOLVER" >/dev/null || { echo "Solver not found: $SOLVER (build FoamWaveTank first)"; exit 1; }
 

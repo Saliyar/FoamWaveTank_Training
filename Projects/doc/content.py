@@ -20,21 +20,21 @@ before=[r'Compute $L$, $kh$, $Ur$ and the crest height for each height of the ma
  r'At which $H$ does the crest exceed the 0.053\,m freeboard of a box that does not move?',
  r'Choose your own criterion for the end of the linear range, for example a 10\,\% change of the RAO from its value at $H=0.06$\,m, or $\hat x_2/\hat x_1>0.1$. Write down why you chose it: you use it on the results later.'],
 change=[(r'constant/waveProperties', r'\texttt{inlet \{ waveHeight \}}. This is the only entry to change: the inlet boundary generates the wave (OpenFOAM \texttt{waveModels}, Stokes II with active absorption).'),
- (r'../EmptyTank/setup', r'The same tank, wave and mesh without the box (static mesh, extra gauge at the box position). One copy per wave, with the same \texttt{waveHeight} and \texttt{wavePeriod} as the box run. A run takes about 1 minute on 8 cores.'),
+ (r'../EmptyTank/setup', r'The same tank, wave and mesh without the box (static mesh, extra gauge at the box position). One copy per wave, with the same \texttt{waveHeight} and \texttt{wavePeriod} as the box run. A run takes a few minutes on 2 cores.'),
  (r'system/controlDict', r'\texttt{writeInterval 0.05} in the cases you animate (default 0.5\,s, only 4 frames per period).')],
 cmd=r'''cp -r setup H006
 cd H006
 sed -i 's/waveHeight .*/waveHeight      0.06;/' constant/waveProperties
-NP=8 ./Allrun
+NP=4 ./Allrun
 # the incident wave of the same case, in the empty tank:
 cd ../../EmptyTank && cp -r setup H006_T1993 && cd H006_T1993
 sed -i 's/waveHeight .*/waveHeight      0.06;/' constant/waveProperties
-NP=8 ./Allrun''',
+NP=4 ./Allrun''',
 matrix=(['Case',r'$H$ [m]',r'$H/L$',r'$Ur$',r'$a_2/a_1$','run'],
  [['H006','0.06','0.015','7.8','0.11','required, linear reference'],['setup','0.08','0.020','10.4','0.15','required'],['H012 (Day 3)','0.1195','0.030','15.6','0.22','required'],['H004','0.04','0.010','5.2','0.07','your choice'],['H010','0.10','0.025','13.1','0.18','your choice'],['H013','0.135','0.033','17.6','0.25','your choice']]),
 matrix_note=r'''Run the three required cases first, each with its empty-tank run. H006 is the same run as T199 of part B ($H=0.06$\,m, $T=1.993$\,s): run it once, here, and give the results to part B. Then choose \textbf{at least three runs of your own}, from the list below or from your own idea. For each one, write on a slide what you expect to learn from it before you run it. Change one thing at a time.
 \begin{itemize}[nosep,leftmargin=*]
-\item H004 on the medium and the fine mesh (\texttt{MESH=fine}): is the small-wave RAO a physical result or numerical damping? (1.5 cells over $H$ on the medium mesh.)
+\item H004 on the medium and the fine mesh (\texttt{MESH=fine}, a few hours on 4 cores: run it overnight): is the small-wave RAO a physical result or numerical damping? (1.5 cells over $H$ on the medium mesh.)
 \item H010 and H013: find where your linearity criterion is crossed, and whether line 3 comes close to slack.
 \item A height sweep at $T=1.4$\,s, close to pitch resonance (agree on it with part B): does the nonlinearity start earlier near resonance?
 \item Mean surge against $H^2$: is the drift second order? It is small (2.5\,mm at the setup) and the mooring is soft, so use \texttt{endTime 35} and check with a running mean that it has settled.
@@ -62,17 +62,17 @@ For this box $C_{33}=\rho g A_{wp}=392$\,N/m and $C_{55}=\rho g V\,GM=0.48$\,Nm/
 \textbf{Divide by the measured wave, not the input.} The wave loses height on its way to the box, and the loss depends on the period (cells per $L$ and per $H$). The RAO is therefore the response divided by $a_1$, the first-harmonic amplitude of the incident wave \emph{measured} at the box position in the empty-tank run of the same wave (\texttt{../EmptyTank}, gauge \texttt{eta x=0.005}). For the $T=1.993$\,s, $H=0.08$\,m wave it is 8\,\% below the input $H/2$; expect more at the short periods. The gauges of the box run cannot give $a_1$: they also see the waves reflected and radiated by the box, and the one at $x=+2$\,m is behind it.''',
 before=[r'Compute $L$ for every period and the ratio of box width to $L$.',r'Estimate $T_3$ and $T_5$ with your own added-mass assumption.',r'What are the limits of the heave RAO for $T\to0$ and $T\to\infty$?'],
 change=[(r'constant/waveProperties', r'\texttt{inlet \{ wavePeriod \}}. Keep \texttt{waveHeight 0.06}.'),(r'system/controlDict', r'\texttt{endTime}: at least 8 periods after the 3\,s ramp.'),
- (r'../EmptyTank/setup', r'The same tank, wave and mesh without the box (static mesh, extra gauge at the box position). One copy per wave, with the same \texttt{waveHeight} and \texttt{wavePeriod} as the box run. A run takes about 1 minute on 8 cores.'),
+ (r'../EmptyTank/setup', r'The same tank, wave and mesh without the box (static mesh, extra gauge at the box position). One copy per wave, with the same \texttt{waveHeight} and \texttt{wavePeriod} as the box run. A run takes a few minutes on 2 cores.'),
  (r'system/controlDict', r'\texttt{writeInterval 0.05} in the cases you animate (default 0.5\,s, too few frames per period).')],
 cmd=r'''cp -r setup T100
 cd T100
 sed -i 's/wavePeriod .*/wavePeriod      1.0;/' constant/waveProperties
-NP=8 ./Allrun
+NP=4 ./Allrun
 # the incident wave of the same case, in the empty tank:
 cd ../../EmptyTank && cp -r setup H006_T100 && cd H006_T100
 sed -i -e 's/waveHeight .*/waveHeight      0.06;/' \
        -e 's/wavePeriod .*/wavePeriod      1.0;/' constant/waveProperties
-NP=8 ./Allrun''',
+NP=4 ./Allrun''',
 matrix=(['Case',r'$T$ [s]',r'$L$ [m]',r'$kh$',r'$H/L$','run'],
  [['T100','1.0','1.51','2.08','0.040','required'],['setup','1.4','2.57','1.22','0.023','required'],['T240','2.4','5.01','0.63','0.012','required'],['T199 (= A: H006)','1.993','4.04','0.78','0.015','shared, run by part A'],['T120','1.2','2.05','1.53','0.029','your choice'],['T160','1.6','3.08','1.02','0.020','your choice']]),
 matrix_note=r'''Run the three required cases first, each with its empty-tank run. T199 ($H=0.06$\,m, $T=1.993$\,s) is the same run as H006 of part A: part A runs it once and gives you the results. It is the point where the curves of the two parts cross. Then choose \textbf{at least three runs of your own}, from the list below or from your own idea. For each one, write on a slide what you expect to learn from it before you run it. Change one thing at a time.
@@ -80,7 +80,7 @@ matrix_note=r'''Run the three required cases first, each with its empty-tank run
 \item T120 and T160, or other periods around the pitch peak: where exactly is the peak, and how wide is it?
 \item One period where your RAO changes fastest.
 \item A height sweep at $T=1.4$\,s ($H=0.04$ and 0.08\,m, agree on it with part A): is the pitch response at resonance still linear?
-\item T100 on the fine mesh (\texttt{MESH=fine}): how much of the short-period result is numerical damping?
+\item T100 on the fine mesh (\texttt{MESH=fine}, a few hours on 4 cores: run it overnight): how much of the short-period result is numerical damping?
 \item An idea of your own, agreed with a teacher (for example a free-decay test for the natural periods).
 \end{itemize}''',
 extension=r'the runs of your choice are part of these hours',
@@ -109,7 +109,7 @@ cd zone20
 sed -i -e 's/endX        (-1.5 0 0.5)/endX        (-0.5 0 0.5)/' \
        -e 's/startX      (1.5 0 -0.5)/startX      (0.5 0 -0.5)/' \
        constant/waveProperties.input
-NP=8 ./Allrun          # runs HOS-NWT first (about 4 min)''',
+NP=4 ./Allrun          # runs HOS-NWT first (about 4 min)''',
 matrix=(['Case','inlet [m]','outlet [m]','exponent','purpose'],
  [['zone05','0.5','0.5','3.5','too short?'],['setup','1.0','1.0','3.5','reference'],['zone15','1.5','1.5','3.5','converged?'],['zone20','2.0','2.0','3.5','up to the morphing band'],['zoneOut','1.0','2.0','3.5','asymmetric'],['exp15','1.0','1.0','1.5','smoother weight']]),
 steps=[(2,r'Run HOS alone and plot \texttt{HOS/Results/probes.dat}.'),(1,r'Run the setup. Compare the CFD gauges with the HOS probes at the same place and time.'),(5,r'Run the zone matrix. Copy \texttt{HOS/Results} between cases to save time.'),(3,r'Differences to the longest zone, gauge by gauge and motion by motion.'),(2,r'Incident and reflected wave from two gauges (Goda and Suzuki), and the recommendation.'),(1,r'Presentation (5--6 slides).')],
@@ -134,7 +134,7 @@ change=[(r'setBox.py', r'The only thing you run. \texttt{--draft} sets the draft
 cmd=r'''cp -r setup d050
 cd d050
 python3 setBox.py --draft 0.05          # add --iyy 0.0167 to keep the inertia
-NP=8 ./Allrun''',
+NP=4 ./Allrun''',
 matrix=(['Case','draft [m]','mass [kg]','GM [m]','freeboard [m]'],
  [['d050','0.050','2.00','0.026','0.082'],['d065','0.065','2.60','0.018','0.067'],['setup','0.0786','3.15','0.016','0.053'],['d090','0.090','3.61','0.016','0.042'],['d105','0.105','4.21','0.018','0.027'],['d050 fixed I','0.050','2.00','0.026','0.082']]),
 matrix_note=r'''\textbf{d050 fixed I} has the draft and mass of d050 but the inertia of the setup box (\texttt{python3 setBox.py --draft 0.05 --iyy 0.0167}). Comparing it with d050 separates the effect of the mass from the effect of the inertia. Change one thing at a time. The listed cases are the minimum. Add a case where the result changes fastest.''',
@@ -160,7 +160,7 @@ change=[(r'constant/dynamicMeshDict', r'\texttt{momentOfInertia (Ixx Iyy Izz)}: 
 cmd=r'''cp -r setup I050
 cd I050
 sed -i 's/(0.015 0.0167 0.021)/(0.015 0.00835 0.021)/' constant/dynamicMeshDict
-NP=8 ./Allrun''',
+NP=4 ./Allrun''',
 matrix=(['Case',r'$I_{yy}$ [kgm$^2$]','ratio','radius [m]',''],
  [['I050','0.00835','0.5','0.052',''],['I075','0.0125','0.75','0.063',''],['setup','0.0167','1.0','0.073',''],['I150','0.0250','1.5','0.089',''],['I200','0.0334','2.0','0.103',''],['Ixx check','0.0167','1.0','','']]),
 matrix_note=r'''\textbf{Ixx check:} keep $I_{yy}$ and double the \emph{first} number, $I_{xx}$. Nothing should change, because the box cannot roll in this 2D case: the run checks that you change the right number. Change one thing at a time. The listed cases are the minimum. Add a case where the result changes fastest.
@@ -190,7 +190,7 @@ before=[r'Compute $D$, the strain and the pretension of the taut line.',r'Comput
 change=[(r'Mooring/moorings.catenary', r'Day 3 system.'),(r'Mooring/moorings.taut', r'Taut system: columns \texttt{Mass/m}, \texttt{EA} and \texttt{UnstrLen}.'),(r'Allrun', r'\texttt{MOORING=name} selects the file \texttt{Mooring/moorings.name}. Add your own files.')],
 cmd=r'''cp -r setup taut
 cd taut
-NP=8 MOORING=taut ./Allrun
+NP=4 MOORING=taut ./Allrun
 python3 ../../../Tools/mooringToParaview.py''',
 matrix=(['Case','$L_0$ [m]','EA [N]','mass/m [kg/m]','type'],
  [['setup','1.455','29','0.0607','catenary'],['cat short','1.430','29','0.0607','tighter catenary'],['taut','1.150','10','0.015','taut'],['taut soft','1.000','5','0.015','same D, softer'],['taut high','1.050','10','0.015','higher pretension'],['taut low','1.200','10','0.015','close to slack']]),
@@ -218,7 +218,7 @@ cd A005/HOS
 python3 ../../../../Tools/makeFocusedWaveHOS.py --A 0.05 --Tp 1.6 \
         --fmin 0.35 --fmax 1.2 --xf 9 --tf 25
 ./Allclean && cd ..
-NP=8 ./Allrun''',
+NP=4 ./Allrun''',
 matrix=(['Case','$A$ [m]','$x_f$ HOS [m]','max dt [s]','purpose'],
  [['A005','0.05','9.0','0.002','mild'],['setup','0.08','9.0','0.002','reference'],['A0065','0.065','9.0','0.002','intermediate'],['early','0.08','8.5','0.002','focus before box'],['late','0.08','9.5','0.002','focus behind box'],['dt','0.08','9.0','0.001','time resolution']]),
 steps=[(2,r'Run HOS, find the true focus position, time and height.'),(1,r'Run the setup and make a ParaView animation of the event.'),(5,r'Run the matrix.'),(3,r'Peak, rise time and impulse on each face. Tension and motion maxima.'),(2,r'Repeat the worst case on the fine mesh or with the smaller time step.'),(1,r'Presentation (5--6 slides).')],
@@ -243,7 +243,7 @@ change=[(r'setBox.py', r'\texttt{--height}: freeboard = height $-$ draft, with d
 cmd=r'''cp -r setup fb053
 cd fb053
 python3 setBox.py --height 0.1316        # freeboard 0.053 m
-NP=8 ./Allrun''',
+NP=4 ./Allrun''',
 matrix=(['Case','freeboard [m]','height [m]','$H$ [m]','$T$ [s]'],
  [['setup','0.020','0.0986','0.10','1.0'],['fb030','0.030','0.1086','0.10','1.0'],['fb040','0.040','0.1186','0.10','1.0'],['fb053','0.053','0.1316','0.10','1.0'],['H006','0.020','0.0986','0.06','1.0'],['T140','0.020','0.0986','0.10','1.4']]),
 steps=[(2,r'Relative-motion estimate by hand.'),(1,r'Run the setup and find the overtopping events in ParaView.'),(5,r'Run the matrix.'),(3,r'Number, duration and load of events. Relative elevation at both edges.'),(2,r'Feedback: compare motions and tensions with and without water on deck.'),(1,r'Presentation (5--6 slides).')],
@@ -267,7 +267,7 @@ before=[r'Compute $U_m$ at the keel, $KC$ and $Re$.',r'Which $\nu_e$ would damp 
 change=[(r'constant/turbulenceProperties.*', r'\texttt{TURB=name} selects the file. Add your own models.'),(r'0.orig/k, omega, epsilon, nut', r'Initial and boundary values (turbulence level).'),(r'system/fvSchemes', r'Convection of the turbulence fields (upwind in the setup).')],
 cmd=r'''cp -r setup laminar
 cd laminar
-NP=8 TURB=laminar ./Allrun''',
+NP=4 TURB=laminar ./Allrun''',
 matrix=(['Case','model','$k_0$','$\omega_0$','purpose'],
  [['laminar','laminar','--','--','reference'],['setup','kOmegaSST',r'$10^{-5}$','10','standard'],['kEps','kEpsilon',r'$10^{-5}$','--','standard'],['SST low','kOmegaSST',r'$10^{-7}$','10','inflow level'],['SST high','kOmegaSST',r'$10^{-4}$','10','inflow level'],['SST fine','kOmegaSST',r'$10^{-5}$','10','MESH=fine']]),
 steps=[(2,r'Reading: Larsen and Fuhrman (2018). Hand estimates.'),(1,r'Run the setup and watch \texttt{nut/nu} grow in ParaView.'),(5,r'Run the matrix.'),(3,r'Wave height along the tank, motions, tensions and $\nu_t$ in time.'),(2,r'Decide where turbulence is physical in this case.'),(1,r'Presentation (5--6 slides).')],
@@ -278,32 +278,30 @@ refs=['larsen','devolder','li'])
 
 B[10] = dict(
 title=r'Influence of body shape at the same mass',
-short=(r'The body: \texttt{SHAPE=box ./Allrun} (or cylinder, box3D, sphere).',
- r'Mesh, mass and fairleads of each body are ready. All bodies have the same mass.',
- r'How the shape alone changes motions, forces and tensions.'),
-question=r'How do a box, a horizontal cylinder and a sphere of the same mass respond to the same wave with the same mooring?',
+short=(r'The body: \texttt{SHAPE=box ./Allrun} (or cylinder, the default), and the wave period. Both bodies are 2D.',
+ r'Mesh, mass and fairleads of each body are ready. Both bodies have the same mass.',
+ r'How the shape alone changes motions, forces and tensions, and whether that depends on the wave.'),
+question=r'How do a box and a horizontal cylinder (a circle in 2D) of the same mass respond to the same wave with the same mooring?',
 why=r'Equal mass does not mean equal dynamics. Shape sets waterplane, added mass, radiation damping, excitation and the pitch moment from pressure.',
 days=r'Day 2 (floating body and meshes), Day 3 (mooring).',
-theory=r'''All bodies weigh 3.148\,kg and float at their design waterline:
+theory=r'''Both bodies are 2D, 0.2\,m across the tank, weigh 3.148\,kg and float at their design waterline:
 \begin{itemize}[nosep]
 \item box $0.2\times0.2$\,m, draft 0.0786\,m: $A_{wp}=0.040$\,m$^2$;
-\item cylinder $D=0.2$\,m, 0.2\,m long, half submerged, $\rho\pi R^2l/2=3.14$\,kg: $A_{wp}=0.040$\,m$^2$;
-\item sphere $R=0.1146$\,m, half submerged, $\tfrac23\rho\pi R^3=3.15$\,kg: $A_{wp}=0.041$\,m$^2$.
+\item cylinder $D=0.2$\,m (a circle in the 2D plane), half submerged, $\rho\pi R^2l/2=3.14$\,kg: $A_{wp}=0.040$\,m$^2$.
 \end{itemize}
-So $C_{33}=\rho gA_{wp}$ is almost the same and the differences come from hydrodynamics. Pressure on a circle points at its centre and gives no moment about it. The meshes are body-fitted blockMesh grids. The O-grid is explained in \texttt{makeBodyMesh.py}.''',
-before=[r'Check the three displacements and waterplanes.',r'Compute $GM$ for each body ($KG$ follows from a centre of gravity at $z=-0.0126$\,m).',r'Look up $A_{33}$ of a semicircle and of a hemisphere, and predict the heave periods.'],
-change=[(r'Allrun', r'\texttt{SHAPE=box | cylinder | box3D | sphere}.'),(r'shapes/$<$shape$>$/', r'blockMeshDict, mass properties and fairleads of each body.'),(r'makeBodyMesh.py', r'\texttt{--radius}, \texttt{--dx}: new meshes, \texttt{--out shapes/cylinder/blockMeshDict}.')],
+So $C_{33}=\rho gA_{wp}$ is almost the same and the differences come from hydrodynamics. Pressure on a circle points at its centre and gives no moment about it. The meshes are body-fitted blockMesh grids. The O-grid around the circle is explained in \texttt{makeBodyMesh.py}.''',
+before=[r'Check the two displacements and waterplanes.',r'Compute $GM$ for each body ($KG$ follows from a centre of gravity at $z=-0.0126$\,m).',r'Look up $A_{33}$ of a half-submerged circle and of a rectangle, and predict the heave periods.'],
+change=[(r'Allrun', r'\texttt{SHAPE=box | cylinder} (both 2D).'),(r'shapes/$<$shape$>$/', r'blockMeshDict, mass properties and fairleads of each body.'),(r'constant/waveProperties', r'\texttt{wavePeriod} and \texttt{waveHeight} for the second wave.'),(r'makeBodyMesh.py', r'\texttt{--dx}: a finer mesh, \texttt{--out shapes/cylinder/blockMeshDict}.')],
 cmd=r'''cp -r setup box
 cd box
-NP=8 SHAPE=box ./Allrun
-# in another copy of setup, 3D:
-NP=32 SHAPE=sphere ./Allrun''',
-matrix=(['Case','body','dimension','cells','cores'],
- [['setup','cylinder','2D','4200','8'],['box','box','2D','3800','8'],['box3D','box','3D, 1 m wide','32000','32'],['sphere','sphere','3D, 1 m wide','33000','32'],['cylFine','cylinder, dx 0.0125','2D','about 16000','16']]),
-steps=[(2,r'Hydrostatics of the bodies. Read the mesh script.'),(2,r'Build and inspect all meshes with checkMesh and ParaView.'),(4,r'Run the 2D pair first, then the 3D pair.'),(3,r'Compare cylinder with box, sphere with box3D, box with box3D.'),(2,r'Explain the differences with added mass, damping and moment.'),(1,r'Presentation (5--6 slides).')],
-deliver=[r'Picture and mesh quality of each body.',r'Motions, forces and tensions of all bodies.',r'Wave gauges behind each body (scattering).',r'Separation of the effect of shape from that of 3D.',r'\textbf{Animations}, played in the presentation: box and cylinder (2D) side by side, and sphere against box3D with the free surface as an iso-surface of \texttt{alpha.water} = 0.5. In 3D a short \texttt{writeInterval} writes a lot: use \texttt{writeFormat binary}, or set the short interval only for the last periods (the controlDict is re-read during the run).'],
-questions=[r'Why is it wrong to compare the sphere directly with the 2D box?',r'What turns the cylinder, if pressure gives no moment about its centre?',r'Which body radiates the largest waves?'],
-pitfalls=[r'Compare 2D with 2D and 3D with 3D. The 3D side walls at $y=\pm0.5$\,m reflect.',r'The fairleads differ, because they must lie on each surface.',r'The centre of gravity is below the centre of the circle, so surge and pitch couple.',r'The 3D meshes are coarse and still expensive. Set a shorter \texttt{endTime} (12\,s) for a first look and use 32 or more cores.'],
+SHAPE=box NP=4 ./Allrun''',
+matrix=(['Case','body','wave','cells'],
+ [['setup','cylinder',r'$H=0.1195$\,m, $T=1.993$\,s (Day 3)','4200'],['box','box',r'$H=0.1195$\,m, $T=1.993$\,s (Day 3)','3800'],['cylT140','cylinder',r'$H=0.06$\,m, $T=1.4$\,s','4200'],['boxT140','box',r'$H=0.06$\,m, $T=1.4$\,s','3800'],['cylFine (optional)','cylinder, \\texttt{--dx 0.0125}',r'Day 3','about 16900']]),
+matrix_note=r'''The second wave ($T=1.4$\,s, close to the pitch resonance of the box) shows whether the difference between the shapes depends on the wave. cylFine is a mesh check of the circle: with four times the cells it runs for hours on 4 cores, so start it in the evening or leave it out. Change one thing at a time.''',
+steps=[(2,r'Hydrostatics of the bodies. Read the mesh script.'),(1,r'Build and inspect both meshes with checkMesh and ParaView.'),(5,r'Run cylinder and box in the Day 3 wave, then in the second wave.'),(3,r'Compare cylinder with box in each wave.'),(2,r'Explain the differences with added mass, damping and moment.'),(1,r'Presentation (5--6 slides).')],
+deliver=[r'Picture and mesh quality of each body.',r'Motions, forces and tensions of both bodies in both waves.',r'Wave gauges behind each body (scattering).',r'How the difference between the shapes changes with the wave period.',r'\textbf{Animations}, played in the presentation: box and cylinder side by side in the same wave, same window and colour scale, with the mooring lines.'],
+questions=[r'Which body moves more, and does the answer change with the wave period? Why?',r'What turns the cylinder, if pressure gives no moment about its centre?',r'Which body radiates the largest waves?'],
+pitfalls=[r'The fairleads differ, because they must lie on each surface.',r'The centre of gravity is below the centre of the circle, so surge and pitch couple.',r'After a change of the wave, check the measured wave height at $x=-1$\,m: compare the bodies in the same measured wave.'],
 refs=['newman','faltinsen','roenby'])
 
 B[11] = dict(
@@ -325,7 +323,7 @@ cmd=r'''cp -r setup Co025
 cd Co025
 sed -i -e 's/^maxCo .*/maxCo           0.25;/' \
        -e 's/^maxAlphaCo .*/maxAlphaCo      0.25;/' system/controlDict
-NP=8 ./Allrun''',
+NP=4 ./Allrun''',
 matrix=(['Case','maxCo','maxAlphaCo','dt','purpose'],
  [['Co100','1.0','1.0','adaptive','cheap'],['setup','0.5','0.5','adaptive','course value'],['Co025','0.25','0.25','adaptive','accurate'],['Co0125','0.125','0.125','adaptive','reference'],['split','1.0','0.25','adaptive','interface only'],['fixed','--','--','0.001 fixed','no step changes']]),
 steps=[(1,r'Estimates by hand.'),(2,r'Run the setup and plot $\Delta t$ and both Courant numbers from the log.'),(5,r'Run the matrix, from cheap to expensive.'),(3,r'Observed order and extrapolated value for each quantity.'),(2,r'Cost against error, and find what limits the step.'),(1,r'Presentation (5--6 slides).')],
@@ -349,13 +347,13 @@ before=[r'Compute cells per $L$, per $H$ and per draft for each mesh.',r'Estimat
 change=[(r'system/meshSize.*', r'Cell numbers. \texttt{MESH=name} selects the file. You can add a level such as \texttt{meshSize.mediumFine}.')],
 cmd=r'''cp -r setup fine
 cd fine
-NP=24 MESH=fine ./Allrun''',
-matrix=(['Case','dx [m]','cells','cells per $H$','cores'],
- [['coarse','0.050','1088','about 3','4'],['setup (medium)','0.025','3760','about 5','8'],['fine','0.0125','15040','about 9','24'],['own level','0.018','about 7500','about 6','16'],['fine, fixed dt','0.0125','15040','about 9','24']]),
-steps=[(1,r'Mesh table by hand, checkMesh of all levels.'),(2,r'Run coarse and medium.'),(5,r'Start fine early: it runs for hours. Run the extra level.'),(3,r'Amplitudes, means, order and GCI for each quantity.'),(2,r'Separate space from time error. Draw your conclusion.'),(1,r'Presentation (5--6 slides).')],
+NP=4 MESH=fine ./Allrun''',
+matrix=(['Case','dx [m]','cells','cells per $H$'],
+ [['coarse','0.050','1088','about 3'],['setup (medium)','0.025','3760','about 5'],['fine','0.0125','15040','about 9'],['own level','0.018','about 7500','about 6'],['fine, fixed dt','0.0125','15040','about 9']]),
+steps=[(1,r'Mesh table by hand, checkMesh of all levels.'),(2,r'Run coarse and medium.'),(5,r'Start fine on the first evening: it runs for hours. Run the extra level.'),(3,r'Amplitudes, means, order and GCI for each quantity.'),(2,r'Separate space from time error. Draw your conclusion.'),(1,r'Presentation (5--6 slides).')],
 deliver=[r'Time series of the three meshes on one axis.',r'Convergence plot against cell size.',r'Table of $p$ and GCI, with non-monotonic cases marked.',r'Free-surface pictures at the box for each mesh.',r'\textbf{Animations}, played in the presentation: coarse, medium and fine side by side at the box, with the cell edges visible, same window and colour scale.'],
 questions=[r'Which quantities are converged at medium mesh, and which are not?',r'Why is second-harmonic pitch harder than surge?',r'Is the difference to the experiment (Wu et al., 2019) larger than the numerical uncertainty?'],
-pitfalls=[r'The fine run takes about 2.5 hours on 24 cores: start it on the first day.',r'The meshes refine in all regions by about, but not exactly, 2 (integer cell numbers).',r'A negative or very large $p$ means no convergence, not a good scheme.',r'Finer meshes can show higher air velocities and lose the benefit in $\Delta t$.'],
+pitfalls=[r'The fine run takes about 2--3 hours on 4 cores: start it on the first evening and let it run overnight. The same holds for ``fine, fixed dt''.',r'The meshes refine in all regions by about, but not exactly, 2 (integer cell numbers).',r'A negative or very large $p$ means no convergence, not a good scheme.',r'Finer meshes can show higher air velocities and lose the benefit in $\Delta t$.'],
 refs=['celik','wu','larsen19'])
 
 B[13] = dict(
@@ -373,13 +371,13 @@ before=[r'Estimate $A_{33}$ and $T_3$ with and without plate.',r'Check mass, cen
 change=[(r'Allrun', r'\texttt{BODY=boxPlate | box}. Both meshes come from the same script.'),(r'makeBodyMesh.py', r'\texttt{--plateWidth}, \texttt{--plateThickness}, \texttt{--plateGap} (0 = attached).'),(r'bodies/boxPlate/massProperties', r'Mass $=3.148+\rho B_pt_pl$, centre of gravity and inertia (parallel-axis theorem). \texttt{--properties} of the script writes them and the MoorDyn body. Check one case by hand.')],
 cmd=r'''cp -r setup noPlate
 cd noPlate
-NP=8 BODY=box ./Allrun
+NP=4 BODY=box ./Allrun
 # another plate:
 cd .. && cp -r setup Bp040 && cd Bp040
 python3 makeBodyMesh.py --shape boxPlate --plateWidth 0.4 \
         --out bodies/boxPlate/blockMeshDict \
         --properties bodies/boxPlate
-NP=8 ./Allrun''',
+NP=4 ./Allrun''',
 matrix=(['Case','$B_p$ [m]','$t_p$ [m]','gap [m]','$T$ [s]'],
  [['noPlate','--','--','--','1.993'],['setup','0.30','0.02','0','1.993'],['Bp040','0.40','0.02','0','1.993'],['gap','0.30','0.02','0.05','1.993'],['short wave','0.30','0.02','0','1.2, H 0.06'],['short, none','--','--','--','1.2, H 0.06']]),
 steps=[(2,r'Added mass, periods and mass properties by hand.'),(2,r'Understand the blockMesh: draw the blocks of the plate.'),(4,r'Run the matrix.'),(3,r'Motions, forces, tensions. Vortices at the plate edge ($\omega_y$).'),(2,r'Separate the mass effect from the damping effect.'),(1,r'Presentation (5--6 slides).')],

@@ -16,7 +16,7 @@ what each part changes), see [Projects_Overview.pdf](Projects_Overview.pdf).
 | | EmptyTank | Incident wave without the box, shared by A and B (about 1 min) | H, T | `constant/waveProperties` |
 | [P02 Floating Properties](P02_FloatingProperties/P02_FloatingProperties.pdf) | A_MassDraft | Mass and draft | draft, mass | `python3 setBox.py --draft ..` |
 | | B_Inertia | Inertia | Iyy | `constant/dynamicMeshDict` |
-| [P03 Floating Shape and Damping](P03_FloatingShapeDamping/P03_FloatingShapeDamping.pdf) | A_BodyShape | Body shape, same mass | box, cylinder, sphere | `SHAPE=sphere ./Allrun` |
+| [P03 Floating Shape and Damping](P03_FloatingShapeDamping/P03_FloatingShapeDamping.pdf) | A_BodyShape | Body shape, same mass (2D) | box, cylinder; wave period | `SHAPE=box ./Allrun` |
 | | B_HeavePlate | Heave plate | plate size, gap | `makeBodyMesh.py`, `BODY=box ./Allrun` |
 | [P04 Mooring Properties](P04_MooringProperties/P04_MooringProperties.pdf) | A_TautVsCatenary | Taut and catenary mooring | mooring system, line properties | `MOORING=taut ./Allrun` |
 | [P05 Extreme Waves](P05_ExtremeWaves/P05_ExtremeWaves.pdf) | A_FocusedWaveSlamming | Focused wave slamming, HOS wave | amplitude, focus point | `Tools/makeFocusedWaveHOS.py` |
@@ -38,7 +38,7 @@ cd Projects/P01_WavesSeverity/A_WaveHeight
 cp -r setup H004            # one copy per run, next to setup; keep setup clean
 cd H004
 #   ... make the change described in the PDF
-NP=8 ./Allrun               # default 4 cores; NP=1 is serial
+NP=4 ./Allrun               # default 2 cores, at most 4; NP=1 is serial
 ./Allclean                  # back to the clean case
 ```
 
@@ -46,7 +46,9 @@ The setups use `waveIsoFoam` from `./Allwmake` of FoamWaveTank (set `SOLVER` for
 another build). P05 part A and P06 part D also need HOS-NWT (`HOSNWT=/path/to/HOS-NWT`):
 the wave is computed in `HOS/` and imposed in waves2Foam relaxation zones. All
 other parts generate the wave at the inlet with OpenFOAM `waveModels`, as on
-Day 3. A 23 s run of the default case takes about 35-75 minutes on 8 cores.
+Day 3. All cases are 2D: run them on 2 cores (default) or at most 4 (`NP=4`). On a recent PC
+a 23 s run of the default case takes about 15 minutes on 4 cores and 20 minutes on 2 cores;
+fine meshes take a few hours on 4 cores (run them overnight).
 
 ## Comparing runs
 
@@ -65,7 +67,7 @@ motions, tensions, wave gauges and forces. For the mooring lines in ParaView run
 - Parallel by default; fields written every 0.5 s; wave gauges at x = -2 ... 2 m.
 - All parts keep the Day 3 mesh-morphing band (`innerDistance 0.075`,
   `outerDistance 0.4`). It held in all test runs, also on the fine mesh, with
-  taut lines and with the curved and 3D bodies.
+  taut lines and with the cylinder.
 - P06 part A solves k, omega and epsilon with `smoothSolver`.
 - P05 part A and P06 part D use waves2Foam relaxation zones (`constant/waveProperties.input`)
   instead of the inlet and outlet boundary conditions.

@@ -13,7 +13,7 @@ The intermediate .tex, .log and .pdf files go to Projects/doc/build/ (not in git
 Part numbers <NN> are the old project numbers 1-13; GROUPS below maps them to
 the six group projects and their part folders.
 """
-import os, sys, re, json, subprocess, shutil
+import os, sys, re, json, math, subprocess, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from content import B, REFS
@@ -21,6 +21,18 @@ OUT = os.path.dirname(HERE)                      # the Projects folder
 BUILD = HERE + '/build'
 RES = json.load(open(HERE + '/results.json'))
 TEX = '/services/tools/texlive/2021/bin/x86_64-linux'   # DTU HPC; any pdflatex on the PATH works too
+
+
+# Run times quoted to the students (2D cases, 2 cores by default, at most 4): the P01 setup measured
+# on a recent PC (WSL, OpenFOAM v2506), scaled for the other parts by the ratio of their setup run
+# times in results.json (same machine and core count there). Part 10 ran on 16 instead of 8 cores,
+# so its ratio is set by hand, like the plate (13).
+T4_MIN, T2_MIN = 11, 18                  # P01 A setup to 23 s; rates measured after the ramp, Nov 2026
+RUNTIME_FACTOR = {10: 2.0}
+
+
+def up5(m):
+    return max(5, 5 * math.ceil(m / 5.))
 
 
 def tt(s):
@@ -113,7 +125,9 @@ def reference(n):
 These are the results of the \emph{unchanged setup}, window %.1f--%.1f\,s. Before you change anything, reproduce surge, heave and tension within a few per cent. The pitch harmonics are more sensitive: they also move with the number of cores and the output times, which both change the adaptive time steps.
 ''' % (r['t0'], r['t1'])
     if r.get('exec'):
-        s += 'The run took about %d minutes on %d cores to $t=%.0f$\\,s.\n' % (round(r['exec']/60.), r['np'], r['tend'])
+        f = RUNTIME_FACTOR.get(n, r['exec'] / RES['1']['exec'])
+        s += (r'On a recent PC the run to $t=%.0f$\,s takes about %d minutes on 4 cores and %d minutes on 2 cores.' '\n'
+              % (r['tend'], up5(f * T4_MIN), up5(f * T2_MIN)))
     s += r'''
 \begin{center}\small\begin{tabular}{l%s}\toprule
  & %s \\ \midrule
@@ -325,7 +339,7 @@ One group presentation on Friday, 10--20 minutes, about 5--6 slides per part. Th
 GROUP_EXTRA = {
     'P01_WavesSeverity': dict(
         work=r'''
-\textbf{Shared runs.} Both parts need the incident wave at the box, measured without the box: run one empty-tank case for every wave you run, in \texttt{P01\_WavesSeverity/EmptyTank} (copy \texttt{setup}, set the same \texttt{waveHeight} and \texttt{wavePeriod}, about 1 minute on 8 cores). Name the copies after the wave, for example \texttt{H006\_T1993}, so both parts can use them. The wave $H=0.06$\,m, $T=1.993$\,s is H006 in part A and T199 in part B: part A runs it once for both.
+\textbf{Shared runs.} Both parts need the incident wave at the box, measured without the box: run one empty-tank case for every wave you run, in \texttt{P01\_WavesSeverity/EmptyTank} (copy \texttt{setup}, set the same \texttt{waveHeight} and \texttt{wavePeriod}, a few minutes on 2 cores). Name the copies after the wave, for example \texttt{H006\_T1993}, so both parts can use them. The wave $H=0.06$\,m, $T=1.993$\,s is H006 in part A and T199 in part B: part A runs it once for both.
 
 \textbf{One axis for both parts.} Part A covers $H/L=0.010$--0.033 and part B $H/L=0.012$--0.040. Agree on day one on one plot of RAO (divided by the measured wave) against $H/L$ that holds the results of both parts. If steepness alone controlled the response, the two sets of points would fall on one curve. Whether they do, and why not, is the answer to the group question.
 ''',
@@ -441,11 +455,11 @@ cd Projects/P01_WavesSeverity/A_WaveHeight
 cp -r setup H006            # one copy per run; keep setup clean
 cd H006
 #   ... make the one change described in your chapter
-NP=8 ./Allrun               # 8 cores
+NP=4 ./Allrun               # 4 cores (default 2, at most 4)
 cd ..
 python3 ../../Tools/compareRuns.py setup H006 --plot compare.png
 \end{lstlisting}
-A run of 23\,s takes about 35--75 minutes on 8 cores. A few runs are longer (the fine mesh of P06, the 3D bodies of P03): the chapter says so, and you should start them on the first day. P05 part A and P06 part D also need HOS-NWT, as on Day 1.
+All cases are 2D: run them on 2 cores (default) or at most 4. On a recent PC a 23\,s run takes about 15 minutes on 4 cores, 20 on 2; P03 takes about twice as long. Fine meshes take a few hours: run them overnight. P05 A and P06 D also need HOS-NWT (Day 1).
 ''' % dict(groups=groups)
     doc = pre + r'\begin{document}' + '\n' + body + r'\end{document}' + '\n'
     doc = re.sub(r'\\texttt\{[^{}]*\}', lambda m: m.group(0).replace('--', '-{}-'), doc)

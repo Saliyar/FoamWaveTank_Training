@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 """
 Write system/blockMeshDict for a floating body in the Day 3 tank (5 m long, 0.5 m deep).
+All meshes are 2D (one cell across, empty front and back walls).
 
-    python3 makeBodyMesh.py --shape box                          # 2D box 0.2 x 0.1316 m
-    python3 makeBodyMesh.py --shape boxPlate --plateWidth 0.3    # 2D box with a heave plate
-    python3 makeBodyMesh.py --shape cylinder                     # 2D horizontal cylinder, axis along y
-    python3 makeBodyMesh.py --shape box3D                        # 3D box 0.2 x 0.2 x 0.1316 m
-    python3 makeBodyMesh.py --shape sphere                       # 3D sphere
+    python3 makeBodyMesh.py --shape box                          # box 0.2 x 0.1316 m
+    python3 makeBodyMesh.py --shape boxPlate --plateWidth 0.3    # box with a heave plate
+    python3 makeBodyMesh.py --shape cylinder                     # horizontal cylinder (a circle in 2D)
 
 How it works
-  1. The tank is cut by planes x = const, y = const, z = const into blocks.
+  1. The tank is cut by planes x = const and z = const into blocks.
   2. Blocks inside the body are left out: that hole is the box (or box + plate).
-  3. For cylinder and sphere the hole is a square (cube) of 0.4 m, filled with an
-     O-grid: one block from each side of the square to the curved surface.
+  3. For the cylinder the hole is a square of 0.4 m, filled with an O-grid:
+     one block from each side of the square to the circle.
   4. A block face used by one block only is a boundary face. Its position gives
      the patch (inlet, outlet, bottom, atmosphere, wall1, wall2, otherwise box).
 
@@ -23,13 +22,13 @@ import itertools
 import math
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument("--shape", default="box", choices=["box", "boxPlate", "cylinder", "box3D", "sphere"])
+ap.add_argument("--shape", default="box", choices=["box", "boxPlate", "cylinder"])
 ap.add_argument("--plateWidth", type=float, default=0.30, help="plate width in x [m]")
 ap.add_argument("--plateThickness", type=float, default=0.02, help="plate thickness [m]")
 ap.add_argument("--plateGap", type=float, default=0.0,
                 help="gap between box bottom and plate [m]: 0 = attached, else at least 0.03")
-ap.add_argument("--radius", type=float, help="default 0.1 (cylinder), 0.1146 (sphere)")
-ap.add_argument("--dx", type=float, help="cell size near the surface [m], default 0.025 (2D), 0.05 (3D)")
+ap.add_argument("--radius", type=float, default=0.1, help="cylinder radius [m], default 0.1")
+ap.add_argument("--dx", type=float, default=0.025, help="cell size near the surface [m], default 0.025")
 ap.add_argument("--out", default="system/blockMeshDict")
 ap.add_argument("--properties", metavar="DIR",
                 help="box, boxPlate: also update DIR/massProperties and DIR/lines_v2_bodyC.txt")
@@ -37,21 +36,17 @@ a = ap.parse_args()
 
 X0, X1, Z0, Z1 = -2.5, 2.5, -0.5, 0.5
 HB, DRAFT, TOP = 0.1, 0.0786, 0.053
-is3D = a.shape in ("box3D", "sphere")
-curved = a.shape in ("cylinder", "sphere")
-dx = a.dx or (0.05 if is3D else 0.025)
-dz = min(dx, 0.04) if is3D else dx
-R = a.radius or (0.1146 if a.shape == "sphere" else 0.1)
+curved = a.shape == "cylinder"
+dx = dz = a.dx
+R = a.radius
 if curved and not 0.03 <= R <= 0.17:
     ap.error("radius must be 0.03 .. 0.17 m (O-grid square is 0.4 m)")
 
-ys = [-0.1, 0.1]
+ys = [-0.1, 0.1]                                  # 2D: one cell across, 0.2 m
 if curved:
     S = 0.2
     xs, zs = [X0, -S, S, X1], [Z0, -S, S, Z1]
     solids = [(-S, S, -S, S)]
-    if is3D:
-        ys = [-0.5, -S, S, 0.5]
 else:
     solids = [(-HB, HB, -DRAFT, TOP)]
     if a.shape == "boxPlate":
@@ -66,16 +61,14 @@ else:
     if min(zl - {Z0}) > -0.18:
         zl.add(-0.2)
     zs = sorted(zl)
-    if is3D:
-        ys = [-0.5, -HB, HB, 0.5]
 levels = [xs, ys, zs]
 
 
 def ncells(axis, lo, hi):
-    if axis == 1 and not is3D:
+    if axis == 1:
         return 1
     if axis == 2 and (hi <= -0.2 or lo >= 0.2):
-        return max(1, round((hi - lo) / (2 * dx if is3D else 6 * dx)))
+        return max(1, round((hi - lo) / (6 * dx)))
     if a.shape == "box" and axis == 2 and lo == TOP:
         return max(1, math.floor((hi - lo) / dz))      # 5 rows as Day 3 (6 blew up at 15.8 s)
     return max(1, round((hi - lo) / (dz if axis == 2 else dx)))
@@ -95,8 +88,7 @@ def vid(p):
 def solid(m):
     for x0, x1, z0, z1 in solids:
         if x0 < m[0] < x1 and z0 < m[2] < z1:
-            if not is3D or ys[1] < m[1] < ys[2]:
-                return True
+            return True
     return False
 
 
@@ -113,17 +105,16 @@ for ijk in itertools.product(*[range(len(l) - 1) for l in levels]):
     blocks.append((v, [ncells(d, lo[d], hi[d]) for d in range(3)]))
 
 
-# 3. O-grid between the square (cube) and the curved surface
+# 3. O-grid between the square and the circle
 def on_surface(p):
-    radial = [0, 1, 2] if is3D else [0, 2]
-    length = math.sqrt(sum(p[d] ** 2 for d in radial))
-    return [p[d] * R / length if d in radial else p[d] for d in range(3)]
+    length = math.sqrt(p[0] ** 2 + p[2] ** 2)
+    return [p[0] * R / length, p[1], p[2] * R / length]
 
 
 if curved:
-    hole = [(-S, S), (-S, S) if is3D else (ys[0], ys[1]), (-S, S)]
+    hole = [(-S, S), (ys[0], ys[1]), (-S, S)]
     nr = max(4, round((1.2 * S - R) / dx * 1.3))
-    for axis in ([0, 1, 2] if is3D else [0, 2]):
+    for axis in (0, 2):
         for side in (0, 1):
             u, w = (axis + 1) % 3, (axis + 2) % 3     # u x w points along +axis
             if side == 0:
@@ -156,8 +147,8 @@ for fl in used.values():
                 name = pn
         patches[name].append(fl[0])
 
-edges, projected = [], []
-if a.shape == "cylinder":
+edges = []
+if curved:
     done = set()
     for f in patches["box"]:
         for p, q in zip(f, f[1:] + f[:1]):
@@ -166,22 +157,11 @@ if a.shape == "cylinder":
                 done.add(frozenset((p, q)))
                 m = on_surface([(x + y) / 2 for x, y in zip(P, Q)])
                 edges.append("arc %d %d (%.8f %g %.8f)" % (p, q, *m))
-elif a.shape == "sphere":
-    done = set()
-    for f in patches["box"]:
-        projected.append("project (%d %d %d %d) sphere" % tuple(f))
-        for p, q in zip(f, f[1:] + f[:1]):
-            if frozenset((p, q)) not in done:
-                done.add(frozenset((p, q)))
-                edges.append("project %d %d (sphere)" % (p, q))
 
 with open(a.out, "w") as o:
     o.write("// Written by makeBodyMesh.py --shape %s (run it again for another body)\n" % a.shape)
     o.write("FoamFile\n{\n    version 2.0;\n    format  ascii;\n    class   dictionary;\n"
             "    object  blockMeshDict;\n}\n\nscale 1;\n\n")
-    if a.shape == "sphere":
-        o.write("geometry\n{\n    sphere\n    {\n        type searchableSphere;\n"
-                "        centre (0 0 0);\n        radius %g;\n    }\n}\n\n" % R)
     o.write("vertices\n(\n")
     for i, p in enumerate(verts):
         o.write("    (%g %g %g)    // %d\n" % (p + (i,)))
@@ -189,11 +169,9 @@ with open(a.out, "w") as o:
     for v, n in blocks:
         o.write("    hex (%s) (%d %d %d) simpleGrading (1 1 1)\n" % (" ".join(map(str, v)), *n))
     o.write(");\n\nedges\n(\n" + "".join("    %s\n" % e for e in edges) + ");\n\n")
-    if projected:
-        o.write("faces\n(\n" + "".join("    %s\n" % e for e in projected) + ");\n\n")
     o.write("boundary\n(\n")
     for name, fs in patches.items():
-        ptype = ("patch" if is3D else "empty") if name.startswith("wall") else "patch"
+        ptype = "empty" if name.startswith("wall") else "patch"
         o.write("    %s\n    {\n        type %s;\n        faces\n        (\n" % (name, ptype))
         o.write("".join("            (%d %d %d %d)\n" % tuple(f) for f in fs))
         o.write("        );\n    }\n")
