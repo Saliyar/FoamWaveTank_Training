@@ -57,6 +57,7 @@ SHAPE=${SHAPE:-cylinder}
 [ -d shapes/$SHAPE ] || { echo "SHAPE must be box or cylinder"; exit 1; }
 cp shapes/$SHAPE/blockMeshDict system/blockMeshDict
 cp shapes/$SHAPE/massProperties constant/massProperties
+mkdir -p Mooring                      # not in git when empty: MoorDyn needs it
 cp shapes/$SHAPE/lines_v2_bodyC.txt Mooring/lines_v2_bodyC.txt
 
 # 1. Mesh

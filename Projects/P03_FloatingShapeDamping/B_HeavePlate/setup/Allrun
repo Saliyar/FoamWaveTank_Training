@@ -57,6 +57,7 @@ BODY=${BODY:-boxPlate}
 [ -d bodies/$BODY ] || { echo "No bodies/$BODY"; exit 1; }
 cp bodies/$BODY/blockMeshDict system/blockMeshDict
 cp bodies/$BODY/massProperties constant/massProperties
+mkdir -p Mooring                      # not in git when empty: MoorDyn needs it
 cp bodies/$BODY/lines_v2_bodyC.txt Mooring/lines_v2_bodyC.txt
 
 # 1. Mesh
