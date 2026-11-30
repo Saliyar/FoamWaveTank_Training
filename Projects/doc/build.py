@@ -362,9 +362,117 @@ def make(gname, gtitle, parts, line):
     return '%s: %s pages %s' % (gname, m and m.group(1), over[:4])
 
 
+def overview():
+    """Projects/Projects_Overview.pdf: all groups on a few pages, in simple words, for the students."""
+    t = tex('%02d_x' % GROUPS[0][2][0][0])
+    pre = t.split(r'\begin{document}')[0]
+    pre = pre.replace(r'\input{../dtuarticle.tex}', r'\def\dturunning{FoamWaveTank training \,$\cdot$\, Student projects \,$\cdot$\, Overview}' + '\n' + r'\input{../dtuarticle.tex}')
+    pre = re.sub(r'pdftitle=\{Project \d+\}', 'pdftitle={Student projects: overview}', pre)
+    groups = ''
+    for gname, gtitle, parts, line in GROUPS:
+        rows = '\n'.join(r'\textbf{%s} %s\newline{\footnotesize\texttt{%s/}, %d\,h} & %s & %s \\ \midrule' %
+                         (p[0], B[n]['title'], tt(p), sum(h for h, _ in B[n]['steps']), B[n]['short'][0], B[n]['short'][2])
+                         for n, p in parts)
+        rows = rows[:-len(r' \midrule')]
+        groups += r'''
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\bfseries\color{dtu} %(g)s -- %(title)s}\par\smallskip
+\textit{Group question:} %(line)s\par\smallskip
+{\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.3\linewidth}}\toprule
+Part & You change & You find out \\ \midrule
+%(rows)s
+\bottomrule\end{tabularx}}
+\end{minipage}
+''' % dict(g=gname.split('_')[0], title=gtitle, line=line, rows=rows)
+    body = r'''\dtubanner{Student projects}{Overview}{Six group projects on the moored floating box in waves \quad$|$\quad read this first}
+
+\section*{What this is}
+After Days 1--3 you work in groups on one project. Every project starts from the \textbf{Day 3 moored box}: the same 0.2\,m box, the same tank, the same four mooring lines, solved with \texttt{waveIsoFoam}. Each project changes one thing about this case (the waves, the box, the mooring or the numerical settings) and asks what that does to the motion of the box and to the forces in the mooring lines.
+
+There are \textbf{six group projects}. Each one has a \textbf{group question} and one to four \textbf{parts}. A part is a small study of 12--16 hours for one or two people. On Friday each group answers its group question in one presentation.
+
+\section*{What we give you}
+\begin{itemize}[nosep,leftmargin=*]
+\item \textbf{One PDF per group} in its folder, for example \texttt{P01\_WavesSeverity/P01\_WavesSeverity.pdf}. Page 1 has the group question and how to work together; then one chapter per part with the problem, the theory you need, the cases to run, a work plan, the questions to answer and the known pitfalls.
+\item \textbf{One ready, tested case per part}, in \texttt{<part>/setup/}. It runs as it is. You never start from an empty folder.
+\item \textbf{Scripts} that make the changes for you where several files must change together (for example \texttt{setBox.py} for the draft of the box), and \texttt{Tools/compareRuns.py}, which prints and plots the motions, tensions and wave gauges of several runs side by side.
+\item \textbf{Reference results} of every setup in its chapter (``Check your setup run''), so you know that your first run is right before you change anything.
+\end{itemize}
+
+\section*{What you do}
+\begin{enumerate}[nosep,leftmargin=*]
+\item \textbf{Read your group PDF} together and split the parts between you.
+\item \textbf{Predict first.} Each chapter starts with a few hand calculations (``Before you run''). Write the answers down: you compare them with your results on Friday.
+\item \textbf{Run the setup} and check it against the reference results in your chapter.
+\item \textbf{Run your cases.} Copy \texttt{setup} once per run, change \emph{one} thing, run. The chapter lists the cases; some parts also ask you to choose runs of your own.
+\item \textbf{Compare} the runs with \texttt{compareRuns.py}, and look at them in ParaView.
+\item \textbf{Explain} what changed and why, with the theory of the chapter.
+\item \textbf{Present} on Friday as a group.
+\end{enumerate}
+
+\section*{Good habits}
+\begin{itemize}[nosep,leftmargin=*]
+\item Change one thing at a time, and give each run folder a name that says what you changed.
+\item Never edit \texttt{setup/} itself; copy it.
+\item Leave out the first seconds of a run (the wave is ramped up) when you compute amplitudes.
+\item Watch \texttt{deltaT} in the log. If it keeps falling, something is wrong: ask a teacher.
+\item The model is good for trends, less for exact values (see ``Limits of the model'' in each chapter). Say so in the presentation.
+\item Ask early. A question on Tuesday saves a run on Thursday.
+\end{itemize}
+
+\clearpage
+\section*{The six projects}
+The table shows, for every part, what you change and what you find out. The ``In short'' box at the start of each chapter says the same, plus what the setup does for you.
+%(groups)s
+
+\section*{The Friday presentation}
+\begin{itemize}[nosep,leftmargin=*]
+\item One presentation per group, 10--20 minutes, about 5--6 slides per part. There is \textbf{no written report}.
+\item Start with the group question. For every run, show what you changed. Then the results of each part.
+\item \textbf{Animations are part of the presentation.} Each chapter lists the animations to show. Set \texttt{writeInterval 0.05} in \texttt{system/controlDict} of the cases you animate \emph{before} you run them (the default 0.5\,s gives only a few frames per wave). Keep a copy of the files on a USB stick.
+\item Compare your results with what you predicted by hand.
+\item Finish with \textbf{one slide that answers the group question}, from all parts together.
+\end{itemize}
+
+\section*{Running a case}
+\begin{lstlisting}
+source <OpenFOAM-v2506>/etc/bashrc
+cd Projects/P01_WavesSeverity/A_WaveHeight
+cp -r setup H006            # one copy per run; keep setup clean
+cd H006
+#   ... make the one change described in your chapter
+NP=8 ./Allrun               # 8 cores
+cd ..
+python3 ../../Tools/compareRuns.py setup H006 --plot compare.png
+\end{lstlisting}
+A run of 23\,s takes about 35--75 minutes on 8 cores. On the DTU cluster use \texttt{sbatch runSlurm.sh} inside the case folder. A few runs are longer (the fine mesh of P06, the 3D bodies of P03): the chapter says so, and you should start them on the first day. P05 part A and P06 part D also need HOS-NWT, as on Day 1.
+''' % dict(groups=groups)
+    doc = pre + r'\begin{document}' + '\n' + body + r'\end{document}' + '\n'
+    doc = re.sub(r'\\texttt\{[^{}]*\}', lambda m: m.group(0).replace('--', '-{}-'), doc)
+    return compile_pdf('Projects_Overview', doc, '%s/Projects_Overview.pdf' % OUT)
+
+
+def compile_pdf(job, doc, dest):
+    open('%s/%s.tex' % (BUILD, job), 'w').write(doc)
+    env = dict(os.environ, PATH=TEX + ':' + os.environ['PATH'])
+    for _ in range(3):
+        p = subprocess.run(['pdflatex', '-interaction=nonstopmode', '-halt-on-error', job + '.tex'],
+                           cwd=BUILD, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           stdin=subprocess.DEVNULL, timeout=300)
+        out = p.stdout.decode('latin-1')
+        if p.returncode:
+            return job + ' FAILED\n' + out[-1500:]
+    shutil.copyfile('%s/%s.pdf' % (BUILD, job), dest)
+    over = [l for l in out.splitlines() if l.startswith('Overfull')]
+    m = re.search(r'\((\d+) pages?', out)
+    return '%s: %s pages %s' % (job, m and m.group(1), over[:4])
+
+
 if __name__ == '__main__':
     os.makedirs(BUILD, exist_ok=True)
     want = sys.argv[1:]
     for grp in GROUPS:
         if not want or grp[0] in want or grp[0].split('_')[0] in want:
             print(make(*grp))
+    if not want or 'overview' in want:
+        print(overview())

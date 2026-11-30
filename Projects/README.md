@@ -6,6 +6,8 @@ box, solved with `waveIsoFoam` of FoamWaveTank (`sixDoFRigidBodyMotion` + MoorDy
 `moorDynR2` restraint). Each group folder has one problem description
 (`<group>.pdf`: the group question on page 1, then one chapter per part), and each
 part folder has one ready, tested case (`setup/`). **Read the PDF first.**
+For all projects on three pages, in simple words (what we give, what students do,
+what each part changes), see [Projects_Overview.pdf](Projects_Overview.pdf).
 
 | Group | Part | Topic | You vary | How |
 |-------|------|-------|----------|-----|

@@ -1,7 +1,10 @@
 # Source of the group project PDFs
 
 `python3 build.py` rebuilds `Projects/<group>/<group>.pdf` for all six groups
-(`python3 build.py P01 P05` for some). Intermediate files go to `build/`
+and `Projects/Projects_Overview.pdf` (`python3 build.py P01 P05` for some groups,
+`python3 build.py overview` for the overview only). The overview is made from the
+group questions in `build.py` and the "In short" text (`short`) of each part in
+`content.py`, so it follows any change of the briefs. Intermediate files go to `build/`
 (not in git). Needs `pdflatex` with tcolorbox, titlesec, enumitem, eso-pic and
 helvet; on the DTU HPC the TeX Live 2021 install is used automatically.
 
