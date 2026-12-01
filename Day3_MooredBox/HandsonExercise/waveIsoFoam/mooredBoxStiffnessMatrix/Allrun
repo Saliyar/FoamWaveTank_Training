@@ -1,0 +1,89 @@
+#!/bin/sh
+#------------------------------------------------------------------------------
+# Day 3 - Moored box in regular waves, plain waveIsoFoam, linear 6x6 mooring
+#   As waveIsoFoam/mooredBox (same mesh, box, wave and solver), but the MoorDyn
+#   restraint is replaced by  F = preload - C (xi - xi0),  with the 6x6 stiffness
+#   matrix C and the preload derived from the same MoorDyn input file
+#   (Mooring/lines_v2_bodyC.txt) by moorDynStiffnessMatrix.
+#   sixDoFRigidBodyMotion (Newmark) + sixDoFRigidBodyMotionRestraint mooringStiffnessMatrix
+#   StokesII incident wave, H = 0.1195 m, relaxation zones from waves2Foam
+#
+# Usage:  ./Allrun                     (serial, local machine)
+# If ../mooredBox has been run, the motions of the two are compared at the end
+# (motionComparison.png).
+#------------------------------------------------------------------------------
+cd "${0%/*}" || exit 1
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+
+# runLive runApplication|runParallel [options] <solver>
+#   Runs the solver exactly as runApplication/runParallel do (output in
+#   log.<solver>) and, in a terminal, also shows that log live. Ctrl+C stops
+#   the run. In a batch job (no terminal) it only writes the log, as before.
+runLive()
+{
+    _log=$(shift
+        _sfx=""
+        while [ $# -gt 0 ]; do
+            case "$1" in
+                -s | -suffix) _sfx=".$2"; shift 2 ;;
+                -decomposeParDict) shift 2 ;;
+                -*) shift ;;
+                *) echo "log.${1##*/}$_sfx"; break ;;
+            esac
+        done)
+    if [ ! -t 1 ] || [ -f "$_log" ]; then "$@"; return $?; fi
+    "$@" &
+    _pid=$!
+    trap 'trap "" TERM; kill 0; exit 130' INT
+    tail -n +1 -F --pid=$_pid "$_log" 2>/dev/null
+    wait $_pid
+    _status=$?
+    trap - INT
+    return $_status
+}
+
+# Solver: waveIsoFoam from FoamWaveTank. Override with SOLVER=/path/to/waveIsoFoam ./Allrun
+SOLVER=${SOLVER:-waveIsoFoam}
+
+touch case.foam
+restore0Dir
+
+# 0. Stiffness matrix C and preload from MoorDyn, by central differences around
+#    the initial body state (x y z roll pitch yaw): the centreOfMass in
+#    constant/dynamicMeshDict and the body position in the MoorDyn input
+#    -> constant/mooringStiffness, included by constant/dynamicMeshDict
+runApplication moorDynStiffnessMatrix \
+    -input Mooring/lines_v2_bodyC.txt \
+    -position '(0 0 -0.0126 0 0 0)' \
+    -delta 1e-3 -angleDelta 1e-3 \
+    -output constant/mooringStiffness || exit 1
+
+# 1. Mesh
+# Mesh size: MESH=coarse | medium (default) | fine (the whole mesh scales), e.g.  MESH=coarse ./Allrun
+#   or MESH=fs40 | fs80 | fs160: the medium mesh around the box (|x| < 0.5 m) and 40, 80 or
+#   160 cells per wave length in the free surface away from it (fs160 = medium)
+MESH=${MESH:-medium}
+[ -f system/meshSize.$MESH ] || { echo "MESH must be coarse, medium, fine, fs40, fs80 or fs160"; exit 1; }
+cp system/meshSize.$MESH system/meshSize
+
+runApplication blockMesh
+runApplication checkMesh
+
+# 2. Initial free surface (still water, z < 0)
+runApplication setFields
+
+# 3. Run (serial). Wave gauges, box forces and 6-DoF state are written by
+#    the function objects in system/controlDict -> postProcessing/
+runLive runApplication $SOLVER
+
+# 4. Motions against the MoorDyn run of ../mooredBox, if it has been run
+if [ -d ../mooredBox/postProcessing/sixDoFState ]
+then
+    python3 ../../../../Tools/plotSixDoFMotion.py ../mooredBox . \
+        --labels MoorDyn "C matrix" -o motionComparison.png \
+        > log.plotSixDoFMotion 2>&1 \
+        && echo "Motions MoorDyn vs C matrix: motionComparison.png" \
+        || echo "plotSixDoFMotion.py failed, see log.plotSixDoFMotion"
+fi
+
+#------------------------------------------------------------------------------

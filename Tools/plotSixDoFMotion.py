@@ -3,6 +3,7 @@
 Plot surge, heave and pitch of a waveIsoFoam sixDoFRigidBodyMotion case.
 
     python3 Tools/plotSixDoFMotion.py <case> [more cases] [-o motion.png]
+    python3 Tools/plotSixDoFMotion.py caseA caseB --labels MoorDyn "C matrix"
 
 Reads postProcessing/sixDoFState/*/sixDoFRigidBodyState.dat if the case has it
 (sixDoFRigidBodyState function object), otherwise the "Centre of mass" and
@@ -65,16 +66,20 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cases", nargs="+")
     ap.add_argument("-o", "--out", default="sixDoFMotion.png")
+    ap.add_argument("--labels", nargs="+", help="legend names (default: folder names)")
     a = ap.parse_args()
+    if a.labels and len(a.labels) != len(a.cases):
+        ap.error("give one label per case")
 
     fig, ax = plt.subplots(3, 1, sharex=True, figsize=(8, 7))
-    for case in a.cases:
+    for i, case in enumerate(a.cases):
         r = from_postprocessing(case)
         src = "postProcessing"
         if r is None:
             r, src = from_log(case), "log"
         t, com, pitch = r
-        name = f"{os.path.basename(os.path.abspath(case))} ({src})"
+        base = a.labels[i] if a.labels else os.path.basename(os.path.abspath(case))
+        name = f"{base} ({src})"
         ax[0].plot(t, com[:, 0] - com[0, 0], label=name)
         ax[1].plot(t, com[:, 2] - com[0, 2], label=name)
         ax[2].plot(t, pitch, label=name)

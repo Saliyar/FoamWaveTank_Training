@@ -1,0 +1,24 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Free-surface mesh study (Day 4): fs40 | fs80 | fs160.
+  The same cells around the box in all three: |x| < 0.5 m (box, mesh motion,
+  SWENSE bodyZone) has dx = 0.025 m, and z is as the medium mesh everywhere
+  (dz = 0.026 m at the free surface, 4.5 cells per wave height).
+  Only the free surface away from the box changes: 0.5 < |x| < 0.61 m: 3 cells growing by 1.19 per cell;
+  |x| > 0.61 m: dx = 0.050 m = 81 cells per wave length (L = 4.04 m).
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      meshSize;
+}
+nxCells     57;
+nxBox       8;
+nz_L1A5     2;
+nz_L2A4     5;
+nz_Box      5;
+// blockMesh multi-grading in x: (length, cells, last/first cell) per section,
+// from the box outwards (gradeR) and from the inlet wall to the box (gradeL)
+gradeR      ((0.4 16 1) (0.1071 3 1.4142) (1.8929 38 1));
+gradeL      ((1.8929 38 1) (0.1071 3 0.7071) (0.4 16 1));

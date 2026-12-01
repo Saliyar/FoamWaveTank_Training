@@ -1,0 +1,13 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1
+. ${WM_PROJECT_DIR:?}/bin/tools/CleanFunctions
+
+cleanCase0
+rm -f system/meshSize
+rm -f case.foam
+# Stiffness matrix written by moorDynStiffnessMatrix, and the comparison plot
+rm -f constant/mooringStiffness motionComparison.png
+# MoorDyn output of moorDynStiffnessMatrix (keep the input file lines_v2_bodyC.txt)
+rm -f Mooring/*.out Mooring/*.log
+
+#------------------------------------------------------------------------------

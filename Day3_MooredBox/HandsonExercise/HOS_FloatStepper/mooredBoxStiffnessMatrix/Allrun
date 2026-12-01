@@ -1,0 +1,96 @@
+#!/bin/sh
+#------------------------------------------------------------------------------
+# Day 3a - Moored box in regular waves, HOS-NWT + FloatStepper, linear 6x6 mooring
+#   As HOS_FloatStepper/mooredBox (same HOS wave, mesh, box and solver), but the
+#   MoorDyn restraint is replaced by  F = preload - C (xi - xi0),  with the 6x6
+#   stiffness matrix C and the preload derived from the same MoorDyn input file
+#   (Mooring/lines_v2_bodyC.txt) by moorDynStiffnessMatrix.
+#   Wave:    H = 0.1195 m, T = 1.993 s, depth 0.5 m
+#   HOS:     HOS/  (run first if its Results are missing, 3-4 min)
+#   Mapping: constant/waveProperties.input (referencePosition, referenceTime)
+#   Solver:  floatStepperWaveIsoFoam (FloatStepper + waves2Foam relaxation zones)
+#
+# Usage:
+#   ./Allrun               (serial, medium mesh)
+#   MESH=coarse ./Allrun   (serial, quick look)
+#   python3 ../../../../Tools/compareHOS_CFD.py   (after the run: gauges vs HOS)
+# If ../mooredBox has been run, the motions of the two are compared at the end
+# (motionComparison.png).
+#------------------------------------------------------------------------------
+cd "${0%/*}" || exit 1
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+
+# runLive runApplication|runParallel [options] <solver>
+#   Runs the solver exactly as runApplication/runParallel do (output in
+#   log.<solver>) and, in a terminal, also shows that log live. Ctrl+C stops
+#   the run. In a batch job (no terminal) it only writes the log, as before.
+runLive()
+{
+    _log=$(shift
+        _sfx=""
+        while [ $# -gt 0 ]; do
+            case "$1" in
+                -s | -suffix) _sfx=".$2"; shift 2 ;;
+                -decomposeParDict) shift 2 ;;
+                -*) shift ;;
+                *) echo "log.${1##*/}$_sfx"; break ;;
+            esac
+        done)
+    if [ ! -t 1 ] || [ -f "$_log" ]; then "$@"; return $?; fi
+    "$@" &
+    _pid=$!
+    trap 'trap "" TERM; kill 0; exit 130' INT
+    tail -n +1 -F --pid=$_pid "$_log" 2>/dev/null
+    wait $_pid
+    _status=$?
+    trap - INT
+    return $_status
+}
+
+# 0. HOS-NWT wave field (skipped if HOS/Results is complete)
+./HOS/Allrun || exit 1
+
+touch case.foam
+restore0Dir
+
+# 0b. Stiffness matrix C and preload from MoorDyn, by central differences around
+#     the initial body state (x y z roll pitch yaw): the centreOfRotation in
+#     0.orig/uniform/floaters and the body position in the MoorDyn input
+#     -> constant/mooringStiffness, included by constant/dynamicMeshDict
+runApplication moorDynStiffnessMatrix \
+    -input Mooring/lines_v2_bodyC.txt \
+    -position '(0 0 -0.0126 0 0 0)' \
+    -delta 1e-3 -angleDelta 1e-3 \
+    -output constant/mooringStiffness || exit 1
+
+# 1. Mesh (as FloatStepper/mooredBox): MESH=coarse | medium (default)
+MESH=${MESH:-medium}
+[ -f "system/meshSize.$MESH" ] || { echo "MESH must be coarse or medium"; exit 1; }
+cp "system/meshSize.$MESH" system/meshSize
+runApplication blockMesh || exit 1
+runApplication checkMesh || exit 1
+
+# 2. Wave set-up and initial field from the HOS solution
+runApplication setWaveParameters || exit 1
+runApplication relaxationZoneLayout || exit 1
+runApplication setWaveField || exit 1
+grep -q "Grid2Grid Time" log.setWaveField || {
+    echo "This setWaveField does not update Grid2Grid to the start time (externalWave->step() missing):"
+    echo "the initial wave field would be wrong. Update and recompile setWaveField."
+    exit 1
+}
+
+# 3. Run (serial)
+runLive runApplication $(getApplication) || { echo "Solver failed, see the log"; exit 1; }
+
+# 4. Motions against the MoorDyn run of ../mooredBox, if it has been run
+if [ -d ../mooredBox/postProcessing/floaterMotion ]
+then
+    python3 ../../../../Tools/plotFloatStepper.py ../mooredBox . \
+        --labels MoorDyn "C matrix" -o motionComparison.png \
+        > log.plotFloatStepper 2>&1 \
+        && echo "Motions MoorDyn vs C matrix: motionComparison.png" \
+        || echo "plotFloatStepper.py failed, see log.plotFloatStepper"
+fi
+
+#------------------------------------------------------------------------------
