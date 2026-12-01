@@ -66,7 +66,8 @@
   initialCentreOfRotation,initialOrientation,initialCentreOfMass,waveModel,nPaddle,waveHeight,
   waveAngle,rampTime,activeAbsorption,wavePeriod,alpha,sixDoFRigidBodyMotionRestraint,
   floaterMotionRestraint,couplingMode,inputFile,vtkPrefix,writeMooringVTK,vtkStartTime,outerCorrector,
-  nxCells,nxBox,nz_L1A5,nz_L2A4,nz_Box,box,moorDynR2_body}}
+  nxCells,nxBox,nz_L1A5,nz_L2A4,nz_Box,box,moorDynR2_body,mooring,referencePoint,stiffness,
+  preload,damping}}
 
 \title{Day 3: Moored floating box}
 \date{}
@@ -74,7 +75,7 @@
 \begin{document}
 
 % ======================================================================
-\dtutitleframe{PhD Winter School \,$\cdot$\, Day 3 hands-on}{Day 3: Moored floating box}{Hands-on background: mooring dynamics with MoorDyn, coupling to the body solver,\\ mesh, waves, set-up, output, mooring in ParaView and HOS waves}
+\dtutitleframe{PhD Winter School \,$\cdot$\, Day 3 hands-on}{Day 3: Moored floating box}{Hands-on background: mooring dynamics with MoorDyn, coupling to the body solver,\\ mesh, waves, set-up, output, mooring in ParaView, HOS waves and a linear 6$\times$6 mooring matrix}
 
 % ======================================================================
 \begin{frame}{The day: a box on four mooring lines}
@@ -94,6 +95,8 @@
       \item Tank $x$ = $-2.5$ \dots 2.5 m, box at $x$ = 0
       \item 10 gauges $x$ = $-2$ \dots 2 m, line tensions in \file{Mooring/}
       \item \texttt{endTime} 23 s: the full experiment window
+      \item Each folder also has \texttt{mooredBoxStiffnessMatrix}: MoorDyn replaced by a
+            linear 6$\times$6 matrix (Part 4)
     \end{itemize}
     \column{0.55\textwidth}\footnotesize
     \renewcommand{\arraystretch}{1.15}
@@ -698,6 +701,102 @@ python3 ../../../../Tools/compareHOS_CFD.py
 \end{frame}
 
 % ======================================================================
+\sectionframe{Part 4}{A linear mooring: the 6$\times$6 stiffness matrix}
+
+% ----------------------------------------------------------------------
+\begin{frame}[fragile]{\texttt{mooredBoxStiffnessMatrix}: a linear mooring}
+  \begin{columns}[T]
+    \column{0.5\textwidth}\small
+    \vspace{-2mm}
+    \[
+      \mathbf{F} = \mathbf{F}_0 - \mathbf{C}\,(\boldsymbol{\xi}-\boldsymbol{\xi}_0)
+      \;\big[-\,\mathbf{B}\,\dot{\boldsymbol{\xi}}\big]
+    \]
+    \vspace{-4mm}
+    \begin{itemize}
+      \item $\boldsymbol{\xi}$ = ($x$ $y$ $z$ roll pitch yaw),
+            $\mathbf{F}$ = ($F_x$ $F_y$ $F_z$ $M_x$ $M_y$ $M_z$)
+      \item The mooring model of potential-flow / BEM codes (WAMIT, Nemoh, Capytaine).
+            Same $\mathbf{C}$ in the CFD: differences come from the hydrodynamics
+      \item \texttt{moorDynStiffnessMatrix} moves the body in MoorDyn by $\pm$1 mm, $\pm$10$^{-3}$ rad
+            $\rightarrow$ $\mathbf{C}$, $\mathbf{F}_0$ in \file{constant/mooringStiffness}
+      \item In \texttt{waveIsoFoam/}, \texttt{FloatStepper/} and \texttt{HOS\_FloatStepper/};
+            all else as \texttt{mooredBox}
+    \end{itemize}
+\begin{lstlisting}[style=sh]
+cd FloatStepper/mooredBox; ./Allrun  # MoorDyn
+cd ../mooredBoxStiffnessMatrix; ./Allrun
+# -> motionComparison.png
+\end{lstlisting}
+    \column{0.47\textwidth}\footnotesize
+    $\mathbf{C}$ of the four lines (N/m, N, N\,m/rad):
+    \[\tiny
+      \mathbf{C} =
+      \begin{pmatrix}
+        15.2 & 0 & 0 & 0 & -0.17 & 0 \\
+        0 & 1.86 & 0 & -0.08 & 0 & 0 \\
+        0 & 0 & 6.25 & 0 & 0 & 0 \\
+        0 & -0.08 & 0 & 0.18 & 0 & 0 \\
+        -0.16 & 0 & 0 & 0 & 0.25 & 0 \\
+        0 & 0 & 0 & 0 & 0 & 0.25
+      \end{pmatrix}
+    \]
+    \vspace{-1mm}
+    $\mathbf{F}_0$ = (0 0 $-$1.67 0 0 0) N: the pull of the lines at rest
+\begin{lstlisting}[language=foamb]
+restraints
+{   mooring
+    {   floaterMotionRestraint  mooringStiffnessMatrix;
+        // sixDoF: sixDoFRigidBodyMotionRestraint
+        #include "$FOAM_CASE/constant/mooringStiffness"
+        report  false;
+    }
+}
+\end{lstlisting}
+    \scriptsize \texttt{libs}: \texttt{mooringStiffnessMatrix} (FloatStepper) or
+    \texttt{mooringStiffnessMatrixSixDoF} (waveIsoFoam)
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+\begin{frame}{MoorDyn vs.\ C matrix: the pitch differs}
+  \begin{columns}[T]
+    \column{0.6\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{stiffnessMatrixComparison.png}
+
+    \vspace{1mm}
+    \scriptsize\renewcommand{\arraystretch}{1.1}
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+      Amplitude, MoorDyn $\rightarrow$ C & Surge [m] & Heave [m] & Pitch [$^\circ$] \\
+      \midrule
+      waveIsoFoam (sixDoF) & 0.121 $\rightarrow$ 0.122 & 0.058 $\rightarrow$ 0.059 & 4.8 $\rightarrow$ 8.5 \\
+      FloatStepper & 0.118 $\rightarrow$ 0.118 & 0.058 $\rightarrow$ 0.059 & 5.0 $\rightarrow$ 8.1 \\
+      HOS + FloatStepper & 0.112 $\rightarrow$ 0.116 & 0.056 $\rightarrow$ 0.056 & 5.4 $\rightarrow$ 8.1 \\
+      \bottomrule
+    \end{tabular}
+
+    \vspace{0.5mm}
+    \tiny Medium mesh, $t$ = 13--23 s, $(\max-\min)/2$ per period (\texttt{stiffnessMatrixFigure.py})
+    \column{0.37\textwidth}\small
+    \begin{itemize}
+      \item Surge and heave within 1\,\% (surge 4\,\% in HOS waves): for them the matrix is enough
+      \item Pitch 1.5--1.8$\times$ larger with $\mathbf{C}$, with both body solvers: it is the
+            mooring model, not the solver
+      \item $\mathbf{C}$ is linearised at rest. At $\pm$0.12 m surge one pair of lines tightens,
+            the other slackens
+      \item $\mathbf{C}$ has no line drag or line inertia ($\mathbf{B}$ = 0); MoorDyn has both
+    \end{itemize}
+    \textbf{Test it}
+    \begin{itemize}
+      \item Half the wave height in both cases
+      \item Add a pitch damping $B_{55}$ (\key{damping})
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
 {\dtunavybg
  \setbeamertemplate{footline}{}
  \setbeamercolor{normal text}{fg=foam}
@@ -716,6 +815,7 @@ python3 ../../../../Tools/compareHOS_CFD.py
       \item Remove the restraint: how far does the box drift in 23 s?
       \item Plot \texttt{FAIRTEN1} and \texttt{FAIRTEN3}: upstream vs.\ downstream line
       \item \texttt{mooringToParaview.py}: watch a line go slack
+      \item C matrix vs.\ MoorDyn with half the wave height: does pitch agree better?
     \end{itemize}
     \column{0.48\textwidth}\color{foam}
     {\color{sand}\bfseries Body and flow}
