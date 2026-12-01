@@ -56,7 +56,11 @@ def read_line(filename):
     with open(filename) as fid:
         header = fid.readline().split()
         fid.readline()  # units line: (s) (m) ...
-        data = np.loadtxt(fid, ndmin=2)
+        # keep full rows only: the last row is cut if MoorDyn is still writing
+        rows = [r for r in (line.split() for line in fid) if len(r) == len(header)]
+    if not rows:
+        sys.exit("%s: no complete data rows" % filename)
+    data = np.array(rows, dtype=float)
     col = {name: i for i, name in enumerate(header)}
     nnode = 0
     while "Node%dpx" % nnode in col:

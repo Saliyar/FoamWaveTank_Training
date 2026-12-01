@@ -67,4 +67,9 @@ grep -q "Grid2Grid Time" log.setWaveField || {
 # 3. Run (serial)
 runLive runApplication $(getApplication) || { echo "Solver failed, see the log"; exit 1; }
 
+# 4. Mooring for ParaView: Mooring/Mooring.pvd (open it together with case.foam)
+python3 ../../../../Tools/mooringToParaview.py . > log.mooringToParaview 2>&1 \
+    && echo "Mooring for ParaView: Mooring/Mooring.pvd" \
+    || echo "mooringToParaview failed, see log.mooringToParaview"
+
 #------------------------------------------------------------------------------

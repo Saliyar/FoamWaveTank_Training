@@ -54,4 +54,9 @@ runApplication setFields
 #    the function objects in system/controlDict -> postProcessing/
 runLive runApplication $(getApplication)   # floatStepper
 
+# 4. Mooring for ParaView: Mooring/Mooring.pvd (open it together with case.foam)
+python3 ../../../../Tools/mooringToParaview.py . > log.mooringToParaview 2>&1 \
+    && echo "Mooring for ParaView: Mooring/Mooring.pvd" \
+    || echo "mooringToParaview failed, see log.mooringToParaview"
+
 #------------------------------------------------------------------------------
