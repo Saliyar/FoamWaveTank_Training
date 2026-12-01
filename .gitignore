@@ -31,6 +31,9 @@ __pycache__/
 /**/HandsonExercise/**/gauges_vs_theory.png
 /**/HandsonExercise/**/gauges_profile.png
 /**/HandsonExercise/**/system/meshSize
+# Stiffness matrix written by moorDynStiffnessMatrix, and its comparison plot
+/**/HandsonExercise/**/constant/mooringStiffness
+/**/HandsonExercise/**/motionComparison.png
 
 # Slide decks: edit the .pptx locally, commit only the exported PDF
 *.pptx

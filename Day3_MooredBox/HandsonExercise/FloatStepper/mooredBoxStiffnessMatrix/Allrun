@@ -1,0 +1,83 @@
+#!/bin/sh
+#------------------------------------------------------------------------------
+# Day 3 - Moored box in regular waves, FloatStepper, linear 6x6 mooring matrix
+#   As FloatStepper/mooredBox (same mesh, box, wave and solver), but the MoorDyn
+#   restraint is replaced by  F = preload - C (xi - xi0),  with the 6x6 stiffness
+#   matrix C and the preload derived from the same MoorDyn input file
+#   (Mooring/lines_v2_bodyC.txt) by moorDynStiffnessMatrix.
+#   This is how potential-flow / BEM tools (WAMIT, Nemoh, Capytaine, ...) model
+#   a mooring; compare with the MoorDyn run to see where it stops being enough.
+#
+# Usage:  ./Allrun                     (serial, about 20 min)
+#         MESH=coarse ./Allrun         (serial, about 8 min, quick look)
+# If ../mooredBox has been run, the motions of the two are compared at the end
+# (motionComparison.png).
+#------------------------------------------------------------------------------
+cd "${0%/*}" || exit 1
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+
+# runLive runApplication|runParallel [options] <solver>
+#   Runs the solver exactly as runApplication/runParallel do (output in
+#   log.<solver>) and, in a terminal, also shows that log live. Ctrl+C stops
+#   the run. In a batch job (no terminal) it only writes the log, as before.
+runLive()
+{
+    _log=$(shift
+        _sfx=""
+        while [ $# -gt 0 ]; do
+            case "$1" in
+                -s | -suffix) _sfx=".$2"; shift 2 ;;
+                -decomposeParDict) shift 2 ;;
+                -*) shift ;;
+                *) echo "log.${1##*/}$_sfx"; break ;;
+            esac
+        done)
+    if [ ! -t 1 ] || [ -f "$_log" ]; then "$@"; return $?; fi
+    "$@" &
+    _pid=$!
+    trap 'trap "" TERM; kill 0; exit 130' INT
+    tail -n +1 -F --pid=$_pid "$_log" 2>/dev/null
+    wait $_pid
+    _status=$?
+    trap - INT
+    return $_status
+}
+
+touch case.foam
+restore0Dir
+
+# 0. Stiffness matrix C and preload from MoorDyn, by central differences around
+#    the initial body state (x y z roll pitch yaw): the centreOfRotation in
+#    0.orig/uniform/floaters and the body position in the MoorDyn input
+#    -> constant/mooringStiffness, included by constant/dynamicMeshDict
+runApplication moorDynStiffnessMatrix \
+    -input Mooring/lines_v2_bodyC.txt \
+    -position '(0 0 -0.0126 0 0 0)' \
+    -delta 1e-3 -angleDelta 1e-3 \
+    -output constant/mooringStiffness || exit 1
+
+# 1. Mesh: MESH=coarse | medium (default)
+MESH=${MESH:-medium}
+[ -f system/meshSize.$MESH ] || { echo "MESH must be coarse or medium"; exit 1; }
+cp system/meshSize.$MESH system/meshSize
+runApplication blockMesh
+runApplication checkMesh
+
+# 2. Initial free surface (still water, z < 0)
+runApplication setFields
+
+# 3. Run (serial). Wave gauges and the box state are written by
+#    the function objects in system/controlDict -> postProcessing/
+runLive runApplication $(getApplication)   # floatStepper
+
+# 4. Motions against the MoorDyn run of ../mooredBox, if it has been run
+if [ -d ../mooredBox/postProcessing/floaterMotion ]
+then
+    python3 ../../../../Tools/plotFloatStepper.py ../mooredBox . \
+        --labels MoorDyn "C matrix" -o motionComparison.png \
+        > log.plotFloatStepper 2>&1 \
+        && echo "Motions MoorDyn vs C matrix: motionComparison.png" \
+        || echo "plotFloatStepper.py failed, see log.plotFloatStepper"
+fi
+
+#------------------------------------------------------------------------------

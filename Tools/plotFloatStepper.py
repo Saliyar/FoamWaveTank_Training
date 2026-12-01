@@ -3,6 +3,7 @@
 Plot the body motion written by the FloatStepper floaterStateWriter function object.
 
     python3 Tools/plotFloatStepper.py <case> [more cases] [-o floatStepper.png]
+    python3 Tools/plotFloatStepper.py caseA caseB --labels MoorDyn "C matrix"
 
 Reads postProcessing/floaterMotion/*/*StateWriter.dat (blocks of "Time = ...",
 "Centre of rotation : (...)", "Velocity", "Orientation", ...).
@@ -42,18 +43,22 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cases", nargs="+")
     ap.add_argument("-o", "--out", default="floatStepperMotion.png")
+    ap.add_argument("--labels", nargs="+", help="legend names (default: folder names)")
     a = ap.parse_args()
+    if a.labels and len(a.labels) != len(a.cases):
+        ap.error("give one label per case")
 
     fig, ax = plt.subplots(4, 1, sharex=True, figsize=(8, 9))
-    for case in a.cases:
+    for i, case in enumerate(a.cases):
         t, x, v, Q = read_state(case)
         pitch = np.degrees(np.arctan2(Q[:, 2], Q[:, 0]))
-        name = os.path.basename(os.path.abspath(case))
-        ax[0].plot(t, x[:, 0] - x[0, 0], label=name)
-        ax[1].plot(t, x[:, 2] - x[0, 2], label=name)
-        ax[2].plot(t, pitch, label=name)
-        ax[3].plot(t, v[:, 0], label=f"{name} u")
-        ax[3].plot(t, v[:, 2], "--", label=f"{name} w")
+        name = a.labels[i] if a.labels else os.path.basename(os.path.abspath(case))
+        c = f"C{i}"     # one colour per case in every panel
+        ax[0].plot(t, x[:, 0] - x[0, 0], c, label=name)
+        ax[1].plot(t, x[:, 2] - x[0, 2], c, label=name)
+        ax[2].plot(t, pitch, c, label=name)
+        ax[3].plot(t, v[:, 0], c, label=f"{name} u")
+        ax[3].plot(t, v[:, 2], c, ls="--", label=f"{name} w")
         print(f"{name}: {len(t)} steps, t = {t[0]:g}-{t[-1]:g} s")
 
     for x_, lab in zip(ax, ("surge [m]", "heave [m]", "pitch [deg]", "velocity [m/s]")):

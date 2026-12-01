@@ -10,9 +10,26 @@ StokesII waves, H = 0.1195 m. Body motion with the OpenFOAM
 |--------|--------|--------------------------------------------|--------|
 | `waveIsoFoam/mooredBox` | `waveIsoFoam` | `sixDoFRigidBodyMotion` + `moorDynR2` restraint | `sixDoFState`, `box_forces` |
 | `FloatStepper/mooredBox` | `floatStepper` | `floaterMeshMotionSolver` (`pisoAddedMass`, update every 4th step) + `moorDynR2` restraint | `floaterMotion` |
+| `FloatStepper/mooredBoxStiffnessMatrix` | `floatStepper` | as `FloatStepper/mooredBox`, with a linear 6x6 `mooringStiffnessMatrix` restraint instead of MoorDyn | `floaterMotion` |
 
-Same mesh, box, mooring input and wave in both. `HOS_FloatStepper/` (see below) has the same
+Same mesh, box, mooring input and wave in all. `HOS_FloatStepper/` (see below) has the same
 box and mooring in HOS-NWT waves.
+
+### Linear mooring: 6x6 stiffness matrix (`FloatStepper/mooredBoxStiffnessMatrix`)
+
+Potential-flow and BEM tools (WAMIT, Nemoh, Capytaine, ...) model a mooring as a 6x6
+stiffness matrix C. This case replaces the MoorDyn restraint of `FloatStepper/mooredBox` by
+
+    F = preload - C (xi - xi0),   xi = (x y z roll pitch yaw),   F = (Fx Fy Fz Mx My Mz)
+
+`Allrun` first derives C and the preload from the same MoorDyn input
+(`Mooring/lines_v2_bodyC.txt`) with `moorDynStiffnessMatrix`, by central differences around
+the initial body position, into `constant/mooringStiffness`. Everything else is as in
+`FloatStepper/mooredBox`. Run `FloatStepper/mooredBox` first: `Allrun` then plots the motions of
+the two against each other (`motionComparison.png`). The difference shows where the slack
+lines stop behaving like linear springs. The library and the utility come with FoamWaveTank
+(`src/mooringStiffnessMatrix`). Its tutorial `floatStepperWaveIsoFoam_stiffnessMatrix` also has
+static linearity sweeps.
 
 Output: 10 wave gauges at x = -2 .. 2 (waves2Foam probes in
 `postProcessing/surfaceElevation`, 50 Hz) and the line tensions in `Mooring/`, plus
