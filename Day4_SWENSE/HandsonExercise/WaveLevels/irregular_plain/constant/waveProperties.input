@@ -1,0 +1,65 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      waveProperties.input;
+}
+
+// Irregular wave of waves2Foam, made and absorbed in relaxation zones.
+// setWaveParameters turns this file into constant/waveProperties.
+
+seaLevel            0.0;
+relaxationNames     (inlet outlet);
+initializationName  inlet;
+
+inletCoeffs
+{
+    waveType    irregular;
+    spectrum    JONSWAP;
+    Hs          0.08;
+    Tp          1.5;
+    gamma       3.3;
+    depth       0.5;
+    direction   (1 0 0);
+    N           100;                // wave components
+    Tsoft       3;
+    phaseMethod         randomPhase;
+    seedForRandomPhase  1;          // the same seed in the plain and the SWENSE case
+    frequencyAxis
+    {
+        discretisation       equidistantFrequencyAxis;
+        lowerFrequencyCutoff 0.3;
+        upperFrequencyCutoff 1.6;
+        writeSpectrum        false;
+    }
+
+    relaxationZone
+    {
+        relaxationScheme Spatial;
+        relaxationShape  Rectangular;
+        beachType        Empty;
+        relaxType   INLET;
+        startX      (-2.5 0 -1);
+        endX        (-1.5 0  1);
+        orientation (1 0 0);
+    }
+};
+
+outletCoeffs
+{
+    waveType    potentialCurrent;
+    U           (0 0 0);
+    Tsoft       2;
+
+    relaxationZone
+    {
+        relaxationScheme Spatial;
+        relaxationShape  Rectangular;
+        beachType        Empty;
+        relaxType   OUTLET;
+        startX      (1.5 0 -1);
+        endX        (2.5 0  1);
+        orientation (1 0 0);
+    }
+};

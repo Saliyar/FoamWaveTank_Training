@@ -44,3 +44,7 @@ __pycache__/
 ~$*
 # Speaker transcripts stay local
 *_transcript.docx
+# Day 4 wave-only level study: case copies made by runLevels.sh, wave components written by setWaveParameters
+/Day4_SWENSE/HandsonExercise/WaveLevels/*_L[0-9]/
+/Day4_SWENSE/HandsonExercise/WaveLevels/*/constant/waveProperties
+!/Day4_SWENSE/HandsonExercise/WaveLevels/regular_*/constant/waveProperties

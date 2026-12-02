@@ -1,0 +1,37 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      waveProperties.input;
+}
+
+// The incident wave of SWENSE: the irregular wave of waves2Foam, the same
+// components as in ../irregular_plain. setWaveParameters turns this file into
+// constant/waveProperties; Allrun then appends constant/waveProperties.swense.
+
+seaLevel            0.0;
+relaxationNames     ();
+initializationName  waveTheoryForcing;
+
+waveTheoryForcingCoeffs
+{
+    waveType    irregular;
+    spectrum    JONSWAP;
+    Hs          0.08;
+    Tp          1.5;
+    gamma       3.3;
+    depth       0.5;
+    direction   (1 0 0);
+    N           100;                // wave components
+    Tsoft       0;
+    phaseMethod         randomPhase;
+    seedForRandomPhase  1;          // the same seed in the plain and the SWENSE case
+    frequencyAxis
+    {
+        discretisation       equidistantFrequencyAxis;
+        lowerFrequencyCutoff 0.3;
+        upperFrequencyCutoff 1.6;
+        writeSpectrum        false;
+    }
+};
