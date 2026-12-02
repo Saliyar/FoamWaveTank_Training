@@ -1,0 +1,16 @@
+Probe at x = 0.00 m, window 23.1 - 43.0 s (regular wave), reference plain L4
+elevations in mm; err in percent of the rms of the reference
+case            std      a1      a2   crest | err ref   corr | err tgt   corr |  core-h
+target         43.2    59.7    12.9    72.7 |    25.3  0.975 |     0.0  1.000 |       -
+plain L0       38.9    52.9    14.5    71.5 |    12.7  0.994 |    22.4  0.978 |    0.13
+SWENSE L0      43.2    59.8    12.9    72.7 |    25.3  0.975 |     0.1  1.000 |    0.11
+plain L1       39.3    54.1    12.2    69.2 |    11.6  0.995 |    15.9  0.991 |    0.17
+SWENSE L1      43.2    59.8    12.9    72.7 |    25.3  0.975 |     0.1  1.000 |    0.11
+plain L2       39.8    54.8    12.1    73.0 |     9.3  0.997 |    17.7  0.987 |    0.16
+SWENSE L2      43.2    59.8    12.9    72.7 |    25.3  0.975 |     0.1  1.000 |    0.16
+plain L3       39.6    54.7    10.7    71.3 |     4.1  0.999 |    21.1  0.980 |    0.34
+SWENSE L3      43.2    59.8    12.9    72.7 |    25.3  0.975 |     0.1  1.000 |    0.36
+plain L4       39.7    55.0    10.1    69.8 |     0.0  1.000 |    23.2  0.975 |    1.15
+SWENSE L4      43.2    59.8    12.9    72.7 |    25.3  0.975 |     0.1  1.000 |    1.47
+wrote /home/sitali/FoamWaveTank_Training/Day4_SWENSE/Results/wavelevels_regular.csv
+wrote /home/sitali/FoamWaveTank_Training/Day4_SWENSE/Results/wavelevels_regular.png

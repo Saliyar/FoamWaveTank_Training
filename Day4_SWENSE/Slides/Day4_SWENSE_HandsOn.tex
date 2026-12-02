@@ -100,6 +100,7 @@
     \file{WaveOnly/waveIsoFoamSWENSE} & empty tank, SWENSE & \key{waveIsoFoamSWENSE} \\
     \file{WaveIsoFoamSWENSE/mooredBox} & Day 3 moored box, sixDoF + MoorDyn & \key{waveIsoFoamSWENSE} \\
     \file{WaveIsoFoamSWENSE/mooredBoxFocusedWave} & the same box in a focused HOS-NWT wave & \key{waveIsoFoamSWENSE} \\
+    \file{WaveLevels/regular\_*}, \file{irregular\_*} & level study: regular and irregular wave, empty tank, L0--L4 & both \\
     \file{MeshLevels/plain}, \file{MeshLevels/SWENSE} & level study: the moored box on five meshes L0--L4 & both \\
     \bottomrule
   \end{tabularx}
@@ -492,30 +493,31 @@ farfieldCoeffs
 % ======================================================================
 \sectionframe{Part 4}{Level study: plain against SWENSE}
 
-\begin{frame}{Level study: ten cases}
+\begin{frame}{Level study: three exercises on the meshes L0--L4}
   \small
-  \textbf{Question:} how coarse can the free surface away from the box be before the motions change,
+  \textbf{Question:} how coarse can the free surface away from the body be,
   and does SWENSE allow a coarser one than plain waveIsoFoam?
-  \vspace{0.4em}
-  \begin{itemize}
-    \item The Day 3 moored box (Stokes II, $H$ = 0.1195 m, $T$ = 1.993 s, sixDoF + MoorDyn)
-    \item Two solvers $\times$ five meshes L0--L4 = ten cases, each to 103 s
-    \item Judged over the last 25 wave periods: pitch (mean, 1st and 2nd harmonic), surge, heave, cost
-  \end{itemize}
-  \vspace{0.3em}
+  \vspace{0.5em}
+
   \footnotesize
-  \renewcommand{\arraystretch}{1.15}
-  \begin{tabularx}{\linewidth}{@{}P{4.6cm}L@{}}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}P{3.6cm}P{4.4cm}LP{2.6cm}@{}}
     \toprule
-    In \file{Day4\_SWENSE/HandsonExercise/MeshLevels/} & What \\
+    Exercise & Templates (\file{HandsonExercise/}) & Case & Compared \\
     \midrule
-    \file{plain/} & template case, \key{waveIsoFoam} (the Day 3 moored box) \\
-    \file{SWENSE/} & template case, \key{waveIsoFoamSWENSE} (the Day 4 moored box + the new keys) \\
-    \file{levelMesh.sh <level>} & makes the mesh of level 0 \dots 4 in a case folder \\
-    \file{runLevels.sh [levels]} & copies the templates to \file{plain\_L<k>}, \file{SWENSE\_L<k>} and runs them \\
-    \file{Tools/compareLevels.py} & table and figures of the finished cases \\
+    1. Regular wave, empty tank & \file{WaveLevels/regular\_plain}, \file{regular\_SWENSE} & Stokes II, $H$ = 0.1195 m, $T$ = 1.993 s, 43 s & wave at the probe $x = 0$ \\
+    2. Irregular wave, empty tank & \file{WaveLevels/irregular\_plain}, \file{irregular\_SWENSE} & JONSWAP, $H_s$ = 0.08 m, $T_p$ = 1.5 s, 63 s & wave at the probe $x = 0$ \\
+    3. Moored box, regular wave & \file{MeshLevels/plain}, \file{MeshLevels/SWENSE} & the Day 3 moored box, 103 s & surge, heave, pitch \\
     \bottomrule
   \end{tabularx}
+  \vspace{0.6em}
+
+  \small
+  \begin{itemize}
+    \item Two solvers $\times$ five meshes in every exercise. The meshes differ only in the free surface away from the middle of the tank
+    \item Exercises 1 and 2: every run against the finest plain run (\textbf{plain L4}) and against the \textbf{target wave}
+    \item Scripts: \file{runLevels.sh} runs the cases, \file{Tools/compareWaveLevels.py} and \file{Tools/compareLevels.py} compare them
+  \end{itemize}
 \end{frame}
 
 % ======================================================================
@@ -559,6 +561,7 @@ interfaceForces
       \item Box zone ($|x| < 0.25$ m): always level 4, 8 mm cells
       \item Free-surface band ($z = -0.075 \dots 0.105$ m, whole tank): to level L
       \item 4 buffer cells between levels
+      \item Exercises 1 and 2: the same meshes without the box (512 cells more)
     \end{itemize}
     \footnotesize
     \begin{tabular}{@{}lrrrr@{}}
@@ -579,7 +582,205 @@ interfaceForces
 \end{frame}
 
 % ======================================================================
-\begin{frame}[fragile]{Run and compare}
+\begin{frame}[fragile]{Exercises 1 and 2: run and compare}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+\begin{lstlisting}[style=sh]
+cd Day4_SWENSE/HandsonExercise/WaveLevels
+./runLevels.sh regular          # levels 0 1 2
+./runLevels.sh regular 4        # the reference
+./runLevels.sh irregular 0 1 2
+./runLevels.sh irregular 4
+END=23 ./runLevels.sh regular 2 # a short try
+
+# one case by hand, in a copy of a template
+LEVEL=2 NP=4 ./Allrun
+
+python3 ../../../Tools/compareWaveLevels.py . \
+    --wave regular --plot regular.png
+python3 ../../../Tools/compareWaveLevels.py . \
+    --wave irregular --plot irregular.png
+\end{lstlisting}
+    \column{0.41\textwidth}\small
+    \begin{itemize}
+      \item \file{runLevels.sh} copies the templates to \file{<wave>\_plain\_L<k>} and \file{<wave>\_SWENSE\_L<k>} and runs the two solvers of a level side by side
+      \item The probe is the gauge at $x = 0$: the cells there are the same on every level
+      \item \file{compareWaveLevels.py}: \texttt{err} = rms of the difference to plain L4 and to the target wave, in \% of the rms of the reference
+      \item Window: last 10 periods (regular), 20 s to the end (irregular)
+      \item Regular: 7--10 min per case on L0--L2, about 20 min on L4. Irregular: 10--13 min (plain), 40--65 min (SWENSE) on L0--L2
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}[fragile]{Exercise 2: the same irregular wave for both solvers}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+\begin{lstlisting}[language=foams]
+// constant/waveProperties.input, plain
+relaxationNames     (inlet outlet);
+initializationName  inlet;
+inletCoeffs
+{
+    waveType    irregular;
+    spectrum    JONSWAP;
+    Hs 0.08;  Tp 1.5;  gamma 3.3;
+    N           100;
+    Tsoft       3;
+    phaseMethod         randomPhase;
+    seedForRandomPhase  1;
+    frequencyAxis  { ... 0.3 to 1.6 Hz }
+    relaxationZone { ... x = -2.5 to -1.5 m }
+}
+outletCoeffs
+{
+    waveType    potentialCurrent;
+    relaxationZone { ... x = 1.5 to 2.5 m }
+}
+\end{lstlisting}
+    \column{0.47\textwidth}
+\begin{lstlisting}[language=foams]
+// constant/waveProperties.input, SWENSE
+relaxationNames     ();
+initializationName  waveTheoryForcing;
+waveTheoryForcingCoeffs
+{
+    waveType    irregular;
+    ...                 // as on the left
+    Tsoft       0;
+}
+// constant/waveProperties.swense
+externalForcing waveTheoryForcing;
+airFill         water;
+rampTsoft       3;
+\end{lstlisting}
+    \small
+    \begin{itemize}
+      \item \key{setWaveParameters} writes the same 100 components for both cases
+      \item Plain: made and absorbed in 1 m relaxation zones (as Day 1)
+      \item SWENSE: the components are the incident field; \file{Allrun} appends the SWENSE settings
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Exercise 1: the regular wave at the probe}
+  \begin{columns}[T]
+    \column{0.62\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{../Results/wavelevels_regular.png}
+    \column{0.37\textwidth}\scriptsize
+    \begin{itemize}
+      \item \textbf{SWENSE is on the target on every level:} 0.1\,\% error, also on L0, where one cell (133 mm) is higher than the wave
+      \item \textbf{Plain loses height:} first harmonic 52.9 mm on L0 and 55.0 mm on L4, target 59.7 mm
+      \item Plain converges to its own L4 (12.7\,\% on L0, 4.1\,\% on L3), but L4 is still 23\,\% from the target: 8\,\% low, trough shifted and deformed
+      \item That part does not go away with the mesh: it most likely comes with making the wave at the inlet and absorbing it at the outlet of a short tank
+      \item So SWENSE is 25\,\% from plain L4 on every level: that is the error of plain L4
+      \item Same cost: 0.11--0.17 core-h on L0--L2
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Exercise 2: the irregular wave at the probe}
+  \begin{columns}[T]
+    \column{0.62\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{../Results/wavelevels_irregular.png}
+    \column{0.37\textwidth}\scriptsize
+    \begin{itemize}
+      \item \textbf{SWENSE is on the target on every level:} 0.1\,\% error, also on L0; $H_s$ = 82.5 mm, highest crest 47.7 mm
+      \item \textbf{Plain loses energy on coarse meshes:} $H_s$ = 73 mm on L0, 78 mm on L2, 82 mm on L4
+      \item Plain converges to its own L4 (22\,\% on L0, 8\,\% on L3), but L4 is still 27\,\% from the target; highest crest 54--57 mm on every level
+      \item That part most likely comes with the short (1 m) relaxation zones, not with the mesh
+      \item \textbf{Cost:} SWENSE sums 100 components at every point: 0.7--1.1 against 0.16--0.21 core-h on L0--L2. SWENSE L0 is still 8 times cheaper than plain L4
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Exercises 1 and 2: the numbers}
+  \begin{columns}[T]
+    \column{0.5\textwidth}\centering\scriptsize
+    \textbf{Regular wave}, $t$ = 23--43 s\\[0.3em]
+    \renewcommand{\arraystretch}{1.05}
+    \begin{tabular}{@{}lrrrrr@{}}
+      \toprule
+      & $a_1$ & $a_2$ & err ref & err tgt & Cost \\
+      Case & [mm] & [mm] & [\%] & [\%] & [core-h] \\
+      \midrule
+      target & 59.8 & 12.9 & 25.3 & 0.0 &  \\
+      \midrule
+      plain L0 & 52.9 & 14.5 & 12.7 & 22.4 & 0.13 \\
+      SWENSE L0 & 59.8 & 12.9 & 25.3 & 0.1 & 0.11 \\
+      plain L1 & 54.1 & 12.2 & 11.6 & 15.9 & 0.17 \\
+      SWENSE L1 & 59.8 & 12.9 & 25.3 & 0.1 & 0.11 \\
+      plain L2 & 54.8 & 12.1 & 9.3 & 17.7 & 0.16 \\
+      SWENSE L2 & 59.8 & 12.9 & 25.3 & 0.1 & 0.16 \\
+      plain L3 & 54.7 & 10.7 & 4.1 & 21.1 & 0.34 \\
+      SWENSE L3 & 59.8 & 12.9 & 25.3 & 0.1 & 0.36 \\
+      plain L4 & 55.0 & 10.1 & 0.0 & 23.2 & 1.15 \\
+      SWENSE L4 & 59.8 & 12.9 & 25.3 & 0.1 & 1.48 \\
+      \bottomrule
+    \end{tabular}
+    \column{0.5\textwidth}\centering\scriptsize
+    \textbf{Irregular wave}, $t$ = 20--63 s\\[0.3em]
+    \renewcommand{\arraystretch}{1.05}
+    \begin{tabular}{@{}lrrrrr@{}}
+      \toprule
+      & $H_s$ & crest & err ref & err tgt & Cost \\
+      Case & [mm] & [mm] & [\%] & [\%] & [core-h] \\
+      \midrule
+      target & 82.5 & 47.7 & 27.4 & 0.0 &  \\
+      \midrule
+      plain L0 & 73.3 & 54.0 & 22.0 & 33.3 & 0.16 \\
+      SWENSE L0 & 82.4 & 47.7 & 27.4 & 0.1 & 0.69 \\
+      plain L1 & 76.2 & 53.7 & 16.7 & 28.1 & 0.18 \\
+      SWENSE L1 & 82.4 & 47.7 & 27.4 & 0.1 & 0.73 \\
+      plain L2 & 78.3 & 57.3 & 10.2 & 29.5 & 0.21 \\
+      SWENSE L2 & 82.4 & 47.7 & 27.4 & 0.1 & 1.06 \\
+      plain L3 & 79.6 & 57.1 & 8.3 & 29.8 & 0.55 \\
+      SWENSE L3 & 82.4 & 47.7 & 27.4 & 0.1 & 2.68 \\
+      plain L4 & 81.4 & 55.6 & 0.0 & 27.1 & 5.59 \\
+      SWENSE L4 & 82.4 & 47.7 & 27.4 & 0.1 & 7.81 \\
+      \bottomrule
+    \end{tabular}
+  \end{columns}
+  \vspace{0.5em}
+  \scriptsize \texttt{err ref}: rms difference to plain L4; \texttt{err tgt}: to the target wave; both in \% of the rms of the reference.
+  $a_1$, $a_2$: amplitudes at $T$ and $T/2$; $H_s = 4\,\sigma$. Our runs, 14-core workstation, cases side by side.
+  \file{Results/wavelevels\_regular.csv}, \file{Results/wavelevels\_irregular.csv}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Exercise 3: the moored box, ten cases}
+  \small
+  \textbf{Question:} how coarse can the free surface away from the box be before the motions change,
+  and does SWENSE allow a coarser one than plain waveIsoFoam?
+  \vspace{0.4em}
+  \begin{itemize}
+    \item The Day 3 moored box (Stokes II, $H$ = 0.1195 m, $T$ = 1.993 s, sixDoF + MoorDyn)
+    \item Two solvers $\times$ five meshes L0--L4 = ten cases, each to 103 s
+    \item Judged over the last 25 wave periods: pitch (mean, 1st and 2nd harmonic), surge, heave, cost
+  \end{itemize}
+  \vspace{0.3em}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\linewidth}{@{}P{4.6cm}L@{}}
+    \toprule
+    In \file{Day4\_SWENSE/HandsonExercise/MeshLevels/} & What \\
+    \midrule
+    \file{plain/} & template case, \key{waveIsoFoam} (the Day 3 moored box) \\
+    \file{SWENSE/} & template case, \key{waveIsoFoamSWENSE} (the Day 4 moored box + the new keys) \\
+    \file{levelMesh.sh <level>} & makes the mesh of level 0 \dots 4 in a case folder \\
+    \file{runLevels.sh [levels]} & copies the templates to \file{plain\_L<k>}, \file{SWENSE\_L<k>} and runs them \\
+    \file{Tools/compareLevels.py} & table and figures of the finished cases \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% ======================================================================
+\begin{frame}[fragile]{Exercise 3: run and compare}
   \begin{columns}[T]
     \column{0.55\textwidth}
 \begin{lstlisting}[style=sh]
@@ -640,7 +841,7 @@ farfieldCoeffs
 \end{frame}
 
 % ======================================================================
-\begin{frame}{Level study: results (last 25 periods)}
+\begin{frame}{Exercise 3: results (last 25 periods)}
   \centering\footnotesize
   \renewcommand{\arraystretch}{1.08}
   \begin{tabular}{@{}lrrrrrr@{}}
@@ -669,29 +870,79 @@ farfieldCoeffs
 \end{frame}
 
 % ======================================================================
-\begin{frame}{Level study: what the levels show}
+\begin{frame}{Exercise 3: what the levels show}
   \begin{columns}[T]
     \column{0.63\textwidth}
     \centering
     \includegraphics[width=\linewidth]{../Results/levels.png}
     \column{0.36\textwidth}\scriptsize
     \begin{itemize}
-      \item \textbf{L4:} the two solvers agree. Same mean pitch and 2nd harmonic, heave within 2\,\%, surge within 5\,\%; 1st pitch harmonic 12\,\% lower with SWENSE
+      \item \textbf{L4:} the two solvers agree. Same mean pitch and 2nd harmonic, heave within 2\,\%, surge within 5\,\%
       \item \textbf{Surge and heave:} from L4 to L0 SWENSE changes by 3\,\% and 0.5\,\%, plain by 16\,\% and 6\,\%
-      \item \textbf{Pitch} is harder: 1st harmonic $-17$\,\% (SWENSE) and $-34$\,\% (plain) from L4 to L0; the mean halves below L2 for both
+      \item \textbf{SWENSE on L2:} surge and heave within 3\,\% of its own L4, at 1.65 instead of 10.5 core-h
+      \item \textbf{Pitch needs care:} its natural period (1.08 s in a decay test) is next to $T/2$ and it is hardly damped here, so the pitch harmonics are not settled. Judge by surge and heave
       \item \textbf{Cost:} SWENSE takes 1.2--1.8 times the core-hours of plain on the same mesh
-      \item Coarse plain looks closest to the experiment in surge and heave: two errors cancelling, not a better model
     \end{itemize}
   \end{columns}
 \end{frame}
 
 % ======================================================================
-\begin{frame}{Level study: the motions in time (last 3 periods)}
+\begin{frame}{Exercise 3: the motions in time (last 3 periods)}
   \centering
   \includegraphics[width=0.96\linewidth]{../Results/levels_series.png}
 
   \vspace{0.3em}
   \footnotesize On L1 the gauges away from the box misread for both solvers (the water level sits inside one coarse cell): read the wave at $x = -0.25$ m.
+\end{frame}
+
+% ======================================================================
+\begin{frame}[fragile]{Your exercises}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+\begin{lstlisting}[style=sh]
+# 1. regular wave, empty tank
+cd Day4_SWENSE/HandsonExercise/WaveLevels
+./runLevels.sh regular 0 1 2
+./runLevels.sh regular 4
+python3 ../../../Tools/compareWaveLevels.py . \
+    --wave regular --plot regular.png
+
+# 2. irregular wave, empty tank
+./runLevels.sh irregular 0 1 2
+./runLevels.sh irregular 4
+python3 ../../../Tools/compareWaveLevels.py . \
+    --wave irregular --plot irregular.png
+
+# 3. moored box
+cd ../MeshLevels
+./runLevels.sh 0 1 2
+python3 ../../../Tools/compareLevels.py . \
+    --plot levels.png
+\end{lstlisting}
+    \column{0.51\textwidth}\scriptsize
+    \textbf{1. Regular wave}
+    \begin{itemize}
+      \item First-harmonic amplitude $a_1$ of plain on each level, against the target 59.7 mm?
+      \item Error of SWENSE on L0, where a cell is higher than the wave?
+      \item Does plain reach the target on L4? What is left?
+    \end{itemize}
+    \textbf{2. Irregular wave}
+    \begin{itemize}
+      \item $H_s = 4\sigma$ of plain on each level, against the target?
+      \item The highest crest: which runs get it right?
+      \item Why does SWENSE cost more here than in exercise 1?
+    \end{itemize}
+    \textbf{3. Moored box}
+    \begin{itemize}
+      \item Surge and heave from L0 to L2, both solvers: which one changes? Compare with our L3 and L4 in \file{Results/levels.csv}
+      \item Which level and solver would you take for your project?
+    \end{itemize}
+    \textbf{Practical}
+    \begin{itemize}
+      \item Build FoamWaveTank with fluxinator first (once). Levels 0--2 take about 10 min per case for the regular wave; the irregular SWENSE cases 40--65 min
+      \item No time for L4? The comparison then uses your finest plain run as reference; the target columns do not need it. Our L4 numbers are in \file{Day4\_SWENSE/Results/}
+    \end{itemize}
+  \end{columns}
 \end{frame}
 
 % ======================================================================
@@ -722,7 +973,7 @@ farfieldCoeffs
       \item Compare with your plain Day 3 run: motions, tensions, run time
       \item \file{box\_forces\_pInc} against \file{box\_forces}: how much is Froude--Krylov?
       \item Focused wave: peak tension when the crest reaches the box
-      \item Level study: run L0--L2 with both solvers and compare with \texttt{compareLevels.py}
+      \item Level study: the three exercises of Part 4
     \end{itemize}
   \end{columns}
 \end{frame}}

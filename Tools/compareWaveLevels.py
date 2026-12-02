@@ -13,9 +13,9 @@ script reads the wave gauge at the probe (--probe, default x = 0 m; the cells
 there are the same on every level) and compares it, in the window --start ..
 --end, with
 
-  - the finest plain run, <wave>_plain_L4 ("vs L4" columns), and
+  - the finest plain run found, normally <wave>_plain_L4 ("ref" columns), and
   - the target wave: Stokes II for the regular wave (H, T of the case), the
-    sum of the wave components for the irregular wave ("vs target" columns).
+    sum of the wave components for the irregular wave ("tgt" columns).
 
 Columns
     std      standard deviation of the elevation [mm]  (Hs = 4 std for the sea)
@@ -156,7 +156,7 @@ def main():
     rows = []
     hdr = "%-11s %7s" % ("case", "std")
     hdr += " %7s %7s" % ("a1", "a2") if a.wave == "regular" else ""
-    hdr += " %7s | %7s %6s | %7s %6s | %7s" % ("crest", "err L4", "corr", "err tgt", "corr", "core-h")
+    hdr += " %7s | %7s %6s | %7s %6s | %7s" % ("crest", "err ref", "corr", "err tgt", "corr", "core-h")
     print("Probe at x = %.2f m, window %.1f - %.1f s (%s wave)%s" %
           (xg, t0, t1, a.wave, "" if ref_key is None else ", reference %s L%d" % ref_key))
     print("elevations in mm; err in percent of the rms of the reference\n" + hdr)
@@ -168,7 +168,7 @@ def main():
             _, r["a1"], r["a2"] = (1e3 * v for v in harmonics(tu, y, t0, t1, T))
             s += " %7.1f %7.1f" % (r["a1"], r["a2"])
         s += " %7.1f |" % r["crest"]
-        for tag, rf in (("L4", ref), ("tgt", tgt)):
+        for tag, rf in (("ref", ref), ("tgt", tgt)):
             if rf is None or rf is y:
                 r["err " + tag], r["corr " + tag] = (0.0, 1.0) if rf is y else (np.nan, np.nan)
             else:
@@ -186,7 +186,7 @@ def main():
         line("%s L%d" % key, cases[key]["u"], c[2] * c[1] / 3600 if c else np.nan)
 
     if a.csv:
-        keys = [k for k in ("case", "std", "a1", "a2", "crest", "err L4", "corr L4", "err tgt", "corr tgt", "core-h") if k in rows[0]]
+        keys = [k for k in ("case", "std", "a1", "a2", "crest", "err ref", "corr ref", "err tgt", "corr tgt", "core-h") if k in rows[0]]
         with open(a.csv, "w") as f:
             f.write(",".join(keys) + "\n")
             for r in rows:
@@ -230,7 +230,7 @@ def main():
         for s in ("plain", "SWENSE"):
             Ls = [L for L in levels if (s, L) in cases]
             ax1.plot(Ls, [byname["%s L%d" % (s, L)]["err tgt"] for L in Ls], "o-", color=col[s], label=s + ", to the target")
-            ax1.plot(Ls, [byname["%s L%d" % (s, L)]["err L4"] for L in Ls], "s--", color=col[s], alpha=0.6, mfc="none",
+            ax1.plot(Ls, [byname["%s L%d" % (s, L)]["err ref"] for L in Ls], "s--", color=col[s], alpha=0.6, mfc="none",
                      label=s + ", to plain L%d" % ref_key[1] if ref_key else None)
             q = "a1" if a.wave == "regular" else "std"
             ax2.plot(Ls, [byname["%s L%d" % (s, L)][q] for L in Ls], "o-", color=col[s], label=s)
