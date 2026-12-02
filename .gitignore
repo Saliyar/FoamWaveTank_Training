@@ -36,8 +36,7 @@ __pycache__/
 /Day4_SWENSE/HandsonExercise/MeshLevels/SWENSE_L[0-9]/
 /**/HandsonExercise/**/system/refineMeshDict
 /**/HandsonExercise/**/system/topoSetDict.refine
-# Stiffness matrix written by moorDynStiffnessMatrix, and its comparison plot
-/**/HandsonExercise/**/constant/mooringStiffness
+# Comparison plot of the stiffness-matrix cases
 /**/HandsonExercise/**/motionComparison.png
 
 # Slide decks: edit the .pptx locally, commit only the exported PDF

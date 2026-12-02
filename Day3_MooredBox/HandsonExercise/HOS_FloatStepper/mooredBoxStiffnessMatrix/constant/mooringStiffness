@@ -1,0 +1,19 @@
+// Mooring stiffness matrix derived by moorDynStiffnessMatrix
+// MoorDyn input : "Mooring/lines_v2_bodyC.txt"
+// xi0           : (0 0 -0.0126 0 0 0)
+// steps         : 0.001 m, 0.001 rad
+// F = preload - stiffness*(xi - xi0), xi = (x y z rx ry rz), F = (Fx Fy Fz Mx My Mz)
+
+referencePoint  (0 0 -0.0126);
+
+stiffness
+(
+    ( 15.17846791 0 0 0 -0.1672910241 0 )    // Fx
+    ( 0 1.859429417 0 -0.07661736138 0 0 )    // Fy
+    ( 0 0 6.247458923 0 0 0 )    // Fz
+    ( 0 -0.07749442198 0 0.1792091988 0 0 )    // Mx
+    ( -0.1582005674 0 0 0 0.2521331042 0 )    // My
+    ( 0 0 0 0 0 0.2537134219 )    // Mz
+);
+
+preload  (0 0 -1.670803254 0 0 0);

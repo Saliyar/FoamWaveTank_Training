@@ -26,7 +26,9 @@ stiffness matrix C. `waveIsoFoam/`, `FloatStepper/` and `HOS_FloatStepper/` each
 
 `Allrun` first derives C and the preload from the same MoorDyn input
 (`Mooring/lines_v2_bodyC.txt`) with `moorDynStiffnessMatrix`, by central differences around
-the initial body position, into `constant/mooringStiffness`. Everything else is as in
+the initial body position, into `constant/mooringStiffness`. That file is also shipped
+with the case and used as it is when `moorDynStiffnessMatrix` is not built (it needs the
+MoorDyn v2 headers of the FloatStepper build). Everything else is as in
 `mooredBox`. Run `mooredBox` first: `Allrun` then plots the motions of the two against each
 other (`motionComparison.png`). Surge and heave agree; the C matrix gives a larger pitch,
 as the slack lines are not linear springs at the surge of this wave (about 0.12 m).

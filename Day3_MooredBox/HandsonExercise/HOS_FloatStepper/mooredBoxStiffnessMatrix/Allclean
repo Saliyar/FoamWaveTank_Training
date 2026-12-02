@@ -7,8 +7,8 @@ cleanCase0
 rm -rf VTKGrid2Grid "VTK\\Grid2Gridsurf2volMesh.vtk"   # written by Grid2Grid
 rm -f system/meshSize
 rm -rf case.foam constant/waveProperties compareHOS_CFD.png
-# Stiffness matrix written by moorDynStiffnessMatrix, and the comparison plot
-rm -f constant/mooringStiffness motionComparison.png
+# The comparison plot (constant/mooringStiffness is shipped with the case: kept)
+rm -f motionComparison.png
 # MoorDyn output of moorDynStiffnessMatrix (keep the input file lines_v2_bodyC.txt)
 rm -f Mooring/*.out Mooring/*.log
 
