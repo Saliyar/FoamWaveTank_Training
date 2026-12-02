@@ -1,0 +1,62 @@
+#!/bin/sh
+#------------------------------------------------------------------------------
+# Day 4 level study - moored box, plain waveIsoFoam, mesh level L0 .. L4
+#   The Day 3 moored box (sixDoFRigidBodyMotion + MoorDyn, Stokes II wave,
+#   H = 0.1195 m, T = 1.993 s) with the geometric gravity model of fluxinator
+#   (system/fvSchemes). The mesh beside the box is the same on every level;
+#   only the free surface away from the box is refined (../levelMesh.sh).
+#
+# Usage:  LEVEL=2 ./Allrun        level 0 | 1 | 2 (default) | 3 | 4
+#         LEVEL=4 NP=4 ./Allrun   own number of cores (NP=1: serial)
+#   Default cores: L0-L2 2, L3 3, L4 8. endTime is 103 s (25 wave periods of
+#   settled motion at the end); follow the run with  tail -f log.waveIsoFoam
+#   Normally started for all levels by ../runLevels.sh
+#------------------------------------------------------------------------------
+cd "${0%/*}" || exit 1
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+
+# Open MPI pins a 2-core run to cores 0 and 1. Several cases started side by
+# side would then share those two cores, so switch the pinning off.
+export OMPI_MCA_hwloc_base_binding_policy=none
+
+SOLVER=${SOLVER:-waveIsoFoam}
+LEVEL=${LEVEL:-2}
+case "$LEVEL" in
+    0|1|2) np=2 ;;
+    3)     np=3 ;;
+    4)     np=8 ;;
+    *)     echo "LEVEL must be 0, 1, 2, 3 or 4"; exit 1 ;;
+esac
+NP=${NP:-$np}
+
+# The geometric gravity model needs a solver built against fluxinator
+ldd "$(command -v $SOLVER)" 2>/dev/null | grep -q fluxinatorVoF || {
+    echo "$SOLVER is not built with fluxinator (geometric gravity model)."
+    echo "Build fluxinator, set FLUXINATOR_DIR and rebuild FoamWaveTank: see Day4_SWENSE/README.md"
+    exit 1
+}
+
+touch case.foam
+restore0Dir
+
+# 1. Mesh of this level
+../levelMesh.sh $LEVEL || exit 1
+
+# 2. Initial free surface: still water below z = 0, cut exactly through the
+#    cells (system/setAlphaFieldDict), the same water level on every mesh
+runApplication setAlphaField || exit 1
+
+# 3. Run. Wave gauges, box forces and 6-DoF state -> postProcessing/
+echo "Level L$LEVEL on $NP core(s)"
+if [ "$NP" -gt 1 ]
+then
+    foamDictionary -entry numberOfSubdomains -set $NP system/decomposeParDict > /dev/null
+    runApplication decomposePar || exit 1
+    runParallel $SOLVER || { echo "Solver failed, see the log"; exit 1; }
+    runApplication reconstructPar
+    rm -rf processor*
+else
+    runApplication $SOLVER || { echo "Solver failed, see the log"; exit 1; }
+fi
+
+#------------------------------------------------------------------------------

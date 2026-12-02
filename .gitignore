@@ -31,6 +31,11 @@ __pycache__/
 /**/HandsonExercise/**/gauges_vs_theory.png
 /**/HandsonExercise/**/gauges_profile.png
 /**/HandsonExercise/**/system/meshSize
+# Day 4 level study: case copies made by runLevels.sh, files written by levelMesh.sh
+/Day4_SWENSE/HandsonExercise/MeshLevels/plain_L[0-9]/
+/Day4_SWENSE/HandsonExercise/MeshLevels/SWENSE_L[0-9]/
+/**/HandsonExercise/**/system/refineMeshDict
+/**/HandsonExercise/**/system/topoSetDict.refine
 # Stiffness matrix written by moorDynStiffnessMatrix, and its comparison plot
 /**/HandsonExercise/**/constant/mooringStiffness
 /**/HandsonExercise/**/motionComparison.png

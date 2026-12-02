@@ -17,6 +17,7 @@ H = 0.1195 m, T = 1.993 s, L = 4.04 m) and the same gauges (x = -2 ... 2 m). The
 | `WaveOnly/waveIsoFoamSWENSE` | empty tank, SWENSE | `waveIsoFoamSWENSE` |
 | `WaveIsoFoamSWENSE/mooredBox` | Day 3 moored box, sixDoFRigidBodyMotion + MoorDyn | `waveIsoFoamSWENSE` |
 | `WaveIsoFoamSWENSE/mooredBoxFocusedWave` | the same box in a focused wave from HOS-NWT | `waveIsoFoamSWENSE` |
+| `MeshLevels/plain`, `MeshLevels/SWENSE` | level study: the moored box on five meshes L0-L4, both solvers (see below) | both |
 
 The plain moored box is the Day 3 case `Day3_MooredBox/HandsonExercise/waveIsoFoam/mooredBox`.
 Run each case on the three meshes of the study, e.g. `MESH=fs40 ./Allrun` (copy the case
@@ -133,6 +134,136 @@ Results in `Results/waveOnly_table.txt`, `Results/waveOnly_SWENSE_vs_plain.png`,
   (the `fs` study shows that the free surface away from it hardly matters); SWENSE gives
   nearly the same answer with 4 cells along the box as with 8, but not the converged one
   (pitch about 30 % below plain waveIsoFoam on the fine mesh, see Result 2).
+
+## Level study: plain waveIsoFoam against SWENSE on five meshes (L0-L4)
+
+Folder `HandsonExercise/MeshLevels`. The question: how coarse can the free surface away
+from the box be before the motions of the box change, and does SWENSE allow a coarser
+one than plain waveIsoFoam? The Day 3 moored box (Stokes II, H = 0.1195 m, T = 1.993 s,
+sixDoFRigidBodyMotion + MoorDyn) is run with both solvers on five meshes, ten cases, to
+103 s, and judged over the last 25 wave periods.
+
+| In `MeshLevels/` | What |
+|------|------|
+| `plain/` | template case, `waveIsoFoam` |
+| `SWENSE/` | template case, `waveIsoFoamSWENSE` |
+| `levelMesh.sh <level>` | makes the mesh of level 0 ... 4 in a case folder |
+| `runLevels.sh [levels]` | copies the templates to `plain_L<k>`, `SWENSE_L<k>` and runs them |
+| `Tools/compareLevels.py` | table and figures of the finished cases |
+
+### Build: both solvers need fluxinator
+
+Both templates use the geometric gravity model of fluxinator
+(`interfaceForces { gravity { model geometric; } }` in `system/fvSchemes`). The solvers
+only have it when FoamWaveTank is built with fluxinator, so build that first (once):
+
+    git clone https://github.com/isoAdvector/fluxinator.git
+    cd fluxinator && git checkout 1fc049b
+    wmake libso src/fluxinatorVoF && wmake libso src/gravityModels
+    export FLUXINATOR_DIR=$PWD
+    export FLUXINATOR_LIBBIN=$FOAM_USER_LIBBIN
+    cd <FoamWaveTank> && ./Allwmake
+
+`Allrun` checks this (`ldd` of the solver must list `libfluxinatorVoF`) and stops with a
+message otherwise. The other Day 1-4 cases run with either build.
+
+### The meshes
+
+`levelMesh.sh` starts from the Day 3 block layout with a coarse grid (38 x 7 cells of
+0.133 m) and refines it four times in x and z with `refineMesh` (hanging nodes):
+
+- the box zone, x = -0.25 ... 0.25 m, z = -0.16 ... 0.14 m, always to level 4 (8 mm cells);
+- the free-surface band, z = -0.075 ... 0.105 m over the whole tank, to level L only;
+- 4 buffer cells between two levels.
+
+The cells beside the box are therefore the same on all five meshes. Only the free
+surface away from the box changes (`Results/levels_mesh.png`):
+
+| Level | Cells | Free-surface cell away from the box | Cells per L | Cells per H |
+|------|------:|------:|------:|------:|
+| L0 | 3042 | 133 mm | 30 | 0.9 |
+| L1 | 3120 | 67 mm | 61 | 1.8 |
+| L2 | 3990 | 33 mm | 121 | 3.6 |
+| L3 | 6870 | 17 mm | 242 | 7.2 |
+| L4 | 17550 | 8 mm | 485 | 14 |
+
+### Run and compare
+
+    cd Day4_SWENSE/HandsonExercise/MeshLevels
+    ./runLevels.sh                 # levels 0 1 2: six cases, about 2 h on 4 cores
+    ./runLevels.sh 3 4             # the two fine levels, about 2.5 h (L4: 8 cores per case)
+    END=23 ./runLevels.sh 2        # a short run to try it out
+    python3 ../../../Tools/compareLevels.py . --plot levels.png --series levels_series.png --csv levels.csv
+
+The two solvers of a level run at the same time, the levels one after the other.
+With cores to spare, start the levels in separate terminals (`./runLevels.sh 0`,
+`./runLevels.sh 1`, ...): all ten cases then take about 1.5 h on 28 cores.
+`LEVEL=2 NP=4 ./Allrun` in a copy of a template runs a single case. `Allrun` sets
+`OMPI_MCA_hwloc_base_binding_policy=none`: without it Open MPI pins every 2-core run to
+cores 0 and 1, and cases started side by side share those two cores.
+
+`compareLevels.py` fits mean + first + second harmonic (period T and T/2) to surge, heave
+and pitch over the last 25 periods, reads crest and trough at one gauge, and takes steps
+and core-hours from the solver log.
+
+### Results
+
+Our runs, last 25 periods (t = 53-103 s); `Results/levels_table.txt`, `Results/levels.csv`,
+`Results/levels.png`, `Results/levels_series.png`. Pitch: mean, first and second harmonic.
+Core-hours are from a 28-core workstation with the cases running side by side.
+
+| Case | Pitch mean [deg] | Pitch 1st [deg] | Pitch 2nd [deg] | Surge [mm] | Heave [mm] | Core-h |
+|------|------:|------:|------:|------:|------:|------:|
+| experiment | +0.37 | 3.17 | 1.62 | 109.1 | 54.7 | |
+| plain L0 | +0.50 | 2.56 | 2.77 | 106.5 | 55.8 | 0.95 |
+| SWENSE L0 | +0.72 | 2.82 | 3.02 | 117.8 | 60.8 | 1.32 |
+| plain L1 | +0.54 | 2.47 | 2.57 | 110.5 | 56.7 | 1.18 |
+| SWENSE L1 | +0.56 | 2.87 | 2.82 | 116.8 | 60.9 | 1.37 |
+| plain L2 | +0.88 | 3.38 | 3.45 | 116.6 | 57.4 | 1.05 |
+| SWENSE L2 | +0.85 | 2.87 | 3.27 | 118.5 | 60.6 | 1.65 |
+| plain L3 | +1.09 | 3.63 | 5.23 | 123.0 | 58.1 | 1.91 |
+| SWENSE L3 | +1.10 | 3.46 | 3.68 | 120.2 | 60.4 | 3.22 |
+| plain L4 | +1.13 | 3.88 | 3.29 | 127.2 | 59.5 | 5.83 |
+| SWENSE L4 | +1.12 | 3.40 | 3.30 | 121.3 | 60.5 | 10.52 |
+
+![Level study](Results/levels.png)
+
+- On the finest mesh the two solvers agree: the same mean pitch and second harmonic,
+  heave within 2 %, surge within 5 %, first pitch harmonic 12 % lower with SWENSE.
+- Surge and heave: SWENSE hardly notices the mesh away from the box. From L4 to L0
+  heave changes by 0.5 % and surge by 3 %; plain waveIsoFoam loses 6 % and 16 %.
+- Pitch is harder. The first harmonic drops by 17 % (SWENSE) and 34 % (plain) from L4
+  to L0, and the mean pitch halves for both below L2. The second harmonic of the plain
+  solver is not monotonic (5.2 deg on L3).
+- Cost: SWENSE takes 1.2-1.8 times the core-hours of plain on the same mesh. SWENSE on L0
+  (1.3 core-h) gives the L4 heave and surge of SWENSE; plain needs L3-L4 (2-6 core-h).
+- Against the experiment the coarse plain meshes look best in surge and heave. That is
+  two errors cancelling (the wave loses height on the coarse mesh), not a better model:
+  the fine meshes of both solvers agree with each other and lie above the experiment.
+
+Reading the gauges: on L1 the gauges away from the box misread for both solvers (crest
++100 mm instead of +73 mm at x = -2 ... 1 m), because the water level sits inside one
+coarse cell. Use the gauge beside the box (x = -0.25 m, the default of `compareLevels.py`).
+
+Initial water level: the plain template uses `setAlphaField` (`system/setAlphaFieldDict`),
+not `setFields`. `setFields` fills whole cells, which puts the still water level up to
+5 cm off on L0 and gives a different water volume on every level.
+
+### Settings of the SWENSE template
+
+The SWENSE template is the Day 4 moored box plus the keys added to FoamWaveTank master
+with the new SWENSE (all are off by default):
+
+- `system/controlDict`: `alphaIExactReset yes`, `geoReconSync true`,
+  `swenseFastIncTerm true`, `swensePcSolverPlain true`, `swenseLogInterval 20`.
+- `constant/waveProperties`: `incidentPressureContinuous water`, `zoneFixedPoint true`,
+  `zoneFixedPointLamOld true`, `incidentNoResetSource true`, `alphaHExact true`;
+  `updateTolerance 1e-10` in `relaxationZone`; `fastTables yes` in `Air2Air`.
+- `system/fvSolution`: solvers for `pcCorr` and `psiProj`, `psiProjNonOrthCorr 0`.
+- `swenseSkipAdvectReconstruct` is left out: it needs a fluxinator build that is not
+  public. It only saves 5-9 % of the run time and does not change the settled motions.
+
+The plain template is the Day 3 moored box with the geometric gravity model.
 
 ## Settings
 

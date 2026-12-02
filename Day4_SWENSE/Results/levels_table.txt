@@ -1,0 +1,17 @@
+case             window [s] pitch mean     h1     h2   surge   heave  crest  trough   steps cores  core-h
+                                 [deg]  [deg]  [deg]    [mm]    [mm]   [mm]    [mm]
+experiment                       +0.37   3.17   1.62   109.1    54.7    +73     -47   (crest/trough: Stokes II)
+plain_L0             53-103      +0.50   2.56   2.77   106.5    55.8    +72     -44   24803     2    0.95
+SWENSE_L0            53-103      +0.72   2.82   3.02   117.8    60.8    +72     -47   25736     2    1.32
+plain_L1             53-103      +0.54   2.47   2.57   110.5    56.7    +68     -46   34573     2    1.18
+SWENSE_L1            53-103      +0.56   2.87   2.82   116.8    60.9    +71     -47   26696     2    1.37
+plain_L2             53-103      +0.88   3.38   3.45   116.6    57.4    +75     -50   22324     2    1.05
+SWENSE_L2            53-103      +0.85   2.87   3.27   118.5    60.6    +70     -46   26015     2    1.65
+plain_L3             53-103      +1.09   3.63   5.23   123.0    58.1    +75     -82   22794     3    1.91
+SWENSE_L3            53-103      +1.10   3.46   3.68   120.2    60.4    +71     -58   26054     3    3.22
+plain_L4             53-103      +1.13   3.88   3.29   127.2    59.5    +76     -53   24493     8    5.83
+SWENSE_L4            53-103      +1.12   3.40   3.30   121.3    60.5    +71     -46   28314     8   10.52
+Wave: gauge at x = -0.25 m, zero = its still-water reading at t = 0.
+wrote ../../Results/levels.csv
+wrote ../../Results/levels.png
+wrote ../../Results/levels_series.png
