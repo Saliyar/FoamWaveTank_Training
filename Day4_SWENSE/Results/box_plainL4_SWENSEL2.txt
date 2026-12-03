@@ -1,0 +1,11 @@
+Reference: plain_L4.  Window: the last 25 periods
+case              window [s]   surge   heave pitch mean     h1     h2  crest  trough   steps cores  core-h
+                                [mm]    [mm]      [deg]  [deg]  [deg]   [mm]    [mm]
+experiment                     109.1    54.7      +0.37   3.17   1.62    +73     -47   (crest/trough: Stokes II)
+plain_L4              53-103   127.2    59.5      +1.13   3.88   3.29    +76     -53   24493     8    5.83
+SWENSE_L2             53-103   118.5    60.6      +0.85   2.87   3.27    +70     -46   26015     2    1.65
+
+Difference to plain_L4 [%]   (cost: fraction of the reference)
+case               surge   heave pitch mean     h1     h2    cost
+SWENSE_L2           -6.9    +1.8      -24.4  -25.9   -0.7    0.28
+Wave: gauge at x = -0.25 m, zero = its still-water reading at t = 0.

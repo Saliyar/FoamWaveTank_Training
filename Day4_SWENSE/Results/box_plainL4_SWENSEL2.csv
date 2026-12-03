@@ -1,0 +1,3 @@
+case,t0,t1,surge_h1_mm,heave_h1_mm,pitch_mean_deg,pitch_h1_deg,pitch_h2_deg,crest_mm,trough_mm,steps,cores,core_h,d_surge_pct,d_heave_pct,d_pitch_mean_pct,d_pitch_h1_pct,d_pitch_h2_pct,cost_fraction
+plain_L4,53.1733,102.998,127.229,59.5316,1.12692,3.87539,3.28999,76.0364,-53.3235,24493,8,5.832,0,0,0,0,0,1
+SWENSE_L2,53.1739,102.999,118.508,60.5987,0.852462,2.87344,3.26572,70.4635,-46.2989,26015,2,1.64692,-6.85428,1.79248,-24.3546,-25.8542,-0.737706,0.282394

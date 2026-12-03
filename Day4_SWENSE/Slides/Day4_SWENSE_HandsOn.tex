@@ -86,26 +86,27 @@
 % ======================================================================
 \begin{frame}[fragile]{Today's hands-on: what you run in 90 minutes}
   \footnotesize
-  \renewcommand{\arraystretch}{1.2}
+  \renewcommand{\arraystretch}{1.05}
   \begin{tabularx}{\linewidth}{@{}P{0.6cm}P{5.6cm}LP{1.3cm}@{}}
     \toprule
     Step & What & Command & Time \\
     \midrule
     1 & Check the build (fluxinator) & see ``Build first'' & 5 min \\
+    & \textbf{Exercise 3:} start the box, SWENSE on L2 and plain on L4 & see Part 3, ``run it'' & 50 min$^*$ \\
     2 & \textbf{Exercise 1:} regular wave, empty tank, meshes L0, L1, L2, plain and SWENSE & \key{./runLevels.sh regular 0 1 2} & 8 min$^*$ \\
     3 & While it runs: the meshes in ParaView & \key{paraview regular\_plain\_L0/case.foam} & \\
     4 & Compare the wave at the probe & \key{compareWaveLevels.py .\ -{}-wave regular} & 5 min \\
     5 & \textbf{Exercise 2:} irregular wave, mesh L0, 33 s & \key{END=33 ./runLevels.sh irregular 0} & 5 min$^*$ \\
     6 & Compare, answer the questions & \key{compareWaveLevels.py .\ -{}-wave irregular} & 10 min \\
+    7 & \textbf{Exercise 3:} compare the motions & \key{compareBox.py plain\_L4 SWENSE\_L2} & 10 min \\
     \bottomrule
   \end{tabularx}
-  \vspace{0.5em}
+  \vspace{0.2em}
 
   \begin{itemize}
-    \item Folder: \file{Day4\_SWENSE/HandsonExercise/WaveLevels}. You need 4 free cores: 2 per case, plain and SWENSE side by side
-    \item $^*$Measured on our workstation with nothing else running; allow two to three times that on a laptop
-    \item \textbf{Not run today:} the meshes L3 and L4, and \textbf{exercise 3}, the moored box (about 40 min per level). Our results are in Part 3 and in \file{Day4\_SWENSE/Results/}
-    \item The slides follow this order. The last part, \emph{Reference}, has the other Day 4 cases, for the afternoon and your project
+    \item Folder: \file{Day4\_SWENSE/HandsonExercise/WaveLevels}. You need 4 free cores: 2 per case, plain and SWENSE side by side. $^*$Our workstation; allow two to three times that on a laptop
+    \item \textbf{Exercise 3}, the moored box, runs about 50 min$^*$: start it first, in two more terminals (2 + 8 cores), and compare at the end (Part 3). Without the cores: our results in \file{Day4\_SWENSE/Results/}
+    \item The last part of the slides, \emph{Reference}, has the other Day 4 cases, for the afternoon and your project
   \end{itemize}
 \end{frame}
 
@@ -604,22 +605,23 @@ rampTsoft       3;
       \item Why does SWENSE cost more here than in exercise 1?
     \end{itemize}
     \column{0.48\textwidth}
-    \textbf{Exercise 3: moored box (our results, Part 3)}
+    \textbf{Exercise 3: moored box (your two runs, our results)}
     \begin{itemize}
-      \item Surge and heave from L0 to L4, both solvers: which one changes with the mesh?
+      \item SWENSE on L2 against plain on L4: difference in surge and heave? Cost of each?
+      \item Surge and heave from L0 to L4, both solvers (our results): which one changes with the mesh?
       \item Which level and solver would you take for your project?
     \end{itemize}
     \vspace{0.3em}
     \textbf{More time}
     \begin{itemize}
       \item Level 4 of the regular wave: \key{./runLevels.sh regular 4} (8 cores per case; \key{NP=2} on a laptop)
-      \item The box on one level: Part 3, ``run it yourself''
+      \item The box on other levels: \key{./runLevels.sh 0 1 2} in \file{MeshLevels}
     \end{itemize}
   \end{columns}
 \end{frame}
 
 % ======================================================================
-\sectionframe{Part 3}{The moored box on L0--L4: our results}
+\sectionframe{Part 3}{Exercise 3: the moored box on L0--L4}
 
 % ======================================================================
 \begin{frame}{Exercise 3: the moored box, ten cases}
@@ -704,35 +706,30 @@ rampTsoft       3;
 \end{frame}
 
 % ======================================================================
-\begin{frame}[fragile]{Exercise 3: run it yourself, one mesh level at a time}
+\begin{frame}[fragile]{Exercise 3, run it: SWENSE on L2 against plain on L4}
   \begin{columns}[T]
     \column{0.55\textwidth}
 \begin{lstlisting}[style=sh]
 # 0. load OpenFOAM v2506; the solvers built with fluxinator
 cd Day4_SWENSE/HandsonExercise/MeshLevels
 
-# 1. level 0: makes and runs plain_L0 and SWENSE_L0
-./runLevels.sh 0
+# 1. terminal A: SWENSE on the coarse mesh L2 (2 cores)
+SOLVERS=SWENSE ./runLevels.sh 2
 
-# 2. second terminal: follow a run, look at mesh and box
-tail -f plain_L0/log.waveIsoFoam
-paraview plain_L0/case.foam
+# 2. terminal B: plain on the fine mesh L4 (8 cores)
+SOLVERS=plain ./runLevels.sh 4
 
-# 3. the motions of this level, both solvers
-python3 ../../../Tools/plotSixDoFMotion.py \
-    plain_L0 SWENSE_L0 -o motion_L0.png
+# 3. follow the runs (both go to 103 s)
+tail -f SWENSE_L2/log.waveIsoFoamSWENSE
+tail -f plain_L4/log.waveIsoFoam
 
-# 4. next levels
-./runLevels.sh 1
-./runLevels.sh 2
+# 4. both ended: table, figure, csv
+python3 ../../../Tools/compareBox.py plain_L4 SWENSE_L2 \
+    --plot box.png --csv box.csv
 
-# 5. compare all finished levels
-python3 ../../../Tools/compareLevels.py . \
-    --plot levels.png --series levels_series.png \
-    --csv levels.csv
-
-# 6. if you have the time and the cores
-./runLevels.sh 3 4
+# more: other levels, both solvers of a level
+./runLevels.sh 0 1 2
+python3 ../../../Tools/compareLevels.py . --plot levels.png
 \end{lstlisting}
     \column{0.43\textwidth}\scriptsize
     \textbf{What \file{Allrun} does in each case folder}
@@ -744,9 +741,9 @@ python3 ../../../Tools/compareLevels.py . \
     \end{enumerate}
     \textbf{Good to know}
     \begin{itemize}
-      \item The run is 103 s; L0--L2 take about 40 min per level on 2 cores per case, L4 80 min on 8 cores per case
+      \item Both runs go to 103 s and take about 50 min on our workstation. Fewer cores for L4: \key{NP=4 SOLVERS=plain ./runLevels.sh 4}
       \item An existing \file{plain\_L<k>} or \file{SWENSE\_L<k>} is skipped: remove the folder to run it again
-      \item A single case by hand: copy a template, then \key{LEVEL=1 NP=2 ./Allrun}
+      \item \file{compareBox.py}: the first case is the reference; it prints the amplitudes, the difference in \% and the cost, and plots the motions on top of each other
       \item \key{END=23 ./runLevels.sh 2}: a short try. Too short to judge the motions: the pitch settles slowly
     \end{itemize}
   \end{columns}
@@ -759,6 +756,10 @@ python3 ../../../Tools/compareLevels.py . \
 \begin{lstlisting}[style=sh]
 # from MeshLevels/
 T=../../../Tools
+
+# two (or more) cases, the first is the reference
+python3 $T/compareBox.py plain_L4 SWENSE_L2 \
+    --plot box.png --csv box.csv
 
 # all finished levels: table, figures, csv
 python3 $T/compareLevels.py . --plot levels.png \
@@ -774,10 +775,12 @@ python3 $T/compareLevels.py . --gauge 0.25
 python3 $T/plotSixDoFMotion.py plain_L2 SWENSE_L2 \
     --labels "plain L2" "SWENSE L2" -o motion_L2.png
 
-# the wave at every gauge of a case
-python3 $T/waveStats.py plain_L2 SWENSE_L2 --start 53
 \end{lstlisting}
     \column{0.47\textwidth}\scriptsize
+    \textbf{\file{compareBox.py}}
+    \begin{itemize}
+      \item Amplitudes of each case, difference to the first case in \%, cost as a fraction; \key{-{}-plot}: motions of the last 3 periods overlaid, amplitudes and cost as bars
+    \end{itemize}
     \textbf{\file{compareLevels.py}}
     \begin{itemize}
       \item Reads \file{postProcessing/sixDoFState} of every \file{plain\_L<k>}, \file{SWENSE\_L<k>}
@@ -788,10 +791,6 @@ python3 $T/waveStats.py plain_L2 SWENSE_L2 --start 53
     \textbf{\file{plotSixDoFMotion.py}}
     \begin{itemize}
       \item Surge and heave from the initial centre of mass, pitch in degrees, the whole run, cases overlaid
-    \end{itemize}
-    \textbf{\file{waveStats.py}}
-    \begin{itemize}
-      \item Wave height, crest, trough and period at every gauge in the window
     \end{itemize}
     All need \key{numpy}; the figures need \key{matplotlib}
   \end{columns}
