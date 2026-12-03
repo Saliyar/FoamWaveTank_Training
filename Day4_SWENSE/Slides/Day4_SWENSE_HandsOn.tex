@@ -613,6 +613,97 @@ python3 ../../../Tools/compareWaveLevels.py . \
 \end{frame}
 
 % ======================================================================
+\begin{frame}[fragile]{Exercises 1 and 2, step by step: one mesh level at a time}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+\begin{lstlisting}[style=sh]
+# 0. load OpenFOAM v2506; the solvers built with fluxinator
+cd Day4_SWENSE/HandsonExercise/WaveLevels
+
+# 1. level 0: makes and runs regular_plain_L0, regular_SWENSE_L0
+./runLevels.sh regular 0
+
+# 2. second terminal: follow a run, look at the mesh
+tail -f regular_plain_L0/log.waveIsoFoam
+paraview regular_plain_L0/case.foam
+
+# 3. first table (reference = your finest plain run)
+python3 ../../../Tools/compareWaveLevels.py . --wave regular
+
+# 4. next level, table again; then level 2
+./runLevels.sh regular 1
+python3 ../../../Tools/compareWaveLevels.py . --wave regular
+
+# 5. the reference L4 (8 cores per case; fewer: NP=4)
+./runLevels.sh regular 4
+
+# 6. table, figure and csv of all finished levels
+python3 ../../../Tools/compareWaveLevels.py . --wave regular \
+    --plot regular.png --csv regular.csv
+
+# 7. exercise 2: steps 1-6 with "irregular"
+\end{lstlisting}
+    \column{0.43\textwidth}\scriptsize
+    \textbf{What \file{Allrun} does in each case folder}
+    \begin{enumerate}
+      \item \file{../levelMesh.sh \$LEVEL}: \key{blockMesh}, then four times \key{topoSet} + \key{refineMesh}
+      \item The start, plain: \key{setAlphaField} (regular, still water); \key{setWaveParameters} and \key{setWaveField} (irregular)
+      \item The start, SWENSE: \key{topoSet} for the body zone; irregular also \key{setWaveParameters}, then \file{waveProperties.swense} is appended
+      \item \key{decomposePar}, the solver, \key{reconstructPar}
+      \item The gauges are in \file{postProcessing/surfaceElevation}; the probe is \key{gauge\_10} at $x = 0$
+    \end{enumerate}
+    \textbf{Good to know}
+    \begin{itemize}
+      \item An existing \file{<wave>\_<solver>\_L<k>} is skipped: remove the folder to run it again
+      \item Run stopped? Read \file{log.Allrun} and the last \file{log.*} in the case
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}[fragile]{The script for exercises 1 and 2: \file{compareWaveLevels.py}}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+\begin{lstlisting}[style=sh]
+# from WaveLevels/; "." = the folder with the *_L<k> cases
+S=../../../Tools/compareWaveLevels.py
+python3 $S . --wave regular       # table only
+python3 $S . --wave irregular
+python3 $S . --wave regular --plot regular.png \
+                            --csv  regular.csv
+python3 $S . --wave regular --periods 5     # last 5 T
+python3 $S . --wave irregular --start 20 --end 63
+python3 $S . --wave irregular --zoom 40 50  # plotted time
+python3 $S . --wave regular --probe -1      # other gauge
+\end{lstlisting}
+    \column{0.47\textwidth}\scriptsize
+    \begin{itemize}
+      \item Needs \key{python3} with \key{numpy} and \key{matplotlib}
+      \item Reads the gauge of every finished \file{<wave>\_plain\_L<k>} and \file{<wave>\_SWENSE\_L<k>}; runs shorter than the window are left out
+      \item Window: the last 10 periods (regular), 20 s to the end (irregular)
+      \item \key{-{}-probe}: only $x = 0$ has the same cells on every level
+    \end{itemize}
+  \end{columns}
+  \vspace{0.2em}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny\color{ink},frame=single]
+Probe at x = 0.00 m, window 23.1 - 43.0 s (regular wave), reference plain L2
+elevations in mm; err in percent of the rms of the reference
+case            std      a1      a2   crest | err ref   corr | err tgt   corr |  core-h
+target         43.2    59.7    12.9    72.7 |    19.2  0.987 |     0.0  1.000 |       -
+plain L0       38.9    52.9    14.5    71.5 |     8.0  0.997 |    22.4  0.978 |    0.13
+SWENSE L0      43.2    59.8    12.9    72.7 |    19.2  0.987 |     0.1  1.000 |    0.11
+plain L1       39.3    54.1    12.2    69.2 |     4.2  0.999 |    15.9  0.991 |    0.17
+SWENSE L1      43.2    59.8    12.9    72.7 |    19.2  0.987 |     0.1  1.000 |    0.11
+plain L2       39.8    54.8    12.1    73.0 |     0.0  1.000 |    17.7  0.987 |    0.16
+SWENSE L2      43.2    59.8    12.9    72.7 |    19.2  0.987 |     0.1  1.000 |    0.16
+\end{lstlisting}
+  \scriptsize
+  \key{std}: standard deviation ($H_s = 4\,$std); \key{a1}, \key{a2}: amplitudes at $T$ and $T/2$ (regular only); \key{crest}: highest crest.
+  \key{err ref}, \key{corr}: rms difference and correlation to the finest plain run found (here L2, no L4 yet);
+  \key{err tgt}: to the target wave; \key{core-h}: run time $\times$ cores.
+\end{frame}
+
+% ======================================================================
 \begin{frame}[fragile]{Exercise 2: the same irregular wave for both solvers}
   \begin{columns}[T]
     \column{0.5\textwidth}
@@ -803,6 +894,132 @@ python3 ../../../Tools/compareLevels.py . \
       \item \file{compareLevels.py} fits mean + 1st + 2nd harmonic to surge, heave and pitch over the last 25 periods
       \item Crest and trough from the gauge beside the box ($x = -0.25$ m); steps and core-hours from the log
       \item Plain: \key{setAlphaField} sets the still water level exactly on every mesh (\key{setFields} is up to 5 cm off on L0)
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}[fragile]{Exercise 3, step by step: one mesh level at a time}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+\begin{lstlisting}[style=sh]
+# 0. load OpenFOAM v2506; the solvers built with fluxinator
+cd Day4_SWENSE/HandsonExercise/MeshLevels
+
+# 1. level 0: makes and runs plain_L0 and SWENSE_L0
+./runLevels.sh 0
+
+# 2. second terminal: follow a run, look at mesh and box
+tail -f plain_L0/log.waveIsoFoam
+paraview plain_L0/case.foam
+
+# 3. the motions of this level, both solvers
+python3 ../../../Tools/plotSixDoFMotion.py \
+    plain_L0 SWENSE_L0 -o motion_L0.png
+
+# 4. next levels
+./runLevels.sh 1
+./runLevels.sh 2
+
+# 5. compare all finished levels
+python3 ../../../Tools/compareLevels.py . \
+    --plot levels.png --series levels_series.png \
+    --csv levels.csv
+
+# 6. if you have the time and the cores
+./runLevels.sh 3 4
+\end{lstlisting}
+    \column{0.43\textwidth}\scriptsize
+    \textbf{What \file{Allrun} does in each case folder}
+    \begin{enumerate}
+      \item \file{../levelMesh.sh \$LEVEL}: \key{blockMesh} with the box, then four times \key{topoSet} + \key{refineMesh}
+      \item The start: plain \key{setAlphaField} (still water); SWENSE \key{topoSet} for the body zone
+      \item \key{decomposePar}, the solver with the 6-DoF box and MoorDyn, \key{reconstructPar}
+      \item Output in \file{postProcessing/}: \file{sixDoFState} (motions), \file{box\_forces}, \file{surfaceElevation} (gauges)
+    \end{enumerate}
+    \textbf{Good to know}
+    \begin{itemize}
+      \item The run is 103 s; L0--L2 take about 40 min per level on 2 cores per case, L4 80 min on 8 cores per case
+      \item An existing \file{plain\_L<k>} or \file{SWENSE\_L<k>} is skipped: remove the folder to run it again
+      \item A single case by hand: copy a template, then \key{LEVEL=1 NP=2 ./Allrun}
+      \item \key{END=23 ./runLevels.sh 2}: a short try. Too short to judge the motions: the pitch settles slowly
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}[fragile]{Exercise 3: the scripts for the motions}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+\begin{lstlisting}[style=sh]
+# from MeshLevels/
+T=../../../Tools
+
+# all finished levels: table, figures, csv
+python3 $T/compareLevels.py . --plot levels.png \
+    --series levels_series.png --csv levels.csv
+
+# chosen cases, other window, other gauge
+python3 $T/compareLevels.py plain_L2 SWENSE_L2
+python3 $T/compareLevels.py . --periods 10
+python3 $T/compareLevels.py . --start 53 --end 103
+python3 $T/compareLevels.py . --gauge 0.25
+
+# surge, heave, pitch in time, any cases
+python3 $T/plotSixDoFMotion.py plain_L2 SWENSE_L2 \
+    --labels "plain L2" "SWENSE L2" -o motion_L2.png
+
+# the wave at every gauge of a case
+python3 $T/waveStats.py plain_L2 SWENSE_L2 --start 53
+\end{lstlisting}
+    \column{0.47\textwidth}\scriptsize
+    \textbf{\file{compareLevels.py}}
+    \begin{itemize}
+      \item Reads \file{postProcessing/sixDoFState} of every \file{plain\_L<k>}, \file{SWENSE\_L<k>}
+      \item Fits mean + trend + first and second harmonic ($T$ = 1.993 s, \key{-{}-T}) to surge, heave and pitch over the last 25 periods
+      \item \key{-{}-plot}: amplitudes and cost against the level; \key{-{}-series}: the motions in time, last 3 periods
+      \item Crest and trough from the gauge at $x = -0.25$ m; steps and core-hours from the log
+    \end{itemize}
+    \textbf{\file{plotSixDoFMotion.py}}
+    \begin{itemize}
+      \item Surge and heave from the initial centre of mass, pitch in degrees, the whole run, cases overlaid
+    \end{itemize}
+    \textbf{\file{waveStats.py}}
+    \begin{itemize}
+      \item Wave height, crest, trough and period at every gauge in the window
+    \end{itemize}
+    All need \key{numpy}; the figures need \key{matplotlib}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}[fragile]{\file{compareLevels.py}: reading the table}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.5}{8}\selectfont\color{ink},frame=single]
+case             window [s] pitch mean     h1     h2   surge   heave  crest  trough   steps cores  core-h
+                                 [deg]  [deg]  [deg]    [mm]    [mm]   [mm]    [mm]
+experiment                       +0.37   3.17   1.62   109.1    54.7    +73     -47   (crest/trough: Stokes II)
+plain_L0             53-103      +0.50   2.56   2.77   106.5    55.8    +72     -44   24803     2    0.95
+SWENSE_L0            53-103      +0.72   2.82   3.02   117.8    60.8    +72     -47   25736     2    1.32
+plain_L1             53-103      +0.54   2.47   2.57   110.5    56.7    +68     -46   34573     2    1.18
+SWENSE_L1            53-103      +0.56   2.87   2.82   116.8    60.9    +71     -47   26696     2    1.37
+plain_L2             53-103      +0.88   3.38   3.45   116.6    57.4    +75     -50   22324     2    1.05
+SWENSE_L2            53-103      +0.85   2.87   3.27   118.5    60.6    +70     -46   26015     2    1.65
+Wave: gauge at x = -0.25 m, zero = its still-water reading at t = 0.
+\end{lstlisting}
+  \small
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{itemize}
+      \item \key{surge}, \key{heave}: first-harmonic amplitude (at $T$). Read down a solver: how much does it change from L0 to L2?
+      \item \key{pitch mean}, \key{h1}, \key{h2}: mean and the amplitudes at $T$ and $T/2$. Read them together
+      \item \key{crest}, \key{trough}: the wave beside the box, with the wave reflected by the box in it
+    \end{itemize}
+    \column{0.48\textwidth}
+    \begin{itemize}
+      \item \key{experiment}: BOX3 of Wu et al.\ (2019); crest and trough of that line are Stokes II
+      \item \key{core-h}: run time of the log $\times$ cores, the price of a level
+      \item Our output for L0--L2 above; all ten cases are in \file{Day4\_SWENSE/Results/levels.csv}
+      \item Pitch is hardly damped in this case (natural period 1.08 s next to $T/2$): judge the levels by surge and heave
     \end{itemize}
   \end{columns}
 \end{frame}
